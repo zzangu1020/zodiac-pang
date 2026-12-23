@@ -1158,16 +1158,62 @@
       if (!dragState) return;
       if (!dragState.triggered && !busy && active) {
         const up = { r: dragState.r, c: dragState.c };
-        if (!selected) selected = up;
-        else if (selected.r === up.r && selected.c === up.c) selected = null;
-        else if (Math.abs(selected.r - up.r) + Math.abs(selected.c - up.c) === 1) {
+        const tappedTile = grid[up.r] && grid[up.r][up.c];
+        if (!selected) {
+          selected = up;
+          if (tappedTile && tappedTile.special) {
+            showToast("한 번 더 탭하면 발동!");
+          }
+        } else if (selected.r === up.r && selected.c === up.c) {
+          selected = null;
+          if (tappedTile && tappedTile.special) {
+            dragState = null;
+            activateSpecialSolo(up.r, up.c);
+            return;
+          }
+        } else if (Math.abs(selected.r - up.r) + Math.abs(selected.c - up.c) === 1) {
           const a = selected; selected = null; dragState = null;
           trySwap(a, up); return;
-        } else selected = up;
+        } else {
+          selected = up;
+          if (tappedTile && tappedTile.special) {
+            showToast("한 번 더 탭하면 발동!");
+          }
+        }
       }
       dragState = null;
     });
     canvas.addEventListener("pointercancel", () => { dragState = null; });
+
+    // 아이템 단독 사용 (선택 후 한 번 더 탭)
+    async function activateSpecialSolo(r, c) {
+      if (busy || !active || moves <= 0) return;
+      const cell = grid[r] && grid[r][c];
+      if (!cell || !cell.special) return;
+      busy = true;
+      hintPair = null;
+      try {
+        moves--;
+        haptic(24);
+        const label = cell.special === "row" ? "↔ 가로 한 줄!" : cell.special === "col" ? "↕ 세로 한 줄!" : cell.special === "bomb" ? "💣 3×3 폭발!" : "✨ 같은 동물 전체!";
+        showToast(label);
+        const hits = triggerSpecial(r, c, new Set(), cell.type);
+        await resolveHits(hits, [], 1);
+
+        let chain = 2, guard = 0;
+        while (guard++ < 15) {
+          const next = findMatches();
+          if (!next.horiz.length && !next.vert.length) break;
+          await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain);
+          chain++;
+        }
+        ensurePlayableBoard(true);
+        updateHUD();
+        checkEnd();
+      } finally {
+        busy = false;
+      }
+    }
 
     // 매치3 로직
     function findMatches() {
@@ -1478,7 +1524,7 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨💣↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
