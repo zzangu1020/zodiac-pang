@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#141e27" />
-  <title>삼국결전 3D · v0.7 (Three.js 로우폴리 3D)</title>
+  <title>삼국결전 3D · v0.8 (Three.js 로우폴리 3D)</title>
   <style>
     :root {
       --bg-dark: rgba(14, 18, 24, 0.88);
@@ -170,6 +170,7 @@
     }
     .sm-btn.gold { background: rgba(242,196,100,0.22); border-color: var(--gold); color: #ffe7a2; }
     .sm-btn.red { background: rgba(232,93,86,0.26); border-color: #f2837d; color: #ffd4d1; }
+    .sm-btn:disabled { opacity: 0.4; cursor: default; }
 
     .map-legend {
       position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
@@ -276,7 +277,8 @@
       transform: translateX(-50%);
       background: rgba(14,18,24,0.94); border: 1.2px solid var(--gold); color: #ffe7a3;
       padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
-      z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+      z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: normal;
+      max-width: 86vw; text-align: center; line-height: 1.35; border-radius: 12px;
     }
     .status-toast.show { opacity: 1; }
   </style>
@@ -293,8 +295,8 @@
     <div class="title-panel">
       <div class="title-head">
         <div class="title-brand">
-          <h1>삼국결전 3D · v0.7</h1>
-          <div class="sub">진짜 Three.js 로우폴리 3D · 16성 광역 지도(강원 하슬라·우수주) · 왜(倭) · 부대 수×인원</div>
+          <h1>삼국결전 3D · v0.8</h1>
+          <div class="sub">진짜 Three.js 로우폴리 3D · 양피지 고지도 16성 · 병종 선택 출진 · AI 출병 · 길목 주둔</div>
         </div>
         <div class="mode-tabs">
           <button class="tab-btn active" id="tabEvent">📜 주요 사건</button>
@@ -332,9 +334,10 @@
             <button class="pill" data-f="silla">🟣 신라</button>
           </div>
           <div class="lore-box">
-            <b>광역 한반도·요동·강원 고지도 (16성)</b><br/>
-            • 요동 4성 + 서북/중남부 10성 + <b>강원 하슬라(강릉)·우수주(춘천)</b><br/>
-            • 바다 건너 <b>왜(倭) 원군항</b>과 교역·원군 파병 가능
+            <b>양피지 한반도·요동·왜 고지도 (16성)</b><br/>
+            • 요동 4성 + 중남부 10성 + <b>강원 하슬라(강릉)·우수주(춘천)</b><br/>
+            • 바다 건너 <b>왜(倭) 원군항</b>과 교역·원군 파병<br/>
+            • <b>길목(죽령·탄현·청천강 나루)</b> 주둔으로 적 행군 차단 · AI 세력 자동 출병 · 출진 병종 선택 · 공성무기 동행 시 행군 1턴 지연
           </div>
         </div>
         <div class="pane">
@@ -401,6 +404,7 @@
     <div class="map-legend">
       <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
       <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
+      <div>🏔 길목(관문) 클릭 → 주둔·증원·탈환 · 적 행군 차단 · 🪵 표식은 행군 중인 군대</div>
     </div>
     <div class="city-panel hidden" id="cityPanel"></div>
   </div>
@@ -483,9 +487,9 @@
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x9bc7e6);
-    scene.fog = new THREE.Fog(0xa8cfe8, 48, 128);
+    scene.fog = new THREE.Fog(0xa8cfe8, 56, 150);
 
-    const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 220);
+    const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 260);
 
     // 조명 (따뜻한 햇살 + 하늘/지면 반사광)
     const hemi = new THREE.HemisphereLight(0xcfe9ff, 0x627347, 0.78);
@@ -494,9 +498,9 @@
     sun.position.set(24, 38, 18);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
-    sun.shadow.camera.near = 5; sun.shadow.camera.far = 110;
-    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
-    sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+    sun.shadow.camera.near = 5; sun.shadow.camera.far = 130;
+    sun.shadow.camera.left = -36; sun.shadow.camera.right = 36;
+    sun.shadow.camera.top = 28; sun.shadow.camera.bottom = -28;
     sun.shadow.bias = -0.0008;
     scene.add(sun);
 
@@ -533,12 +537,12 @@
     };
 
     const UNIT_TYPES = {
-      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 16, def: 4, range: 2.7, speed: 3.3, cooldown: 1.0, defSize: 20, cost: 2 },
-      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 11, def: 8, range: 2.4, speed: 2.6, cooldown: 1.1, defSize: 30, cost: 2 },
-      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 13, def: 2, range: 14.0, speed: 2.9, cooldown: 1.35, defSize: 20, cost: 3 },
-      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 21, def: 4, range: 3.0, speed: 5.7, cooldown: 0.95, defSize: 20, cost: 4 },
-      ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.8, cooldown: 2.0, defSize: 1, cost: 0 },
-      catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 1.3, cooldown: 3.4, defSize: 1, cost: 0 }
+      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 16, def: 4, range: 2.7, speed: 2.38, cooldown: 1.40, defSize: 20, cost: 2 },
+      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 11, def: 8, range: 2.4, speed: 1.87, cooldown: 1.55, defSize: 30, cost: 2 },
+      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 13, def: 2, range: 14.0, speed: 2.09, cooldown: 1.90, defSize: 20, cost: 3 },
+      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 21, def: 4, range: 3.0, speed: 4.10, cooldown: 1.32, defSize: 20, cost: 4 },
+      ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.30, cooldown: 2.8, defSize: 1, cost: 0 },
+      catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 0.94, cooldown: 4.8, defSize: 1, cost: 0 }
     };
 
     // ================= 주요 사건 =================
@@ -632,8 +636,16 @@
       { id: "wolseong",   name: "월성(금성)", x: 925, y: 1225, owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" }
     ];
 
-    const CLEAR_KEY = "samguk_clears_v07", SAVE_KEY = "samguk_campaign_v07";
+    const CLEAR_KEY = "samguk_clears_v08", SAVE_KEY = "samguk_campaign_v08";
     const SEASONS = ["봄", "여름", "가을", "겨울"];
+    const ARMY_KINDS = ["spear", "shield", "archer", "cav"];
+
+    // ★ v0.8: 길목·관문 (역사적 고갯길·도하) — 인접 두 거점 사이에 위치
+    const INITIAL_PASSES = [
+      { id: "jukryeong", name: "죽령", a: "hansan", b: "sangju", x: 722, y: 1046, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "한강–낙동강 사이 험한 고갯길" },
+      { id: "tanhyeon", name: "탄현", a: "sabi", b: "daeya", x: 642, y: 1252, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "사비–대야성 사이 관문 (황산벌 가는 길)" },
+      { id: "cheongcheon", name: "청천강 나루", a: "geonan", b: "pyeongyang", x: 478, y: 572, owner: null, army: { spear: 0, shield: 0, archer: 0, cav: 0 }, note: "살수 · 요동–평양 사이 도하" }
+    ];
     function loadClears() { try { return JSON.parse(localStorage.getItem(CLEAR_KEY) || "{}"); } catch { return {}; } }
     function saveClear(id) { const c = loadClears(); c[id] = true; try { localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch {} }
     function saveCampaign() { try { if (camp) localStorage.setItem(SAVE_KEY, JSON.stringify(camp)); } catch {} }
@@ -643,7 +655,8 @@
     function setTreaty(a, b, v) { const k=[a,b].sort().join("-"); if(v==="none")delete camp.treaties[k]; else camp.treaties[k]=v; }
 
     let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
-    let camp = null, selectedCityId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
+    let camp = null, selectedCityId = null, selectedPassId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
+    let pendingDefenses = [];
     let mCam = { x: 660, y: 880, zoom: 0.72 };
 
     function resize() {
@@ -657,12 +670,25 @@
     addEventListener("resize", resize);
 
     // ================= 전략 지도 렌더링 =================
+    function defaultMapZoom() { return Math.max(0.42, Math.min(0.85, Math.min(W / 1200, H / 760))); }
     function newCampaign(faction, extraAlly = null) {
       const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
+      const passes = JSON.parse(JSON.stringify(INITIAL_PASSES));
       const treaties = {}; if (extraAlly) treaties[[faction, extraAlly].sort().join("-")] = "ally";
-      camp = { faction, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74, cities, treaties, marching: [], waCd: 0 };
-      mCam = { x: faction==="goguryeo"?520:700, y: faction==="goguryeo"?580:1060, zoom: Math.min(0.86, Math.max(0.46, Math.min(W/920, H/920))) };
+      camp = { faction, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74, cities, passes, treaties, marching: [], waCd: 0, marchSeq: 0 };
+      pendingDefenses = []; selectedCityId = null; selectedPassId = null; mapActionMode = null; moveFromId = null;
+      mCam = { x: faction==="goguryeo"?520:700, y: faction==="goguryeo"?580:1060, zoom: defaultMapZoom() };
       saveCampaign();
+    }
+    function normalizeCamp(s) {
+      s.marching = s.marching || [];
+      s.treaties = s.treaties || {};
+      s.passes = s.passes || JSON.parse(JSON.stringify(INITIAL_PASSES));
+      s.marchSeq = s.marchSeq || 0;
+      s.waCd = s.waCd || 0;
+      for (const c of s.cities) if (!c.army) c.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      for (const p of s.passes) if (!p.army) p.army = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      return s;
     }
     function openMapView() {
       appMode = "map";
@@ -671,7 +697,11 @@
       document.getElementById("battleHud").classList.add("hidden");
       document.getElementById("mapHud").classList.remove("hidden");
       updateMapHud(); drawMap();
-      if (!selectedCityId) { const own = camp.cities.find(c=>c.owner===camp.faction); if (own) { selectedCityId=own.id; renderCityPanel(); } }
+      if (!selectedCityId && !selectedPassId && camp.cities.length) {
+        const own = camp.cities.find(c=>c.owner===camp.faction);
+        if (own) selectedCityId=own.id;
+      }
+      renderCityPanel();
     }
     function updateMapHud() {
       if (!camp) return;
@@ -685,79 +715,557 @@
     function mProj(x, y) { return { sx: W*0.5+(x-mCam.x)*mCam.zoom, sy: H*0.5+(y-mCam.y)*mCam.zoom }; }
     function mUnproj(sx, sy) { return { x: mCam.x+(sx-W*0.5)/mCam.zoom, y: mCam.y+(sy-H*0.5)/mCam.zoom }; }
 
-    function drawMountainIcon(x, y, s) {
-      mctx.fillStyle="rgba(116,98,68,0.52)"; mctx.beginPath(); mctx.moveTo(x-s,y+s*0.45); mctx.lineTo(x-s*0.15,y-s*0.72); mctx.lineTo(x+s*0.4,y+s*0.45); mctx.closePath(); mctx.fill();
-      mctx.fillStyle="rgba(79,64,42,0.58)"; mctx.beginPath(); mctx.moveTo(x-s*0.15,y-s*0.72); mctx.lineTo(x+s*0.4,y+s*0.45); mctx.lineTo(x+s*0.9,y+s*0.45); mctx.closePath(); mctx.fill();
+    // ================= 전략 지도 비주얼 엔진 v0.8 (양피지 고지도) =================
+    const MAP_W = 1400, MAP_H = 1620;
+    const MAP_EXT = { x0: -260, y0: -220, w: 1920, h: 2060 };
+
+    // 다중 포인트 해안선 (요동·한반도 본토 · 다중 포인트)
+    const LAND_MAIN = [
+      [0,52],[160,34],[420,26],[680,36],[820,70],[880,112],[886,170],[868,240],[888,330],[932,402],[968,472],[996,548],[1010,640],[996,720],
+      [1004,800],[1008,880],[1012,960],[1000,1050],[988,1140],[1000,1220],[986,1300],[940,1360],[886,1400],
+      [822,1426],[764,1433],[722,1456],[660,1442],[598,1458],[538,1446],[490,1422],[450,1426],
+      [424,1376],[414,1332],[412,1286],[428,1232],[452,1178],[468,1122],[490,1066],[478,1016],[506,978],[540,955],[572,932],[552,905],[540,868],
+      [548,815],[526,762],[546,708],[545,672],[506,654],[492,620],[466,590],[440,560],[432,522],[446,484],[470,446],[496,412],[506,378],[492,352],
+      [470,362],[446,392],[424,438],[405,490],[382,545],[352,578],[318,592],[286,575],[252,528],[222,465],[188,392],[152,312],[112,228],[68,146],[22,80]
+    ];
+    const LAND_SHANDONG = [[0,1236],[78,1218],[150,1234],[206,1272],[224,1316],[196,1350],[128,1360],[70,1392],[24,1424],[0,1436]];
+    const LAND_JAPAN = [[1156,1310],[1232,1272],[1330,1262],[1400,1288],[1400,1620],[1258,1620],[1226,1568],[1160,1530],[1128,1452],[1138,1372]];
+    const LAND_JEJU = [[438,1546],[474,1512],[528,1498],[582,1512],[604,1544],[580,1576],[522,1592],[466,1586],[436,1566]];
+    const LAND_TSUSHIMA = [[1042,1392],[1068,1394],[1078,1432],[1062,1468],[1040,1456],[1034,1420]];
+    const LAND_ISLES = [
+      [[858,1440],[884,1436],[892,1458],[872,1470],[852,1458]],
+      [[396,1432],[424,1424],[436,1450],[414,1468],[392,1454]],
+      [[1098,1072],[1114,1066],[1120,1086],[1104,1094]],
+      [[1138,1090],[1148,1086],[1150,1098],[1140,1100]],
+      [[556,908],[576,898],[590,912],[574,926]],
+      [[642,1482],[666,1476],[676,1496],[654,1504]]
+    ];
+    const ALL_LANDS = [LAND_MAIN, LAND_SHANDONG, LAND_JAPAN, LAND_JEJU, LAND_TSUSHIMA].concat(LAND_ISLES);
+
+    const RIVERS = [
+      { name: "압록강", pts: [[772,178],[716,238],[682,300],[656,352],[642,394],[600,416],[556,394],[520,370],[492,352]], lw: 5.4, lbl: [556, 372] },
+      { name: "두만강", pts: [[784,156],[824,166],[852,184],[864,204],[872,224]], lw: 3.6, lbl: [824, 150] },
+      { name: "대동강", pts: [[655,565],[615,602],[588,632],[565,650],[534,658],[508,654]], lw: 4.2, lbl: [612, 588] },
+      { name: "청천강", pts: [[522,518],[506,545],[490,566],[476,580],[460,592]], lw: 3.4, lbl: [530, 512] },
+      { name: "한강", pts: [[826,886],[770,915],[720,950],[672,982],[618,968],[566,948],[540,942]], lw: 4.4, lbl: [700, 936] },
+      { name: "금강", pts: [[696,1106],[646,1118],[602,1128],[574,1176],[548,1220],[518,1240],[470,1272],[446,1298]], lw: 3.8, lbl: [590, 1158] },
+      { name: "낙동강", pts: [[904,1056],[864,1110],[820,1150],[790,1202],[760,1266],[716,1330],[680,1396],[662,1436]], lw: 4.4, lbl: [812, 1192] },
+      { name: "섬진강", pts: [[692,1266],[642,1300],[588,1344],[542,1390],[518,1416]], lw: 3.4, lbl: [612, 1318] }
+    ];
+
+    const MOUNTAIN_CHAINS = [
+      { seed: 1.3, step: 26, pts: [[800,170],[840,245],[866,332],[892,432],[908,532],[924,642],[940,762],[956,882],[960,984],[942,1082],[906,1170],[868,1246],[832,1312]], big: true },
+      { seed: 2.7, step: 30, pts: [[772,214],[738,300],[716,386],[702,470],[690,546]] },
+      { seed: 4.1, step: 32, pts: [[650,182],[616,236],[590,292]] },
+      { seed: 5.6, step: 30, pts: [[150,190],[190,275],[226,350]] },
+      { seed: 6.9, step: 30, pts: [[548,700],[576,736],[602,762]] },
+      { seed: 8.2, step: 28, pts: [[632,1318],[664,1340],[694,1362]] },
+      { seed: 9.5, step: 28, pts: [[676,1092],[700,1120]] },
+      { seed: 10.8, step: 28, pts: [[920,790],[938,836]] }
+    ];
+
+    const REGION_LABELS = [
+      { t: "요동", x: 392, y: 222, s: 26 }, { t: "옥저", x: 792, y: 436, s: 24 },
+      { t: "평안", x: 580, y: 752, s: 26 }, { t: "함경", x: 878, y: 500, s: 26 },
+      { t: "황해", x: 598, y: 900, s: 25 }, { t: "강원", x: 866, y: 992, s: 26 },
+      { t: "경기", x: 590, y: 1040, s: 24 }, { t: "충청", x: 524, y: 1160, s: 25 },
+      { t: "전라", x: 560, y: 1318, s: 26 }, { t: "경상", x: 862, y: 1184, s: 26 },
+      { t: "왜", x: 1300, y: 1430, s: 34 }, { t: "산둥", x: 92, y: 1300, s: 24 },
+      { t: "탐라", x: 518, y: 1548, s: 18 }
+    ];
+    const SEA_LABELS = [
+      { t: "황 해", x: 300, y: 920, rot: -0.42, s: 40 }, { t: "동 해", x: 1140, y: 760, rot: 0.3, s: 46 },
+      { t: "남 해", x: 760, y: 1540, rot: 0, s: 32 }, { t: "발 해", x: 78, y: 300, rot: -0.5, s: 32 }
+    ];
+
+    function hexToRgb(hex) {
+      const h = String(hex).replace("#", "");
+      const full = h.length === 3 ? h.split("").map(c => c + c).join("") : h;
+      const n = parseInt(full, 16);
+      return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
     }
-    function drawFortIcon(cx, cy, s, color, wallLv) {
-      mctx.fillStyle="rgba(18,14,10,0.42)"; mctx.beginPath(); mctx.ellipse(cx,cy+s*0.42,s*1.12,s*0.34,0,0,Math.PI*2); mctx.fill();
-      mctx.fillStyle="#d8ceb4"; mctx.strokeStyle="#4d3f2c"; mctx.lineWidth=1.4;
-      mctx.fillRect(cx-s*0.78,cy-s*0.25,s*1.56,s*0.68); mctx.strokeRect(cx-s*0.78,cy-s*0.25,s*1.56,s*0.68);
-      const rw=wallLv>=3?s*0.92:s*0.68;
-      mctx.fillStyle=color; mctx.fillRect(cx-rw*0.55,cy-s*0.82,rw*1.1,s*0.45);
-      mctx.fillStyle="#2b241d"; mctx.beginPath(); mctx.moveTo(cx,cy-s*(wallLv>=3?1.32:1.14)); mctx.lineTo(cx-rw*0.9,cy-s*0.75); mctx.lineTo(cx+rw*0.9,cy-s*0.75); mctx.closePath(); mctx.fill();
-      mctx.strokeStyle="#3a2e1f"; mctx.lineWidth=1.5; mctx.beginPath(); mctx.moveTo(cx+s*0.55,cy-s*0.25); mctx.lineTo(cx+s*0.55,cy-s*1.32); mctx.stroke();
-      mctx.fillStyle=color; mctx.beginPath(); mctx.moveTo(cx+s*0.55,cy-s*1.32); mctx.lineTo(cx+s*1.25,cy-s*1.12); mctx.lineTo(cx+s*0.55,cy-s*0.92); mctx.closePath(); mctx.fill();
+    function rgba(hex, a) { const c = hexToRgb(hex); return `rgba(${c[0]},${c[1]},${c[2]},${a})`; }
+    function roundRectPath(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
     }
+    function polyPathAt(ctx, poly) {
+      ctx.beginPath();
+      poly.forEach((p, i) => { if (i === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
+      ctx.closePath();
+    }
+    function smoothPathAt(ctx, pts) {
+      ctx.beginPath();
+      if (!pts.length) return;
+      ctx.moveTo(pts[0][0], pts[0][1]);
+      for (let i = 1; i < pts.length - 1; i++) {
+        const xc = (pts[i][0] + pts[i + 1][0]) / 2, yc = (pts[i][1] + pts[i + 1][1]) / 2;
+        ctx.quadraticCurveTo(pts[i][0], pts[i][1], xc, yc);
+      }
+      const last = pts[pts.length - 1];
+      ctx.lineTo(last[0], last[1]);
+    }
+    function ptInPoly(x, y, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+      }
+      return inside;
+    }
+    function seededRand(seed) { const s = Math.sin(seed * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); }
+
+    // ---- 절차적 양피지 종이 결 텍스처 ----
+    let paperToneCanvas = null;
+    function makePaperCanvas() {
+      if (paperToneCanvas) return paperToneCanvas;
+      const c = document.createElement("canvas"); c.width = c.height = 256;
+      const x = c.getContext("2d");
+      for (let i = 0; i < 260; i++) {
+        const px = seededRand(i * 3.1) * 256, py = seededRand(i * 7.7 + 1) * 256, r = 6 + seededRand(i * 1.7 + 2) * 26;
+        const dark = seededRand(i * 5.3 + 3) > 0.45;
+        const g = x.createRadialGradient(px, py, 0, px, py, r);
+        g.addColorStop(0, dark ? `rgba(110,84,46,${0.035 + seededRand(i) * 0.045})` : `rgba(255,246,222,${0.05 + seededRand(i + 9) * 0.07})`);
+        g.addColorStop(1, "rgba(0,0,0,0)");
+        x.fillStyle = g; x.beginPath(); x.arc(px, py, r, 0, Math.PI * 2); x.fill();
+      }
+      x.lineWidth = 0.7;
+      for (let i = 0; i < 190; i++) {
+        const px = seededRand(i * 11.3 + 5) * 256, py = seededRand(i * 13.9 + 7) * 256;
+        const a = seededRand(i * 2.3 + 11) * Math.PI, len = 4 + seededRand(i * 3.7 + 13) * 14;
+        x.strokeStyle = `rgba(${seededRand(i + 17) > 0.5 ? "92,68,36" : "250,238,208"},${0.05 + seededRand(i + 19) * 0.07})`;
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * len, py + Math.sin(a) * len); x.stroke();
+      }
+      paperToneCanvas = c; return c;
+    }
+
+    function drawPeak(g, x, y, s, tone) {
+      const pal = [["#a8936a", "#6c5a3a"], ["#9d8a62", "#64533a"], ["#b29d72", "#746040"], ["#978456", "#5d4c34"]][Math.abs(tone) % 4];
+      g.fillStyle = "rgba(58,42,22,0.22)"; g.beginPath(); g.ellipse(x + s * 0.28, y + s * 0.42, s * 1.12, s * 0.32, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = pal[0]; g.beginPath(); g.moveTo(x - s, y + s * 0.4); g.lineTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.closePath(); g.fill();
+      g.fillStyle = pal[1]; g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.lineTo(x + s * 0.98, y + s * 0.4); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(255,248,228,0.62)"; g.lineWidth = Math.max(0.9, s * 0.085);
+      g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.03, y - s * 0.3); g.stroke();
+      g.strokeStyle = "rgba(58,42,22,0.72)"; g.lineWidth = Math.max(0.8, s * 0.07);
+      g.beginPath(); g.moveTo(x - s * 0.06, y - s * 0.98); g.lineTo(x + s * 0.16, y + s * 0.4); g.lineTo(x + s * 0.98, y + s * 0.4); g.stroke();
+    }
+    function drawConifer(g, x, y, s) {
+      g.fillStyle = "rgba(44,74,44,0.86)";
+      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x - s * 0.62, y + s * 0.35); g.lineTo(x + s * 0.62, y + s * 0.35); g.closePath(); g.fill();
+      g.fillStyle = "rgba(30,56,32,0.85)";
+      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x + s * 0.62, y + s * 0.35); g.lineTo(x + s * 0.06, y + s * 0.35); g.closePath(); g.fill();
+      g.fillStyle = "rgba(255,240,200,0.25)";
+      g.beginPath(); g.moveTo(x, y - s * 1.15); g.lineTo(x - s * 0.30, y - s * 0.35); g.lineTo(x, y - s * 0.45); g.closePath(); g.fill();
+    }
+    function drawMountainChain(g, ch) {
+      const pts = ch.pts; let acc = 0; const segs = [];
+      for (let i = 0; i < pts.length - 1; i++) {
+        const a = pts[i], b = pts[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+        segs.push({ a, b, L, start: acc }); acc += L;
+      }
+      const total = acc, step = ch.step || 28; let n = 0;
+      for (let d = step * 0.4; d < total; d += step, n++) {
+        let seg = segs[segs.length - 1];
+        for (const s of segs) if (d >= s.start && d <= s.start + s.L) { seg = s; break; }
+        const u = (d - seg.start) / seg.L;
+        const dx = (seg.b[0] - seg.a[0]) / seg.L, dy = (seg.b[1] - seg.a[1]) / seg.L;
+        const j1 = (seededRand(ch.seed + n * 1.71) - 0.5) * step * 0.55;
+        const x = seg.a[0] + (seg.b[0] - seg.a[0]) * u - dy * j1;
+        const y = seg.a[1] + (seg.b[1] - seg.a[1]) * u + dx * j1;
+        const big = ch.big && n % 3 === 1;
+        const s = (big ? 27 : 19) + seededRand(ch.seed + n * 3.9) * 6;
+        drawPeak(g, x, y, s, n);
+        if (n % 2 === 0) {
+          for (let k = 0; k < 2; k++) {
+            const tx = x + (k === 0 ? -1 : 1) * (s * 0.85) + (seededRand(ch.seed + n * 4.1 + k) - 0.5) * 10;
+            const ty = y + s * 0.55 + (seededRand(ch.seed + n * 4.3 + k) - 0.5) * 6;
+            drawConifer(g, tx, ty, s * 0.42);
+          }
+        }
+      }
+    }
+    function drawBaekdu(g) {
+      const x = 800, y = 150;
+      g.fillStyle = "rgba(58,42,22,0.25)"; g.beginPath(); g.ellipse(x + 8, y + 18, 58, 18, 0, 0, Math.PI * 2); g.fill();
+      g.fillStyle = "#9b875d"; g.beginPath(); g.moveTo(x - 52, y + 18); g.lineTo(x - 6, y - 46); g.lineTo(x + 12, y + 18); g.closePath(); g.fill();
+      g.fillStyle = "#6a5637"; g.beginPath(); g.moveTo(x - 6, y - 46); g.lineTo(x + 12, y + 18); g.lineTo(x + 52, y + 18); g.closePath(); g.fill();
+      g.fillStyle = "rgba(255,252,242,0.85)"; g.beginPath(); g.moveTo(x - 20, y - 22); g.lineTo(x - 6, y - 46); g.lineTo(x + 8, y - 22); g.lineTo(x - 2, y - 14); g.closePath(); g.fill();
+      g.fillStyle = "#4d9cc4"; g.beginPath(); g.ellipse(x - 2, y - 30, 11, 5.5, 0, 0, Math.PI * 2); g.fill();
+      g.strokeStyle = "rgba(230,250,255,0.8)"; g.lineWidth = 1.4; g.stroke();
+      g.font = "800 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(60,40,18,0.8)"; g.textAlign = "center"; g.fillText("백두산", x, y - 62);
+    }
+
+    let mapBase = null;
+    function ensureMapBase() { if (!mapBase) mapBase = buildMapBase(); }
+    function buildMapBase() {
+      const cv = document.createElement("canvas");
+      cv.width = Math.round(MAP_EXT.w); cv.height = Math.round(MAP_EXT.h);
+      const g = cv.getContext("2d");
+      g.translate(-MAP_EXT.x0, -MAP_EXT.y0);
+
+      // 1) 바다 기본 수채 그라디언트
+      const scx = MAP_W / 2, scy = MAP_H / 2;
+      const sea = g.createRadialGradient(scx, scy, 90, scx, scy, 1180);
+      sea.addColorStop(0, "#4a7f97"); sea.addColorStop(0.42, "#34667f"); sea.addColorStop(0.72, "#214560"); sea.addColorStop(1, "#152c3d");
+      g.fillStyle = sea; g.fillRect(MAP_EXT.x0, MAP_EXT.y0, MAP_EXT.w, MAP_EXT.h);
+
+      // 2) 바다 물결 잔결
+      g.strokeStyle = "rgba(214,238,248,0.16)"; g.lineWidth = 1.6; g.lineCap = "round";
+      for (let i = 0; i < 150; i++) {
+        const x = MAP_EXT.x0 + seededRand(i * 4.3 + 21) * MAP_EXT.w, y = MAP_EXT.y0 + seededRand(i * 6.9 + 33) * MAP_EXT.h;
+        if (ALL_LANDS.some(p => ptInPoly(x, y, p))) continue;
+        let near = false;
+        for (const p of ALL_LANDS) { for (const q of p) if (Math.hypot(q[0] - x, q[1] - y) < 60) { near = true; break; } if (near) break; }
+        if (near) continue;
+        const w = 14 + seededRand(i * 5.1 + 7) * 20;
+        g.beginPath(); g.moveTo(x - w, y); g.quadraticCurveTo(x - w * 0.5, y - 3.5, x, y); g.quadraticCurveTo(x + w * 0.5, y + 3.5, x + w, y); g.stroke();
+      }
+
+      // 3) 연안 수심선 (짙은 바다 → 청록 림 → 얕은 물)
+      g.lineJoin = "round"; g.lineCap = "round";
+      const rings = [[86, "rgba(20,52,74,0.30)"], [68, "rgba(46,108,132,0.38)"], [52, "rgba(64,146,164,0.46)"], [38, "rgba(86,180,186,0.55)"], [25, "rgba(116,210,206,0.62)"], [14, "rgba(160,232,224,0.7)"], [6, "rgba(214,246,238,0.85)"]];
+      for (const ring of rings) {
+        g.strokeStyle = ring[1]; g.lineWidth = ring[0];
+        for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.stroke(); }
+      }
+
+      // 4) 육지 채색 (양피지 그라디언트 + 종이 결)
+      const landGrad = g.createLinearGradient(0, 0, 0, 1620);
+      landGrad.addColorStop(0, "#e3d3ab"); landGrad.addColorStop(0.34, "#d8c596"); landGrad.addColorStop(0.68, "#cbb584"); landGrad.addColorStop(1, "#bfa877");
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.fillStyle = landGrad; g.fill(); }
+
+      g.save();
+      g.beginPath();
+      for (const poly of ALL_LANDS) { poly.forEach((p, i) => i === 0 ? g.moveTo(p[0], p[1]) : g.lineTo(p[0], p[1])); g.closePath(); }
+      g.clip();
+      // 종이 섬유 결
+      g.fillStyle = g.createPattern(makePaperCanvas(), "repeat");
+      g.fillRect(MAP_EXT.x0, MAP_EXT.y0, MAP_EXT.w, MAP_EXT.h);
+      // 옅은 녹음·평야 결
+      for (let i = 0; i < 80; i++) {
+        const x = 100 + seededRand(i * 2.7 + 41) * 1150, y = 150 + seededRand(i * 4.9 + 43) * 1360;
+        if (!ptInPoly(x, y, LAND_MAIN)) continue;
+        const r = 30 + seededRand(i * 3.3 + 47) * 70;
+        const gr = g.createRadialGradient(x, y, 0, x, y, r);
+        gr.addColorStop(0, seededRand(i * 7.1 + 49) > 0.5 ? "rgba(116,140,74,0.14)" : "rgba(168,140,80,0.14)");
+        gr.addColorStop(1, "rgba(0,0,0,0)");
+        g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+      }
+      // 산맥 지형 음영 (부드러운 고도 표현)
+      for (const ch of MOUNTAIN_CHAINS) {
+        g.save(); g.lineCap = "round"; g.lineJoin = "round";
+        smoothPathAt(g, ch.pts);
+        g.strokeStyle = "rgba(118,92,54,0.16)"; g.lineWidth = 78; g.stroke();
+        g.strokeStyle = "rgba(84,62,34,0.16)"; g.lineWidth = 46; g.stroke();
+        g.strokeStyle = "rgba(246,228,186,0.20)"; g.lineWidth = 20; g.stroke();
+        g.restore();
+      }
+      // 강 (테두리·본류·하이라이트 3중선)
+      for (const rv of RIVERS) {
+        g.save(); g.lineCap = "round"; g.lineJoin = "round";
+        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(34,78,104,0.5)"; g.lineWidth = rv.lw + 3.2; g.stroke();
+        smoothPathAt(g, rv.pts); g.strokeStyle = "#3f8db5"; g.lineWidth = rv.lw; g.stroke();
+        g.translate(-0.9, -0.9);
+        smoothPathAt(g, rv.pts); g.strokeStyle = "rgba(190,232,244,0.75)"; g.lineWidth = 1.2; g.stroke();
+        g.restore();
+      }
+      // 강 이름
+      for (const rv of RIVERS) {
+        if (!rv.lbl) continue;
+        g.save(); g.font = "700 13px 'Noto Serif KR', 'Nanum Myeongjo', serif"; g.fillStyle = "rgba(30,84,116,0.72)"; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText(rv.name, rv.lbl[0], rv.lbl[1]); g.restore();
+      }
+      g.restore(); // clip 해제
+
+      // 해안선 먹선 테두리
+      g.lineJoin = "round";
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(62,44,22,0.35)"; g.lineWidth = 6; g.stroke(); }
+      for (const poly of ALL_LANDS) { polyPathAt(g, poly); g.strokeStyle = "rgba(58,42,22,0.92)"; g.lineWidth = 2.2; g.stroke(); }
+
+      // 5) 산봉우리 & 소나무 능선
+      for (const ch of MOUNTAIN_CHAINS) drawMountainChain(g, ch);
+      drawBaekdu(g);
+
+      // 6) 지역명·바다명
+      for (const r of REGION_LABELS) {
+        g.save(); g.font = `900 ${r.s}px 'Noto Serif KR', 'Nanum Myeongjo', serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = "rgba(88,62,30,0.34)"; g.fillText(r.t, r.x + 1.2, r.y + 1.2);
+        g.fillStyle = "rgba(250,240,214,0.22)"; g.fillText(r.t, r.x - 1, r.y - 1);
+        g.fillStyle = "rgba(72,50,24,0.5)"; g.fillText(r.t, r.x, r.y);
+        g.restore();
+      }
+      for (const s of SEA_LABELS) {
+        g.save(); g.translate(s.x, s.y); g.rotate(s.rot || 0);
+        g.font = `italic 800 ${s.s}px 'Noto Serif KR', 'Nanum Myeongjo', serif`; g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillStyle = "rgba(178,222,236,0.34)"; g.fillText(s.t, 0, 0); g.restore();
+      }
+      return cv;
+    }
+
+    // ---- 도로·강 교차점 나무다리 ----
+    let roadBridges = null;
+    function segIntersect(ax, ay, bx, by, cx, cy, dx, dy) {
+      const rX = bx - ax, rY = by - ay, sX = dx - cx, sY = dy - cy;
+      const den = rX * sY - rY * sX; if (Math.abs(den) < 1e-6) return null;
+      const t = ((cx - ax) * sY - (cy - ay) * sX) / den, u = ((cx - ax) * rY - (cy - ay) * rX) / den;
+      if (t >= 0 && t <= 1 && u >= 0 && u <= 1) return { t, u };
+      return null;
+    }
+    function getRoadBridges() {
+      if (roadBridges) return roadBridges;
+      roadBridges = [];
+      const seen = new Set(), hits = {};
+      for (const c of INITIAL_CITIES) for (const lid of c.links) {
+        const key = [c.id, lid].sort().join("-"); if (seen.has(key)) continue; seen.add(key);
+        const d = INITIAL_CITIES.find(x => x.id === lid); if (!d) continue;
+        for (const rv of RIVERS) {
+          for (let i = 0; i < rv.pts.length - 1; i++) {
+            const c1 = rv.pts[i], c2 = rv.pts[i + 1];
+            const it = segIntersect(c.x, c.y, d.x, d.y, c1[0], c1[1], c2[0], c2[1]); if (!it) continue;
+            const k = key + "|" + rv.name + "|" + i; if (hits[k]) continue; hits[k] = 1;
+            roadBridges.push({ x: c.x + (d.x - c.x) * it.t, y: c.y + (d.y - c.y) * it.t, ang: Math.atan2(d.y - c.y, d.x - c.x) });
+          }
+        }
+      }
+      return roadBridges;
+    }
+
+    // ---- 동적 지도 요소 그리기 ----
+    function drawPill(cx, cy, text, opts) {
+      opts = opts || {};
+      const fs = opts.fs || 11;
+      mctx.save();
+      mctx.font = `900 ${fs}px -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif`;
+      mctx.textAlign = "left"; mctx.textBaseline = "middle";
+      const tw = mctx.measureText(text).width;
+      const dotW = opts.dot ? 11 : 0, padX = 7, h = opts.h || (fs + 9), w = tw + padX * 2 + dotW;
+      const x = cx - w / 2, y = cy - h / 2;
+      mctx.fillStyle = "rgba(0,0,0,0.35)"; roundRectPath(mctx, x + 1, y + 2, w, h, h / 2); mctx.fill();
+      mctx.fillStyle = opts.bg || "rgba(24,19,13,0.92)"; roundRectPath(mctx, x, y, w, h, h / 2); mctx.fill();
+      mctx.strokeStyle = opts.border || "rgba(176,146,94,0.85)"; mctx.lineWidth = opts.lw || 1.3; mctx.stroke();
+      if (opts.dot) { mctx.fillStyle = opts.dot; mctx.beginPath(); mctx.arc(x + padX + 3.4, cy, 3.4, 0, Math.PI * 2); mctx.fill(); }
+      mctx.fillStyle = opts.fg || "#f6ecd6";
+      mctx.fillText(text, x + padX + dotW, cy + 0.5);
+      mctx.restore();
+    }
+
+    function drawFortIcon(cx, cy, s, color, wallLv, isPlayer) {
+      mctx.fillStyle = "rgba(16,12,8,0.42)"; mctx.beginPath(); mctx.ellipse(cx, cy + s * 0.46, s * 1.18, s * 0.36, 0, 0, Math.PI * 2); mctx.fill();
+      const bw = s * 1.62, bh = s * 0.78;
+      const wallGrad = mctx.createLinearGradient(cx - bw / 2, cy - bh, cx + bw / 2, cy);
+      wallGrad.addColorStop(0, "#e7dcc0"); wallGrad.addColorStop(1, "#b9ab8c");
+      mctx.fillStyle = wallGrad; mctx.strokeStyle = "#47351f"; mctx.lineWidth = Math.max(1.2, s * 0.08);
+      roundRectPath(mctx, cx - bw / 2, cy - bh * 0.55, bw, bh, s * 0.1); mctx.fill(); mctx.stroke();
+      mctx.fillStyle = "#e2d6b8"; mctx.strokeStyle = "#47351f"; mctx.lineWidth = Math.max(1, s * 0.06);
+      for (let i = 0; i < 5; i++) {
+        const mx = cx - bw / 2 + i * (bw / 5) + bw * 0.04, mw = bw / 5 * 0.6;
+        mctx.fillRect(mx, cy - bh * 0.55 - s * 0.16, mw, s * 0.18); mctx.strokeRect(mx, cy - bh * 0.55 - s * 0.16, mw, s * 0.18);
+      }
+      mctx.fillStyle = "#3a2814"; mctx.beginPath(); mctx.arc(cx, cy + bh * 0.42, s * 0.2, Math.PI, 0); mctx.lineTo(cx + s * 0.2, cy + bh * 0.45); mctx.lineTo(cx - s * 0.2, cy + bh * 0.45); mctx.closePath(); mctx.fill();
+      const rw = wallLv >= 3 ? s * 0.94 : s * 0.72;
+      mctx.fillStyle = "#8b5a2b"; mctx.fillRect(cx - rw * 0.55, cy - s * 0.98, rw * 1.1, s * 0.42);
+      mctx.strokeStyle = "#3f2c17"; mctx.lineWidth = Math.max(1, s * 0.06); mctx.strokeRect(cx - rw * 0.55, cy - s * 0.98, rw * 1.1, s * 0.42);
+      mctx.fillStyle = "#2b2a30"; mctx.beginPath(); mctx.moveTo(cx - rw * 1.02, cy - s * 0.95); mctx.lineTo(cx, cy - s * (wallLv >= 3 ? 1.62 : 1.42)); mctx.lineTo(cx + rw * 1.02, cy - s * 0.95); mctx.closePath(); mctx.fill();
+      mctx.strokeStyle = "#55525c"; mctx.lineWidth = Math.max(0.8, s * 0.05); mctx.stroke();
+      if (wallLv >= 3) { mctx.fillStyle = "#2b2a30"; mctx.beginPath(); mctx.moveTo(cx - rw * 0.55, cy - s * 1.36); mctx.lineTo(cx, cy - s * 1.72); mctx.lineTo(cx + rw * 0.55, cy - s * 1.36); mctx.closePath(); mctx.fill(); }
+      const flagTop = cy - s * (wallLv >= 3 ? 1.86 : 1.66);
+      mctx.strokeStyle = "#3a2e1f"; mctx.lineWidth = Math.max(1.3, s * 0.08);
+      mctx.beginPath(); mctx.moveTo(cx + s * 0.58, cy - s * 0.55); mctx.lineTo(cx + s * 0.58, flagTop); mctx.stroke();
+      mctx.fillStyle = color; mctx.beginPath(); mctx.moveTo(cx + s * 0.58, flagTop); mctx.lineTo(cx + s * 1.38, cy - s * (wallLv >= 3 ? 1.67 : 1.49)); mctx.lineTo(cx + s * 0.58, cy - s * (wallLv >= 3 ? 1.47 : 1.31)); mctx.closePath(); mctx.fill();
+      mctx.strokeStyle = "rgba(30,22,12,0.8)"; mctx.lineWidth = Math.max(0.7, s * 0.045); mctx.stroke();
+      if (isPlayer) { mctx.fillStyle = "#ffe27a"; mctx.beginPath(); mctx.arc(cx - bw * 0.42, cy - bh * 0.42, Math.max(1.8, s * 0.12), 0, Math.PI * 2); mctx.fill(); }
+    }
+
+    function drawPassToken(ps) {
+      const z = mCam.zoom;
+      const p = mProj(ps.x, ps.y), s = Math.max(10, 14.5 * z);
+      const tot = totalTroops(ps.army);
+      const held = ps.owner && tot > 0;
+      const col = held ? FACTIONS[ps.owner].dot : "#9b8a6f";
+      const sel = selectedPassId === ps.id;
+      if (sel) { mctx.strokeStyle = "#ffe375"; mctx.lineWidth = 3; mctx.beginPath(); mctx.ellipse(p.sx, p.sy + s * 0.15, s * 1.5, s * 1.0, 0, 0, Math.PI * 2); mctx.stroke(); }
+      mctx.fillStyle = "rgba(16,12,8,0.36)"; mctx.beginPath(); mctx.ellipse(p.sx, p.sy + s * 0.5, s * 0.95, s * 0.3, 0, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = "#d8c8a2"; mctx.strokeStyle = "#46331d"; mctx.lineWidth = Math.max(1.1, s * 0.09);
+      mctx.beginPath(); mctx.moveTo(p.sx - s * 0.5, p.sy + s * 0.42); mctx.lineTo(p.sx - s * 0.34, p.sy - s * 0.5); mctx.lineTo(p.sx + s * 0.34, p.sy - s * 0.5); mctx.lineTo(p.sx + s * 0.5, p.sy + s * 0.42); mctx.closePath(); mctx.fill(); mctx.stroke();
+      mctx.fillStyle = col; mctx.beginPath(); mctx.moveTo(p.sx - s * 0.72, p.sy - s * 0.46); mctx.lineTo(p.sx, p.sy - s * 1.12); mctx.lineTo(p.sx + s * 0.72, p.sy - s * 0.46); mctx.closePath(); mctx.fill(); mctx.stroke();
+      mctx.fillStyle = "#3a2a19"; mctx.beginPath(); mctx.arc(p.sx, p.sy + s * 0.3, s * 0.17, Math.PI, 0); mctx.lineTo(p.sx + s * 0.17, p.sy + s * 0.42); mctx.lineTo(p.sx - s * 0.17, p.sy + s * 0.42); mctx.closePath(); mctx.fill();
+      const lbl = `${tot > 0 ? "🏔 " : ""}${ps.name}${tot > 0 ? " · " + tot : ""}`;
+      drawPill(p.sx, p.sy + s * 1.7, lbl, {
+        fs: Math.max(9.5, Math.min(13, 10.5 * z)),
+        bg: held ? "rgba(30,22,14,0.92)" : "rgba(40,34,24,0.82)",
+        border: sel ? "#ffe375" : (held ? rgba(FACTIONS[ps.owner].dot, 0.9) : "rgba(150,130,96,0.75)"),
+        fg: held ? "#ffe9b8" : "#d8cbb0", dot: held ? FACTIONS[ps.owner].dot : null
+      });
+    }
+
+    function drawMarchToken(m) {
+      const z = mCam.zoom;
+      const a = camp.cities.find(c => c.id === m.fromId), b = camp.cities.find(c => c.id === m.toId);
+      if (!a || !b) return;
+      const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+      const p = mProj(mx - dy / len * 22, my + dx / len * 22), s = Math.max(10, 13.5 * z);
+      const col = FACTIONS[m.owner].dot;
+      mctx.fillStyle = "rgba(0,0,0,0.4)"; mctx.beginPath(); mctx.ellipse(p.sx + 1, p.sy + s * 0.9, s * 1.05, s * 0.32, 0, 0, Math.PI * 2); mctx.fill();
+      mctx.fillStyle = "rgba(22,17,11,0.95)"; mctx.beginPath(); mctx.arc(p.sx, p.sy, s, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = col; mctx.lineWidth = Math.max(2, 3 * z); mctx.stroke();
+      mctx.strokeStyle = "rgba(255,255,255,0.35)"; mctx.lineWidth = 1; mctx.beginPath(); mctx.arc(p.sx, p.sy, s - 2, 0, Math.PI * 2); mctx.stroke();
+      mctx.fillStyle = "#ffe9a8"; mctx.font = `900 ${Math.max(9, 11 * z)}px sans-serif`; mctx.textAlign = "center"; mctx.textBaseline = "middle";
+      mctx.fillText(m.siegeGear === "ram" ? "🪵" : "⚔", p.sx, p.sy + 0.5);
+      const ang = Math.atan2(dy, dx);
+      const tipX = p.sx + Math.cos(ang) * (s + 6), tipY = p.sy + Math.sin(ang) * (s + 6);
+      mctx.fillStyle = col; mctx.beginPath();
+      mctx.moveTo(tipX + Math.cos(ang) * 5, tipY + Math.sin(ang) * 5);
+      mctx.lineTo(tipX + Math.cos(ang + 2.4) * 5, tipY + Math.sin(ang + 2.4) * 5);
+      mctx.lineTo(tipX + Math.cos(ang - 2.4) * 5, tipY + Math.sin(ang - 2.4) * 5);
+      mctx.closePath(); mctx.fill();
+      const lbl = `${FACTIONS[m.owner].name} ${totalTroops(m.army)}명${m.turnsLeft > 0 ? " · " + m.turnsLeft + "턴" : " · 도착"}`;
+      drawPill(p.sx, p.sy + s * 2.3, lbl, { fs: Math.max(9, Math.min(12.5, 10.2 * z)), bg: "rgba(26,18,10,0.94)", border: col, fg: "#ffe9b8", dot: col });
+    }
+
+    function drawCompassRose() {
+      const R = Math.max(20, Math.min(30, W * 0.026));
+      const cx = W - R * 1.9, cy = 46 + R * 1.55;
+      mctx.save(); mctx.translate(cx, cy);
+      const bg = mctx.createRadialGradient(0, 0, 2, 0, 0, R * 1.5);
+      bg.addColorStop(0, "rgba(16,12,8,0.55)"); bg.addColorStop(1, "rgba(16,12,8,0)");
+      mctx.fillStyle = bg; mctx.beginPath(); mctx.arc(0, 0, R * 1.5, 0, Math.PI * 2); mctx.fill();
+      mctx.strokeStyle = "rgba(242,196,100,0.8)"; mctx.lineWidth = 1.5; mctx.beginPath(); mctx.arc(0, 0, R, 0, Math.PI * 2); mctx.stroke();
+      mctx.strokeStyle = "rgba(242,196,100,0.35)"; mctx.lineWidth = 1; mctx.beginPath(); mctx.arc(0, 0, R * 0.72, 0, Math.PI * 2); mctx.stroke();
+      for (let i = 0; i < 8; i++) {
+        const ang = i * Math.PI / 4 - Math.PI / 2, long = i % 2 === 0, rr = long ? R : R * 0.6, w = long ? 0.22 : 0.14;
+        mctx.fillStyle = long ? (i === 0 ? "#e85d56" : "#f2e2b8") : "#c9b58c";
+        mctx.beginPath(); mctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); mctx.lineTo(Math.cos(ang + w) * R * 0.17, Math.sin(ang + w) * R * 0.17); mctx.lineTo(0, 0); mctx.closePath(); mctx.fill();
+        mctx.fillStyle = long ? "#7a5a2a" : "#8a7856";
+        mctx.beginPath(); mctx.moveTo(Math.cos(ang) * rr, Math.sin(ang) * rr); mctx.lineTo(Math.cos(ang - w) * R * 0.17, Math.sin(ang - w) * R * 0.17); mctx.lineTo(0, 0); mctx.closePath(); mctx.fill();
+      }
+      mctx.textAlign = "center"; mctx.textBaseline = "middle";
+      mctx.fillStyle = "#f2c464"; mctx.font = "900 10px sans-serif"; mctx.fillText("N", 0, -R - 9);
+      mctx.fillStyle = "rgba(242,226,184,0.75)"; mctx.font = "800 8px sans-serif";
+      mctx.fillText("E", R + 8, 0); mctx.fillText("W", -R - 8, 0); mctx.fillText("S", 0, R + 9);
+      mctx.restore();
+    }
+    function drawMapFrame() {
+      mctx.save();
+      const o = 4, i = 11;
+      mctx.strokeStyle = "rgba(16,11,6,0.8)"; mctx.lineWidth = 6; mctx.strokeRect(o, o, W - o * 2, H - o * 2);
+      mctx.strokeStyle = "#d9b672"; mctx.lineWidth = 2; mctx.strokeRect(o + 2, o + 2, W - (o + 2) * 2, H - (o + 2) * 2);
+      mctx.strokeStyle = "rgba(217,182,114,0.85)"; mctx.lineWidth = 1.2; mctx.strokeRect(i, i, W - i * 2, H - i * 2);
+      mctx.fillStyle = "#d9b672";
+      for (const q of [[i, i], [W - i, i], [i, H - i], [W - i, H - i]]) {
+        mctx.beginPath(); mctx.moveTo(q[0], q[1] - 5); mctx.lineTo(q[0] + 5, q[1]); mctx.lineTo(q[0], q[1] + 5); mctx.lineTo(q[0] - 5, q[1]); mctx.closePath(); mctx.fill();
+      }
+      for (const q of [[W / 2, i], [W / 2, H - i]]) {
+        const x = q[0], y = q[1];
+        mctx.beginPath(); mctx.moveTo(x - 18, y); mctx.lineTo(x - 12, y - 3); mctx.lineTo(x - 6, y); mctx.lineTo(x, y - 3); mctx.lineTo(x + 6, y); mctx.lineTo(x + 12, y - 3); mctx.lineTo(x + 18, y); mctx.lineTo(x + 12, y + 3); mctx.lineTo(x + 6, y); mctx.lineTo(x, y + 3); mctx.lineTo(x - 6, y); mctx.lineTo(x - 12, y + 3); mctx.closePath(); mctx.fill();
+      }
+      mctx.restore();
+    }
+
     function drawMap() {
       if (!camp) return;
+      ensureMapBase();
       const z = mCam.zoom;
-      const sea = mctx.createRadialGradient(W*0.5,H*0.5,80,W*0.5,H*0.5,Math.max(W,H)*0.75);
-      sea.addColorStop(0,"#4b728a"); sea.addColorStop(0.65,"#2b4b61"); sea.addColorStop(1,"#192d3b");
-      mctx.fillStyle=sea; mctx.fillRect(0,0,W,H);
-      const polyDraw=(pts,fill,stroke,halo=true)=>{
-        const path=()=>{mctx.beginPath();pts.forEach(([x,y],i)=>{const p=mProj(x,y);if(i===0)mctx.moveTo(p.sx,p.sy);else mctx.lineTo(p.sx,p.sy);});mctx.closePath();};
-        if(halo){mctx.save();path();mctx.strokeStyle="rgba(215,232,238,0.28)";mctx.lineWidth=16*z;mctx.stroke();mctx.restore();}
-        path();mctx.fillStyle=fill;mctx.fill();mctx.strokeStyle=stroke;mctx.lineWidth=Math.max(1.6,2.4*z);mctx.stroke();
-      };
-      const korea = [[20,40],[1120,40],[1145,250],[1030,360],[920,470],[860,615],[900,775],[965,940],[1015,1120],[985,1285],[880,1385],[745,1425],[610,1455],[480,1430],[435,1340],[470,1225],[510,1115],[525,990],[470,910],[495,800],[455,695],[475,585],[360,595],[255,555],[215,435],[180,310],[90,260],[20,180]];
-      const lg = mctx.createLinearGradient(0,mProj(0,80).sy,0,mProj(0,1480).sy);
-      lg.addColorStop(0,"#dac8a0"); lg.addColorStop(0.5,"#cbb585"); lg.addColorStop(1,"#baa372");
-      polyDraw(korea,lg,"#5b4931",true);
-      polyDraw([[455,1525],[520,1515],[545,1550],[495,1575],[450,1555]],"#c9b382","#5b4931");
-      polyDraw([[1045,1405],[1068,1375],[1078,1420],[1058,1455]],"#c9b382","#5b4931");
-      polyDraw([[1145,1360],[1310,1340],[1360,1520],[1210,1605],[1110,1505]],"#d1b386","#6b4f2b");
+      // 1) 바다 (기본 지도와 같은 그라디언트 함수)
+      const scx = W * 0.5 + (MAP_W * 0.5 - mCam.x) * z, scy = H * 0.5 + (MAP_H * 0.5 - mCam.y) * z;
+      const sea = mctx.createRadialGradient(scx, scy, 90 * z, scx, scy, 1180 * z);
+      sea.addColorStop(0, "#4a7f97"); sea.addColorStop(0.42, "#34667f"); sea.addColorStop(0.72, "#214560"); sea.addColorStop(1, "#152c3d");
+      mctx.fillStyle = sea; mctx.fillRect(0, 0, W, H);
+      // 2) 정적 지도 베이스 (양피지·해안선·산맥·강·지명)
+      mctx.imageSmoothingEnabled = true;
+      mctx.drawImage(mapBase, 0, 0, mapBase.width, mapBase.height,
+        W * 0.5 + (MAP_EXT.x0 - mCam.x) * z, H * 0.5 + (MAP_EXT.y0 - mCam.y) * z, MAP_EXT.w * z, MAP_EXT.h * z);
 
+      // 3) 세력 영토 빛무리
       for (const c of camp.cities) {
-        const p=mProj(c.x,c.y), rad=135*z;
-        const g=mctx.createRadialGradient(p.sx,p.sy,10*z,p.sx,p.sy,rad);
-        g.addColorStop(0,FACTIONS[c.owner].tint); g.addColorStop(1,"rgba(0,0,0,0)");
-        mctx.fillStyle=g; mctx.beginPath(); mctx.arc(p.sx,p.sy,rad,0,Math.PI*2); mctx.fill();
+        const p = mProj(c.x, c.y), rad = 152 * z, col = FACTIONS[c.owner].dot;
+        const g = mctx.createRadialGradient(p.sx, p.sy, 4 * z, p.sx, p.sy, rad);
+        g.addColorStop(0, rgba(col, 0.46)); g.addColorStop(0.5, rgba(col, 0.2)); g.addColorStop(1, rgba(col, 0));
+        mctx.fillStyle = g; mctx.beginPath(); mctx.arc(p.sx, p.sy, rad, 0, Math.PI * 2); mctx.fill();
       }
-      for (const [mx,my] of [[780,290],[835,330],[750,410],[710,500],[720,610],[825,745],[855,830],[880,990],[915,1055],[830,1145],[715,1180],[635,1275]]) {
-        const p=mProj(mx,my); drawMountainIcon(p.sx,p.sy,24*z);
-      }
-      mctx.strokeStyle="#3c7da4"; mctx.lineWidth=Math.max(2.5,5.5*z); mctx.lineCap="round";
-      for (const r of [[[145,155],[195,295],[205,435]],[[765,285],[640,405],[480,565]],[[675,625],[565,660],[475,680]],[[825,925],[675,975],[525,985]],[[730,1085],[605,1135],[525,1235],[485,1345]],[[885,1010],[845,1220],[815,1395]]]) {
-        mctx.beginPath(); r.forEach(([x,y],i)=>{const p=mProj(x,y);if(i===0)mctx.moveTo(p.sx,p.sy);else mctx.lineTo(p.sx,p.sy);}); mctx.stroke();
-      }
-      const wp1=mProj(545,1345), wp2=mProj(1055,1415), wp3=mProj(1195,1455);
-      mctx.save(); mctx.setLineDash([7,6]); mctx.strokeStyle="rgba(255,207,138,0.55)"; mctx.lineWidth=2.2;
-      mctx.beginPath(); mctx.moveTo(wp1.sx,wp1.sy); mctx.lineTo(wp2.sx,wp2.sy); mctx.lineTo(wp3.sx,wp3.sy); mctx.stroke(); mctx.restore();
-      const waLbl=mProj(1215,1465);
-      mctx.font=`900 ${Math.max(10,14*z)}px sans-serif`; mctx.textAlign="center"; mctx.fillStyle="#ffe2b0"; mctx.fillText("왜(倭) 원군항",waLbl.sx,waLbl.sy);
-
-      const drawn=new Set();
+      // 4) 같은 세력 도로 회랑
+      const drawn = new Set();
       for (const c of camp.cities) for (const lid of c.links) {
-        const key=[c.id,lid].sort().join("-"); if(drawn.has(key))continue; drawn.add(key);
-        const d=camp.cities.find(x=>x.id===lid); if(!d)continue;
-        const p1=mProj(c.x,c.y), p2=mProj(d.x,d.y);
-        const isHl=mapActionMode==="move_from"&&(c.id===moveFromId||d.id===moveFromId);
-        mctx.strokeStyle=isHl?"#ffdf6e":"rgba(74,56,32,0.62)"; mctx.lineWidth=isHl?3.5:Math.max(1.5,2.4*z);
-        mctx.setLineDash(isHl?[7,4]:[5,5]); mctx.beginPath(); mctx.moveTo(p1.sx,p1.sy); mctx.lineTo(p2.sx,p2.sy); mctx.stroke();
+        const key = [c.id, lid].sort().join("-"); if (drawn.has(key)) continue; drawn.add(key);
+        const d = camp.cities.find(x => x.id === lid); if (!d) continue;
+        if (c.owner !== d.owner) continue;
+        const p1 = mProj(c.x, c.y), p2 = mProj(d.x, d.y);
+        mctx.strokeStyle = rgba(FACTIONS[c.owner].dot, 0.13); mctx.lineWidth = Math.max(16, 30 * z); mctx.lineCap = "round";
+        mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
       }
-      mctx.setLineDash([]);
+      // 5) 도로 (목판 길) + 다리
+      drawn.clear();
+      for (const c of camp.cities) for (const lid of c.links) {
+        const key = [c.id, lid].sort().join("-"); if (drawn.has(key)) continue; drawn.add(key);
+        const d = camp.cities.find(x => x.id === lid); if (!d) continue;
+        const p1 = mProj(c.x, c.y), p2 = mProj(d.x, d.y);
+        const isHl = mapActionMode === "move_from" && (c.id === moveFromId || d.id === moveFromId);
+        mctx.lineCap = "round";
+        if (isHl) {
+          mctx.save(); mctx.setLineDash([Math.max(7, 10 * z), Math.max(5, 6 * z)]);
+          mctx.strokeStyle = "rgba(255,226,120,0.35)"; mctx.lineWidth = Math.max(7, 10 * z);
+          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          mctx.strokeStyle = "#ffe375"; mctx.lineWidth = Math.max(2.5, 4 * z);
+          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          mctx.restore();
+        } else {
+          mctx.strokeStyle = "rgba(66,46,24,0.78)"; mctx.lineWidth = Math.max(3.4, 5.6 * z);
+          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          mctx.strokeStyle = "rgba(232,204,150,0.96)"; mctx.lineWidth = Math.max(1.5, 2.5 * z);
+          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke();
+          mctx.save(); mctx.setLineDash([Math.max(3, 6 * z), Math.max(4, 7 * z)]);
+          mctx.strokeStyle = "rgba(112,78,38,0.55)"; mctx.lineWidth = Math.max(1, 1.3 * z);
+          mctx.beginPath(); mctx.moveTo(p1.sx, p1.sy); mctx.lineTo(p2.sx, p2.sy); mctx.stroke(); mctx.restore();
+        }
+      }
+      for (const b of getRoadBridges()) {
+        const p = mProj(b.x, b.y), len = Math.max(11, 17 * z), wid = Math.max(5.5, 8 * z);
+        mctx.save(); mctx.translate(p.sx, p.sy); mctx.rotate(b.ang);
+        mctx.fillStyle = "#8d5d2d"; mctx.strokeStyle = "#3a2612"; mctx.lineWidth = Math.max(1, 1.3 * z);
+        mctx.fillRect(-len / 2, -wid / 2, len, wid); mctx.strokeRect(-len / 2, -wid / 2, len, wid);
+        mctx.strokeStyle = "rgba(50,30,12,0.65)"; mctx.lineWidth = Math.max(0.8, 1.1 * z);
+        for (const t of [-0.25, 0, 0.25]) { mctx.beginPath(); mctx.moveTo(t * len, -wid / 2); mctx.lineTo(t * len, wid / 2); mctx.stroke(); }
+        mctx.restore();
+      }
+      // 6) 왜(倭) 해로 & 원군항
+      {
+        const wp1 = mProj(475, 1355), wp2 = mProj(1052, 1420), wp3 = mProj(1196, 1398);
+        mctx.save(); mctx.setLineDash([Math.max(5, 8 * z), Math.max(4, 6 * z)]); mctx.lineCap = "round";
+        mctx.strokeStyle = "rgba(255,214,140,0.26)"; mctx.lineWidth = Math.max(5, 8 * z);
+        mctx.beginPath(); mctx.moveTo(wp1.sx, wp1.sy); mctx.lineTo(wp2.sx, wp2.sy); mctx.lineTo(wp3.sx, wp3.sy); mctx.stroke();
+        mctx.strokeStyle = "rgba(255,214,140,0.8)"; mctx.lineWidth = Math.max(1.6, 2.6 * z);
+        mctx.beginPath(); mctx.moveTo(wp1.sx, wp1.sy); mctx.lineTo(wp2.sx, wp2.sy); mctx.lineTo(wp3.sx, wp3.sy); mctx.stroke();
+        mctx.restore();
+        const port = mProj(1240, 1392);
+        mctx.fillStyle = "#c97a2c"; mctx.strokeStyle = "#3a2410"; mctx.lineWidth = 1.4;
+        mctx.beginPath(); mctx.arc(port.sx, port.sy, Math.max(4, 6 * z), 0, Math.PI * 2); mctx.fill(); mctx.stroke();
+        drawPill(port.sx, port.sy - Math.max(14, 17 * z), "⚓ 왜(倭) 원군항", { fs: Math.max(9.5, Math.min(13, 10.5 * z)), bg: "rgba(40,26,12,0.9)", border: "rgba(255,190,120,0.85)", fg: "#ffdca8", dot: "#c47a2b" });
+      }
+      // 7) 길목(관문)
+      for (const ps of camp.passes) drawPassToken(ps);
+      // 8) 성곽 도시
       for (const c of camp.cities) {
-        const p=mProj(c.x,c.y), s=Math.max(12,20*z);
-        if(c.id===selectedCityId){mctx.strokeStyle="#ffe375";mctx.lineWidth=3;mctx.beginPath();mctx.ellipse(p.sx,p.sy+s*0.25,s*1.45,s*0.92,0,0,Math.PI*2);mctx.stroke();}
-        drawFortIcon(p.sx,p.sy,s,FACTIONS[c.owner].dot,c.wall);
-        const lbl=`${c.name} · ${totalTroops(c.army)}`;
-        mctx.font=`900 ${Math.max(9.5,12*z)}px sans-serif`; mctx.textAlign="center"; mctx.textBaseline="middle";
-        const tw=mctx.measureText(lbl).width+10;
-        mctx.fillStyle=c.id===selectedCityId?"#2c2214":"rgba(28,22,15,0.88)";
-        mctx.strokeStyle=c.id===selectedCityId?"#f2c464":"#8f754c"; mctx.lineWidth=1.2;
-        mctx.fillRect(p.sx-tw/2,p.sy+s*0.56,tw,17); mctx.strokeRect(p.sx-tw/2,p.sy+s*0.56,tw,17);
-        mctx.fillStyle=c.id===selectedCityId?"#ffe69e":"#f5ecd6"; mctx.fillText(lbl,p.sx,p.sy+s*0.56+9);
+        const p = mProj(c.x, c.y), s = Math.max(13, 20 * z), sel = c.id === selectedCityId;
+        if (sel) { mctx.strokeStyle = "#ffe375"; mctx.lineWidth = 3; mctx.beginPath(); mctx.ellipse(p.sx, p.sy + s * 0.2, s * 1.5, s * 0.98, 0, 0, Math.PI * 2); mctx.stroke(); }
+        drawFortIcon(p.sx, p.sy, s, FACTIONS[c.owner].dot, c.wall, c.owner === camp.faction);
+        drawPill(p.sx, p.sy + s * 1.55, `${c.name} · ${totalTroops(c.army)}`, {
+          fs: Math.max(10, Math.min(15, 11.8 * z)),
+          bg: sel ? "#2f2413" : "rgba(24,19,13,0.92)",
+          border: sel ? "#f2c464" : rgba(FACTIONS[c.owner].dot, 0.9),
+          fg: sel ? "#ffe9a8" : "#f7eed9", dot: FACTIONS[c.owner].dot, lw: sel ? 2 : 1.3
+        });
+      }
+      // 9) 행군 중인 군대
+      for (const m of camp.marching) drawMarchToken(m);
+      // 10) 나침반 & 고지도 테두리
+      drawCompassRose();
+      drawMapFrame();
+      if (mapActionMode === "move_from") {
+        mctx.save(); mctx.font = "800 12px sans-serif"; mctx.textAlign = "center"; mctx.textBaseline = "alphabetic";
+        mctx.fillStyle = "rgba(255,231,140,0.95)"; mctx.fillText("출진할 인접 거점을 선택하세요", W / 2, H - 22); mctx.restore();
       }
     }
 
@@ -768,46 +1276,116 @@
       const prev=mPtrs.get(e.pointerId); mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
       if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
       if(mDown&&Math.hypot(e.clientX-mDown.x,e.clientY-mDown.y)>8)mDrag=true;
-      if(mDrag){mCam.x=Math.max(120,Math.min(1260,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(120,Math.min(1500,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
+      if(mDrag){mCam.x=Math.max(80,Math.min(1320,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(80,Math.min(1540,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
     });
     mapCanvas.addEventListener("pointerup",e=>{
       const click=mPtrs.size===1&&!mDrag; mPtrs.delete(e.pointerId);
       if(appMode!=="map"||!click||!camp)return;
       const wp=mUnproj(e.clientX,e.clientY);
-      const hit=camp.cities.find(c=>Math.hypot(c.x-wp.x,c.y-wp.y)<=44); if(!hit)return;
-      if(mapActionMode==="move_from"&&moveFromId&&hit.id!==moveFromId){
-        const src=camp.cities.find(c=>c.id===moveFromId);
-        if(!src.links.includes(hit.id))return showToast("인접한 거점으로만 이동할 수 있습니다.");
-        mapActionMode=null;moveFromId=null;openMarchModal(src,hit);return;
+      const hitCity=camp.cities.find(c=>Math.hypot(c.x-wp.x,c.y-wp.y)<=40);
+      const hitPass=!hitCity&&camp.passes.find(p=>Math.hypot(p.x-wp.x,p.y-wp.y)<=30);
+      if(mapActionMode==="move_from"&&moveFromId){
+        if(hitCity&&hitCity.id!==moveFromId){
+          const src=camp.cities.find(c=>c.id===moveFromId);
+          if(!src.links.includes(hitCity.id))return showToast("인접한 거점으로만 이동할 수 있습니다.");
+          mapActionMode=null;moveFromId=null;drawMap();openMarchModal(src,hitCity);return;
+        }
+        return showToast("노란 점선으로 이어진 인접 거점을 클릭하세요.");
       }
-      selectedCityId=hit.id;drawMap();renderCityPanel();
+      if(hitCity){selectedPassId=null;selectedCityId=hitCity.id;drawMap();renderCityPanel();return;}
+      if(hitPass){selectedCityId=null;selectedPassId=hitPass.id;drawMap();renderCityPanel();return;}
     });
     mapCanvas.addEventListener("pointercancel",e=>mPtrs.delete(e.pointerId));
     mapCanvas.addEventListener("wheel",e=>{if(appMode!=="map")return;e.preventDefault();mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(e.deltaY<0?1.12:0.89)));drawMap();},{passive:false});
     document.getElementById("mZoomIn").onclick=()=>{mCam.zoom=Math.min(1.5,mCam.zoom*1.2);drawMap();};
     document.getElementById("mZoomOut").onclick=()=>{mCam.zoom=Math.max(0.38,mCam.zoom/1.2);drawMap();};
-    document.getElementById("mReset").onclick=()=>{mCam={x:660,y:860,zoom:Math.min(0.75,H/1450)};drawMap();};
+    document.getElementById("mReset").onclick=()=>{mCam={x:660,y:860,zoom:defaultMapZoom()};drawMap();};
 
     function openModal(html){document.getElementById("modalCard").innerHTML=html;document.getElementById("modalOverlay").classList.add("open");}
     function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
+    function showResultModal(title, body, cb){
+      openModal(`<h2>${title}</h2><p>${body}</p><button class="cta" id="mRst">확인</button>`);
+      document.getElementById("mRst").onclick=()=>{closeModal(); if(cb) cb();};
+    }
+
+    // ★ v0.8: 병력 생산 모달 — 클릭 즉시 모달 내용(금화·보유 병력)을 다시 그린다
+    function openRecruitModal(c){
+      const draw=(msg)=>{
+        const rows=ARMY_KINDS.map(k=>{
+          const t=UNIT_TYPES[k], cost=20*t.cost, can=camp.gold>=cost;
+          return `<div class="prep-row" style="grid-template-columns:1fr auto 66px"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9.5px">보유 ${c.army[k]}명</span></span><span style="font-weight:800;color:${can?"#ffe7a2":"#ff8b85"}">${cost}금</span><button class="sm-btn rec-btn ${can?"gold":""}" data-add="${k}" ${can?"":"disabled"}>+20명</button></div>`;
+        }).join("");
+        openModal(`<h2>🏛 병력 생산 · ${c.name}</h2>
+          <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b></div>
+          <div class="stat-line"><span>총병력</span><b>${totalTroops(c.army)}명</b></div>
+          <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+          <div style="min-height:15px;font-size:10.5px;font-weight:800;color:#7ef0bd">${msg||""}</div>
+          <button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick=closeModal;
+        document.querySelectorAll(".rec-btn").forEach(b=>b.onclick=()=>{
+          const tp=b.dataset.add, cost=20*UNIT_TYPES[tp].cost;
+          if(camp.gold<cost)return showToast("금화 부족");
+          camp.gold-=cost; c.army[tp]+=20;
+          saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+          showToast(`${UNIT_TYPES[tp].name} +20명 징집! (−${cost}금)`);
+          draw(`✅ ${UNIT_TYPES[tp].ico} ${UNIT_TYPES[tp].name} +20명 징집 완료 (−${cost}금 · 잔여 ${Math.floor(camp.gold)}금)`);
+        });
+      };
+      draw("");
+    }
 
     function renderCityPanel(){
-      const p=document.getElementById("cityPanel"), c=camp&&camp.cities.find(x=>x.id===selectedCityId);
+      const p=document.getElementById("cityPanel");
+      if(!camp){p.classList.add("hidden");return;}
+      // ---- 길목(관문) 패널 ----
+      if(selectedPassId){
+        const ps=camp.passes.find(x=>x.id===selectedPassId);
+        if(!ps){selectedPassId=null;p.classList.add("hidden");return;}
+        p.classList.remove("hidden");
+        const tot=totalTroops(ps.army), held=ps.owner&&tot>0, f=held?FACTIONS[ps.owner]:null;
+        const isMine=held&&ps.owner===camp.faction;
+        const adj=[ps.a,ps.b].map(id=>camp.cities.find(c=>c.id===id)).filter(Boolean);
+        const mineAdj=adj.filter(c=>c.owner===camp.faction);
+        let ctrl="";
+        if(isMine){
+          ctrl=`<div class="cp-row">${mineAdj.map(c=>`<button class="sm-btn" data-pass-from="${c.id}">${c.name} 증원</button>`).join("")}</div><button class="sm-btn red" id="passWithdraw">주둔군 철수</button>`;
+        } else if(!held){
+          ctrl=mineAdj.length?mineAdj.map(c=>`<button class="sm-btn gold" data-pass-from="${c.id}">🙋 ${c.name}에서 병력 주둔</button>`).join(""):`<div style="font-size:10px;color:#ffdca0">인접한 아군 거점이 없어 주둔할 수 없습니다.</div>`;
+        } else {
+          ctrl=mineAdj.length?mineAdj.map(c=>`<button class="sm-btn red" data-pass-from="${c.id}">⚔ ${c.name}에서 탈환 공격</button>`).join(""):`<div style="font-size:10px;color:#ffdca0">적이 길목을 점령 중입니다. 인접 아군 거점이 필요합니다.</div>`;
+        }
+        p.innerHTML=`
+          <div class="cp-head"><div><div class="cp-title">🏔 ${ps.name} <span style="font-size:10.5px;color:${f?f.hex:"#c9bfae"}">(${f?f.name:"무주공산"})</span></div><div class="cp-sub">${ps.note} · ${adj.map(c=>c.name).join(" ↔ ")}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
+          <div class="garrison-grid"><div class="g-box">🔱 창<b>${ps.army.spear}</b></div><div class="g-box">🛡️ 방<b>${ps.army.shield}</b></div><div class="g-box">🏹 궁<b>${ps.army.archer}</b></div><div class="g-box">🐎 기<b>${ps.army.cav}</b></div></div>
+          <div class="cp-sub">길목에 주둔한 병력은 이 길을 지나는 적 행군을 먼저 막아냅니다.</div>
+          ${ctrl}`;
+        document.getElementById("cpClose").onclick=()=>{selectedPassId=null;p.classList.add("hidden");drawMap();};
+        p.querySelectorAll("[data-pass-from]").forEach(b=>b.onclick=()=>{const c=camp.cities.find(x=>x.id===b.dataset.passFrom);if(c)openPassModal(c,ps);});
+        const wd=document.getElementById("passWithdraw");
+        if(wd)wd.onclick=()=>{
+          if(!mineAdj.length)return showToast("철수할 인접 아군 거점이 없습니다.");
+          const dst=mineAdj[0];
+          ARMY_KINDS.forEach(k=>{dst.army[k]+=ps.army[k];ps.army[k]=0;});
+          ps.owner=null; saveCampaign(); drawMap(); renderCityPanel(); showToast(`${dst.name}로 주둔군 철수 완료`);
+        };
+        return;
+      }
+      // ---- 도시 패널 ----
+      const c=camp.cities.find(x=>x.id===selectedCityId);
       if(!c){p.classList.add("hidden");return;} p.classList.remove("hidden");
       const f=FACTIONS[c.owner], isMine=c.owner===camp.faction;
+      const adjPasses=camp.passes.filter(ps=>ps.a===c.id||ps.b===c.id);
+      const passBtns=(isMine&&adjPasses.length)?`<div class="cp-row">${adjPasses.map(ps=>{const t=totalTroops(ps.army), enemy=ps.owner&&ps.owner!==camp.faction&&t>0, ours=ps.owner===camp.faction&&t>0; return `<button class="sm-btn ${enemy?"red":(ours?"":"gold")}" data-city-pass="${ps.id}">${enemy?"⚔":(ours?"🏔":"🙋")} ${ps.name}${t>0?" "+(ours?"주둔 ":"")+t+"명":""}</button>`;}).join("")}</div>`:"";
       p.innerHTML=`
         <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
         <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
         ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":c.wall*90+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
-      `;
+        ${passBtns}`;
       document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");drawMap();};
+      p.querySelectorAll("[data-city-pass]").forEach(b=>b.onclick=()=>{const ps=camp.passes.find(x=>x.id===b.dataset.cityPass);if(ps)openPassModal(c,ps);});
       if(isMine){
-        document.getElementById("cpRecruit").onclick=()=>{
-          openModal(`<h2>병력 생산 · ${c.name}</h2><p>보유 금화: <b>${Math.floor(camp.gold)}</b></p><button class="sm-btn gold" data-add="spear">🔱 창병 +20명 (40금)</button><button class="sm-btn gold" data-add="shield">🛡️ 방패병 +20명 (40금)</button><button class="sm-btn gold" data-add="archer">🏹 궁병 +20명 (60금)</button><button class="sm-btn gold" data-add="cav">🐎 기병 +20명 (80금)</button><button class="cta sec" id="mC">닫기</button>`);
-          document.getElementById("mC").onclick=closeModal;
-          document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const tp=b.dataset.add,cost=20*UNIT_TYPES[tp].cost;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.army[tp]+=20;saveCampaign();updateMapHud();drawMap();renderCityPanel();});
-        };
-        document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=c.wall*90;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();};
+        document.getElementById("cpRecruit").onclick=()=>openRecruitModal(c);
+        document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=c.wall*90;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`성벽 Lv.${c.wall} 증축!`);};
         document.getElementById("cpMarch").onclick=()=>{if(totalTroops(c.army)<15)return showToast("병력 부족");mapActionMode="move_from";moveFromId=c.id;drawMap();showToast("노란 점선 거점을 클릭하세요!");};
       }
     }
@@ -818,7 +1396,7 @@
       const draw = () => {
         let totM=0, totS=0;
         const rows=["shield","spear","archer","cav"].map(k=>{const[cnt,sz]=plan[k];totM+=cnt*sz;totS+=cnt;return`<div class="prep-row"><span><b>${UNIT_TYPES[k].ico} ${UNIT_TYPES[k].name}</b></span><div class="stepper"><button class="step-btn" data-k="${k}" data-t="c" data-d="-1">−</button><span class="step-val">${cnt}부대</span><button class="step-btn" data-k="${k}" data-t="c" data-d="1">+</button></div><div class="stepper"><button class="step-btn" data-k="${k}" data-t="s" data-d="-10">−</button><span class="step-val">${sz}명</span><button class="step-btn" data-k="${k}" data-t="s" data-d="10">+</button></div></div>`;}).join("");
-        openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>가 정한 인원 수대로 전장에 섭니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row"><button class="cta sec" id="mCancel">취소</button><button class="cta" id="mGo">⚔ 3D 전투 개시</button></div>`);
+        openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>가 정한 인원 수대로 전장에 섭니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row\"><button class="cta sec" id="mCancel">취소</button><button class="cta" id="mGo">⚔ 3D 전투 개시</button></div>`);
         document.getElementById("mCancel").onclick=closeModal;
         document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=b.dataset.t,d=Number(b.dataset.d);if(t==="c")plan[k][0]=Math.max(0,Math.min(3,plan[k][0]+d));else plan[k][1]=Math.max(10,Math.min(50,plan[k][1]+d));draw();});
         document.getElementById("mGo").onclick=()=>{if(totS===0)return showToast("최소 1부대");const allySpec=[];["shield","spear","archer","cav"].forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});if(cfg.addSiege)allySpec.push({t:"ram",m:1},{t:"catapult",m:1});closeModal();activeBattleMeta=null;startBattle({...cfg,allySpec});};
@@ -826,34 +1404,336 @@
       draw();
     }
 
-    function splitArmyToSpec(army, uMax=30){const spec=[];["shield","spear","archer","cav"].forEach(k=>{let r=army[k]||0;while(r>0){const t=Math.min(uMax,r);spec.push({t:k,m:t});r-=t;}});return spec.slice(0,8);}
+    function splitArmyToSpec(army, maxSquads=8){
+      const kinds=["shield","spear","archer","cav"];
+      const total=kinds.reduce((s,k)=>s+(army[k]||0),0);
+      if(total<=0)return [];
+      let uMax=30;
+      for(;uMax<=240;uMax+=10){
+        let n=0; for(const k of kinds)n+=Math.ceil((army[k]||0)/uMax);
+        if(n<=maxSquads)break;
+      }
+      const spec=[];
+      for(const k of kinds){let r=army[k]||0;while(r>0){const t=Math.min(uMax,r);spec.push({t:k,m:t});r-=t;}}
+      return spec.slice(0,maxSquads);
+    }
+
+    // ★ v0.8: 출진 병종 선택 + 공성무기 동행 시 1턴 지연 행군
     function openMarchModal(src, dst) {
       if (getTreaty(camp.faction,dst.owner)==="ally") return showToast("동맹국입니다.");
-      const send={spear:Math.floor(src.army.spear*0.7),shield:Math.floor(src.army.shield*0.7),archer:Math.floor(src.army.archer*0.7),cav:Math.floor(src.army.cav*0.7)};
-      if(dst.owner===camp.faction){["spear","shield","archer","cav"].forEach(k=>{src.army[k]-=send[k];dst.army[k]+=send[k];});saveCampaign();drawMap();renderCityPanel();return showToast("병력 이동 완료");}
+      const friendly = dst.owner===camp.faction;
+      const owned={}; ARMY_KINDS.forEach(k=>owned[k]=src.army[k]||0);
+      const send={}; ARMY_KINDS.forEach(k=>send[k]=friendly?owned[k]:Math.floor(owned[k]*0.7));
       let bKind="siege", gear="ram";
+      const totalSend=()=>ARMY_KINDS.reduce((s,k)=>s+send[k],0);
       const draw=()=>{
-        openModal(`<h2>출진 · ${src.name} → ${dst.name}</h2><p>적 ${FACTIONS[dst.owner].name} ${totalTroops(dst.army)}명 · 성벽 Lv.${dst.wall}</p><div class="cp-row"><button class="sm-btn ${bKind==='siege'?'gold':''}" id="kS">🏰 공성전</button><button class="sm-btn ${bKind==='field'?'gold':''}" id="kF">🌾 야전</button></div>${bKind==="siege"?`<div class="opt-card ${gear==='ram'?'picked':''}" id="oR"><b>🪵 공성무기 (50금)</b> · 1턴 지연, 성문 파괴↑</div><div class="opt-card ${gear==='ladder'?'picked':''}" id="oL"><b>🪜 사다리 강습</b> · 즉시 도착, 등반</div>`:""}<div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">⚔ 전투 시작</button></div>`);
-        document.getElementById("mC").onclick=closeModal; document.getElementById("kS").onclick=()=>{bKind="siege";draw();}; document.getElementById("kF").onclick=()=>{bKind="field";draw();};
-        if(bKind==="siege"){document.getElementById("oR").onclick=()=>{gear="ram";draw();};document.getElementById("oL").onclick=()=>{gear="ladder";draw();};}
+        const rows=ARMY_KINDS.map(k=>{
+          const t=UNIT_TYPES[k];
+          return `<div class="prep-row" style="grid-template-columns:78px 1fr"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9px">/ ${owned[k]}</span></span><div class="stepper"><button class="step-btn" data-k="${k}" data-d="-10">−</button><span class="step-val" style="min-width:52px">${send[k]}명</span><button class="step-btn" data-k="${k}" data-d="10">+</button></div></div>`;
+        }).join("");
+        const tot=totalSend();
+        const head=friendly
+          ? `<h2>🚩 병력 이동 · ${src.name} → ${dst.name}</h2><p>아군 거점으로 병력을 옮깁니다.</p>`
+          : `<h2>⚔ 출진 · ${src.name} → ${dst.name}</h2><p>적 ${FACTIONS[dst.owner].name} ${totalTroops(dst.army)}명 · 성벽 Lv.${dst.wall}</p><div class="cp-row"><button class="sm-btn ${bKind==='siege'?'gold':''}" id="kS">🏰 공성전</button><button class="sm-btn ${bKind==='field'?'gold':''}" id="kF">🌾 야전</button></div>`;
+        let opts="";
+        if(!friendly&&bKind==="siege"){
+          const canRam=camp.gold>=50;
+          opts=`<div class="opt-card ${gear==='ram'?'picked':''}" id="oR"><b>🪵 공성무기 동행 (${canRam?"50금":"금화 부족"})</b> · 행군 1턴 지연(다음 계절 도착), 충차·투석기 + 성문 파괴↑</div>
+                <div class="opt-card ${gear==='ladder'?'picked':''}" id="oL"><b>🪜 사다리 강습</b> · 즉시 도착, 성벽 등반</div>`;
+        } else if(!friendly&&bKind==="field"){
+          opts=`<div class="opt-card picked"><b>🌾 야전</b> · 즉시 도착, 정면 격돌</div>`;
+        }
+        const goLbl=friendly?"🚩 병력 이동":(bKind==="siege"&&gear==="ram"?"🪵 공성무기 동행 출진 (50금 · 1턴)":"⚔ 즉시 전투 시작");
+        openModal(`${head}<div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+          <div class="stat-line"><span>출진 병력</span><b>${tot}명</b></div>
+          <div class="stat-line"><span>보유 금화</span><b>${Math.floor(camp.gold)} 금</b></div>
+          ${opts}
+          <div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">${goLbl}</button></div>`);
+        document.getElementById("mC").onclick=closeModal;
+        document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=Number(b.dataset.d);send[k]=Math.max(0,Math.min(owned[k],send[k]+d));draw();});
+        if(!friendly){
+          document.getElementById("kS").onclick=()=>{bKind="siege";draw();};
+          document.getElementById("kF").onclick=()=>{bKind="field";draw();};
+          if(bKind==="siege"){document.getElementById("oR").onclick=()=>{gear="ram";draw();};document.getElementById("oL").onclick=()=>{gear="ladder";draw();};}
+        }
         document.getElementById("mGo").onclick=()=>{
-          ["spear","shield","archer","cav"].forEach(k=>src.army[k]-=send[k]);
-          closeModal(); activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:send,siegeGear:gear};
-          const allySpec=splitArmyToSpec(send,30); if(bKind==="siege"&&gear==="ram")allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
-          startBattle({title:`${dst.name} ${bKind==="siege"?"공성전":"야전"}`,year:`${camp.year}년`,faction:camp.faction,enemy:dst.owner,mode:bKind,siegeSide:"attack",siegeGear:gear,wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,30)});
+          const totNow=totalSend();
+          if(totNow<=0)return showToast("보낼 병력을 선택하세요.");
+          const army={}; ARMY_KINDS.forEach(k=>army[k]=send[k]);
+          if(friendly){
+            ARMY_KINDS.forEach(k=>{src.army[k]-=army[k];dst.army[k]+=army[k];});
+            saveCampaign(); closeModal(); drawMap(); renderCityPanel();
+            return showToast(`${dst.name}로 ${totNow}명 이동 완료`);
+          }
+          const delayed=bKind==="siege"&&gear==="ram";
+          if(delayed&&camp.gold<50)return showToast("공성무기 동행에는 50금이 필요합니다.");
+          ARMY_KINDS.forEach(k=>src.army[k]-=army[k]);
+          if(delayed){
+            camp.gold-=50; camp.marchSeq=(camp.marchSeq||0)+1;
+            camp.marching.push({id:"m"+camp.marchSeq,fromId:src.id,toId:dst.id,owner:camp.faction,army,siegeGear:"ram",turnsLeft:1,kind:"siege"});
+            saveCampaign(); closeModal(); updateMapHud(); drawMap(); renderCityPanel();
+            return showToast(`🪵 공성무기 행군 개시 · 다음 계절 도착 (${totNow}명)`);
+          }
+          saveCampaign(); closeModal(); drawMap();
+          activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:army,siegeGear:gear,kind:bKind};
+          const allySpec=splitArmyToSpec(army,8); if(bKind==="siege"&&gear==="ram")allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
+          startBattle({title:`${dst.name} ${bKind==="siege"?"공성전":"야전"}`,year:`${camp.year}년`,faction:camp.faction,enemy:dst.owner,mode:bKind,siegeSide:"attack",siegeGear:gear,wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,8)});
         };
       }; draw();
     }
 
+    // ★ v0.8: 길목에 병력 주둔(또는 적 점령 길목 탈환)
+    function openPassModal(city, pass){
+      const hostile = pass.owner && pass.owner!==camp.faction && totalTroops(pass.army)>0;
+      const send={}; ARMY_KINDS.forEach(k=>send[k]=Math.floor((city.army[k]||0)*(hostile?0.8:0.5)));
+      const draw=()=>{
+        const rows=ARMY_KINDS.map(k=>{const t=UNIT_TYPES[k];return `<div class="prep-row" style="grid-template-columns:78px 1fr"><span><b>${t.ico} ${t.name}</b> <span style="color:#b4becc;font-size:9px">/ ${city.army[k]}</span></span><div class="stepper"><button class="step-btn" data-k="${k}" data-d="-10">−</button><span class="step-val" style="min-width:52px">${send[k]}명</span><button class="step-btn" data-k="${k}" data-d="10">+</button></div></div>`;}).join("");
+        const tot=ARMY_KINDS.reduce((s,k)=>s+send[k],0);
+        openModal(`<h2>${hostile?"⚔ 길목 탈환":"🏔 길목 주둔"} · ${pass.name}</h2>
+          <p>${hostile?`적 ${FACTIONS[pass.owner].name}이(가) ${pass.name}에 ${totalTroops(pass.army)}명 주둔 중입니다. 자동 결전으로 탈환을 시도합니다.`:`${city.name}의 병력을 ${pass.name}에 주둔시켜 이 길을 지나는 적 행군을 먼저 막아냅니다.`}</p>
+          <div style="display:flex;flex-direction:column;gap:4px">${rows}</div>
+          <div class="stat-line"><span>${hostile?"공격대":"주둔시킬 병력"}</span><b>${tot}명</b></div>
+          <div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">${hostile?"⚔ 공격 개시":"🏔 주둔"}</button></div>`);
+        document.getElementById("mC").onclick=closeModal;
+        document.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,d=Number(b.dataset.d);send[k]=Math.max(0,Math.min(city.army[k],send[k]+d));draw();});
+        document.getElementById("mGo").onclick=()=>{
+          const army={}; ARMY_KINDS.forEach(k=>army[k]=send[k]); const tot=totalTroops(army);
+          if(tot<=0)return showToast("보낼 병력을 선택하세요.");
+          ARMY_KINDS.forEach(k=>city.army[k]-=army[k]);
+          if(hostile){
+            const res=autoResolve(army, pass.army, 1.25);
+            let msg;
+            if(res.atkWins){pass.owner=camp.faction;pass.army=res.atkRem;msg=`🎉 ${pass.name} 탈환 성공! 주둔 ${totalTroops(pass.army)}명`;}
+            else{pass.army=res.defRem;msg=`후퇴… ${pass.name} 방어군이 버텼습니다.`;}
+            saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+            showResultModal("🏔 길목 공방 결과", msg, ()=>{});
+          } else {
+            pass.owner=camp.faction;
+            ARMY_KINDS.forEach(k=>pass.army[k]+=army[k]);
+            saveCampaign(); updateMapHud(); drawMap(); renderCityPanel(); closeModal();
+            showToast(`🏔 ${pass.name}에 ${tot}명 주둔!`);
+          }
+        };
+      };
+      draw();
+    }
+
     document.getElementById("btnDomestic").onclick=()=>{if(!camp)return;openModal(`<h2>🏛 내치·세금</h2><p>민심: <b>${Math.round(camp.order)}</b></p><div class="cp-row"><button class="sm-btn" id="pF">🌾 농업장려 (50금)</button><button class="sm-btn" id="pC">🏮 백성위로 (60금)</button></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("pF").onclick=()=>{if(camp.gold<50)return;camp.gold-=50;camp.food+=90;saveCampaign();updateMapHud();};document.getElementById("pC").onclick=()=>{if(camp.gold<60)return;camp.gold-=60;camp.order=Math.min(100,camp.order+14);saveCampaign();updateMapHud();};};
     document.getElementById("btnDiplomacy").onclick=()=>{if(!camp)return;const wa=getTreaty(camp.faction,"wa");openModal(`<h2>🤝 외교 · 왜(倭) 원군</h2><div class="opt-card"><b style="color:#ffcf99">왜(倭) 해상 교역·파병</b> · ${wa==="trade"?"교역 중":wa==="ally"?"동맹":"비동맹"}<div class="cp-row" style="margin-top:5px"><button class="sm-btn" id="waT">교역 (40금)</button><button class="sm-btn gold" id="waA">원군 요청 (90금→+40명)</button></div></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("waT").onclick=()=>{if(camp.gold<40)return;camp.gold-=40;setTreaty(camp.faction,"wa","trade");saveCampaign();updateMapHud();showToast("왜(倭) 교역 체결!");};document.getElementById("waA").onclick=()=>{if(camp.gold<90||camp.waCd>0)return showToast("불가");const own=camp.cities.filter(c=>c.owner===camp.faction);if(!own.length)return;const pt=own[own.length-1];camp.gold-=90;camp.waCd=2;pt.army.spear+=20;pt.army.archer+=20;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`왜 원군 40명 ${pt.name} 상륙!`);};};
-    document.getElementById("btnEndTurn").onclick=()=>{if(!camp)return;const own=camp.cities.filter(c=>c.owner===camp.faction);const gIn=own.reduce((s,c)=>s+c.income,0)+(getTreaty(camp.faction,"wa")==="trade"?35:0);camp.gold+=gIn;if(camp.waCd>0)camp.waCd--;camp.seasonIdx++;if(camp.seasonIdx>=4){camp.seasonIdx=0;camp.year++;}saveCampaign();updateMapHud();showToast(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}`);};
+
+    // ================= ★ v0.8 전략 턴 · AI 자동 출병 · 행군/길목 전투 =================
+    function scaleArmy(army, r){const out={spear:0,shield:0,archer:0,cav:0};for(const k of ARMY_KINDS)out[k]=Math.round((army[k]||0)*r);return out;}
+    function armyPower(army){let p=0;for(const k of ARMY_KINDS){const c=army[k]||0;if(c)p+=c*(UNIT_TYPES[k].atk*0.9+UNIT_TYPES[k].def*0.5+UNIT_TYPES[k].hpPerMan*1.2);}return p;}
+    function autoResolve(atkArmy, defArmy, defBonus){
+      const ap=armyPower(atkArmy), dp=armyPower(defArmy)*(defBonus||1);
+      const total=ap+dp||1;
+      const atkWins=Math.random()<ap/total;
+      const margin=Math.abs(ap-dp)/Math.max(ap,dp,1);
+      const keep=Math.max(0.2,Math.min(0.88,0.28+margin*0.7));
+      if(atkWins)return {atkWins:true,atkRem:scaleArmy(atkArmy,keep),defRem:scaleArmy(defArmy,0)};
+      return {atkWins:false,atkRem:scaleArmy(atkArmy,0),defRem:scaleArmy(defArmy,Math.max(0.3,keep))};
+    }
+
+    function tickMarches(notes){
+      for(const m of [...camp.marching]){
+        if(m.turnsLeft>0)m.turnsLeft--;
+        if(m.turnsLeft>0)continue;
+        const from=camp.cities.find(c=>c.id===m.fromId), dst=camp.cities.find(c=>c.id===m.toId);
+        if(!from||!dst){camp.marching=camp.marching.filter(x=>x.id!==m.id);continue;}
+        if(m.owner===camp.faction){m.ready=true;continue;}
+        if(pendingDefenses.some(e=>e.marchId===m.id))continue;
+        m.ready=true;
+        resolveAIMarchArrival(m, dst, notes);
+      }
+    }
+
+    function resolveAIMarchArrival(m, dst, notes){
+      const removeMarch=()=>{camp.marching=camp.marching.filter(x=>x.id!==m.id);};
+      // 길목(관문) 차단 — 적 행군은 주둔군을 먼저 돌파해야 한다
+      const pass=m.viaPassId?camp.passes.find(p=>p.id===m.viaPassId):null;
+      if(pass&&totalTroops(pass.army)>0&&pass.owner&&pass.owner!==m.owner&&getTreaty(pass.owner,m.owner)==="none"){
+        if(pass.owner===camp.faction){pendingDefenses.push({type:"pass",marchId:m.id,passId:pass.id});return;}
+        const res=autoResolve(m.army, pass.army, 1.25);
+        if(res.atkWins){
+          pass.owner=null; pass.army={spear:0,shield:0,archer:0,cav:0};
+          m.army=res.atkRem; m.turnsLeft=1; m.ready=false; m.viaPassId=null;
+          notes.push(`${FACTIONS[m.owner].name}, ${pass.name} 길목 돌파!`);
+        } else {
+          pass.army=res.defRem; removeMarch();
+          notes.push(`${FACTIONS[pass.owner].name}, ${pass.name} 길목 방어 성공`);
+        }
+        return;
+      }
+      if(dst.owner===m.owner){ARMY_KINDS.forEach(k=>dst.army[k]+=m.army[k]||0);removeMarch();return;}
+      if(getTreaty(dst.owner,m.owner)!=="none"){removeMarch();notes.push(`${FACTIONS[m.owner].name} 행군 철수(동맹)`);return;}
+      if(dst.owner===camp.faction){pendingDefenses.push({type:"city",marchId:m.id,dstId:dst.id});return;}
+      const res=autoResolve(m.army, dst.army, 1+0.22*dst.wall);
+      if(res.atkWins){dst.owner=m.owner;dst.army=res.atkRem;notes.push(`${FACTIONS[m.owner].name}, ${dst.name} 점령!`);}
+      else{dst.army=res.defRem;notes.push(`${FACTIONS[dst.owner].name}, ${dst.name} 방어 성공`);}
+      removeMarch();
+    }
+
+    // AI 세력: 변경 거점 증원 + 인접 약체 적국에 출병
+    function aiSeason(){
+      const notes=[];
+      const AI=["tang","goguryeo","baekje","silla"].filter(f=>f!==camp.faction&&getTreaty(camp.faction,f)!=="ally");
+      for(const f of AI){
+        for(const c of camp.cities.filter(c=>c.owner===f)){
+          const border=c.links.some(id=>{const d=camp.cities.find(x=>x.id===id);return d&&d.owner!==f&&getTreaty(f,d.owner)==="none";});
+          const cap=60+c.income*2.2;
+          if(totalTroops(c.army)>=cap)continue;
+          if(border){c.army.spear+=4;c.army.shield+=4;c.army.archer+=3;c.army.cav+=2;}
+          else{c.army.spear+=2;c.army.shield+=2;c.army.archer+=1;c.army.cav+=1;}
+        }
+      }
+      const chance=aiDiff==="easy"?0.16:aiDiff==="hard"?0.44:0.29;
+      let dispatched=0;
+      for(const f of AI){
+        if(dispatched>=2)break;
+        if(Math.random()>chance)continue;
+        const cands=[];
+        for(const c of camp.cities.filter(c=>c.owner===f)){
+          const tt=totalTroops(c.army);
+          if(tt<55)continue;
+          for(const id of c.links){
+            const d=camp.cities.find(x=>x.id===id);
+            if(!d||d.owner===f)continue;
+            if(getTreaty(f,d.owner)!=="none")continue;
+            if(totalTroops(d.army)>=tt*0.92)continue;
+            cands.push({from:c,to:d,tt,def:totalTroops(d.army)});
+          }
+        }
+        if(!cands.length)continue;
+        cands.sort((a,b)=>(a.def/a.tt)-(b.def/b.tt));
+        const pick=cands[Math.floor(Math.random()*Math.min(3,cands.length))];
+        const army={}; for(const k of ARMY_KINDS)army[k]=Math.floor((pick.from.army[k]||0)*0.55);
+        if(totalTroops(army)<25)continue;
+        for(const k of ARMY_KINDS)pick.from.army[k]-=army[k];
+        const pass=camp.passes.find(p=>((p.a===pick.from.id&&p.b===pick.to.id)||(p.a===pick.to.id&&p.b===pick.from.id))&&totalTroops(p.army)>0&&p.owner&&getTreaty(p.owner,f)==="none");
+        camp.marchSeq=(camp.marchSeq||0)+1;
+        camp.marching.push({id:"m"+camp.marchSeq,fromId:pick.from.id,toId:pick.to.id,owner:f,army,siegeGear:(Math.random()<0.5?"ram":null),turnsLeft:1,viaPassId:pass?pass.id:null});
+        dispatched++;
+        notes.push(`${FACTIONS[f].name} ${pick.from.name}→${pick.to.name} 출병`);
+      }
+      return notes;
+    }
+
+    function showCityDefensePrompt(ev){
+      const m=camp.marching.find(x=>x.id===ev.marchId), dst=camp.cities.find(c=>c.id===ev.dstId);
+      if(!m||!dst){pendingDefenses.shift();processPendingDefenses();return;}
+      const src=camp.cities.find(c=>c.id===m.fromId);
+      openModal(`<h2>🚨 적군 침공! · ${dst.name} 방어전</h2>
+        <p><b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${src?src.name+" → ":""}${dst.name}${m.siegeGear==="ram"?" (충차·투석기 동행)":""}</p>
+        <div class="stat-line"><span>침공군</span><b>${totalTroops(m.army)}명</b></div>
+        <div class="stat-line"><span>수비군 (성벽 Lv.${dst.wall})</span><b>${totalTroops(dst.army)}명</b></div>
+        <p style="font-size:10px;color:#c9bfae">자동 방어는 성벽 이점을 반영해 즉시 결판냅니다. 직접 지휘하면 3D 성벽 수비전에 들어갑니다.</p>
+        <div class="cp-row"><button class="cta sec" id="dAuto">🛡 자동 방어</button><button class="cta" id="d3d">⚔ 직접 3D 지휘</button></div>`);
+      document.getElementById("dAuto").onclick=()=>{
+        const res=autoResolve(m.army, dst.army, 1+0.22*dst.wall);
+        camp.marching=camp.marching.filter(x=>x.id!==m.id);
+        pendingDefenses.shift();
+        let title, msg;
+        if(res.atkWins){dst.owner=m.owner;dst.army=res.atkRem;title="💥 함락";msg=`${dst.name}이(가) ${FACTIONS[m.owner].name}에게 함락되었습니다.`;}
+        else{dst.army=res.defRem;title="🛡 방어 성공";msg=`${dst.name} 방어 성공! 남은 수비병 ${totalTroops(dst.army)}명`;}
+        saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+        showResultModal(title, msg, ()=>processPendingDefenses());
+      };
+      document.getElementById("d3d").onclick=()=>{pendingDefenses.shift();startCityDefense(m,dst);};
+    }
+
+    function showPassDefensePrompt(ev){
+      const m=camp.marching.find(x=>x.id===ev.marchId), pass=camp.passes.find(p=>p.id===ev.passId);
+      if(!m||!pass){pendingDefenses.shift();processPendingDefenses();return;}
+      const src=camp.cities.find(c=>c.id===m.fromId);
+      openModal(`<h2>🏔 길목 방어! · ${pass.name}</h2>
+        <p><b style="color:${FACTIONS[m.owner].hex}">${FACTIONS[m.owner].name}</b> ${src?src.name+" ":""}행군이 <b>${pass.name}</b> 길목에 접근했습니다.</p>
+        <div class="stat-line"><span>적 행군</span><b>${totalTroops(m.army)}명</b></div>
+        <div class="stat-line"><span>주둔 아군</span><b>${totalTroops(pass.army)}명 (요새 +25%)</b></div>
+        <div class="cp-row"><button class="cta sec" id="dAuto">🏔 자동 방어</button><button class="cta" id="d3d">⚔ 직접 3D 지휘</button></div>`);
+      document.getElementById("dAuto").onclick=()=>{
+        const res=autoResolve(m.army, pass.army, 1.25);
+        camp.marching=camp.marching.filter(x=>x.id!==m.id);
+        pendingDefenses.shift();
+        let title, msg;
+        if(res.atkWins){pass.owner=m.owner;pass.army=res.atkRem;title="💥 길목 돌파";msg=`${pass.name} 길목이 뚫려 ${FACTIONS[m.owner].name}이(가) 점령했습니다.`;}
+        else{pass.army=res.defRem;title="🏔 길목 방어 성공";msg=`${pass.name} 길목 방어 성공! 남은 주둔병 ${totalTroops(pass.army)}명`;}
+        saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+        showResultModal(title, msg, ()=>processPendingDefenses());
+      };
+      document.getElementById("d3d").onclick=()=>{pendingDefenses.shift();startPassDefense(m,pass);};
+    }
+
+    function startCityDefense(m, dst){
+      camp.marching=camp.marching.filter(x=>x.id!==m.id);
+      activeBattleMeta={fromMap:true,defense:true,dstId:dst.id,enemyOwner:m.owner,atkArmy:{...m.army},wallLv:dst.wall};
+      const allySpec=splitArmyToSpec(dst.army,8);
+      const enemySpec=splitArmyToSpec(m.army,8);
+      if(m.siegeGear==="ram"&&enemySpec.length<11)enemySpec.push({t:"ram",m:1},{t:"catapult",m:1});
+      saveCampaign(); updateMapHud(); drawMap();
+      startBattle({title:`${dst.name} 방어전`,year:`${camp.year}년`,faction:camp.faction,enemy:m.owner,mode:"siege",siegeSide:"defend",siegeGear:m.siegeGear||"ladder",wallLv:dst.wall,allySpec,enemySpec});
+      showToast(`🚨 ${dst.name} 방어전 개전!`);
+    }
+    function startPassDefense(m, pass){
+      camp.marching=camp.marching.filter(x=>x.id!==m.id);
+      activeBattleMeta={fromMap:true,passDefense:true,passId:pass.id,enemyOwner:m.owner,atkArmy:{...m.army}};
+      const allySpec=splitArmyToSpec(pass.army,8);
+      const enemySpec=splitArmyToSpec(m.army,8);
+      saveCampaign(); updateMapHud(); drawMap();
+      startBattle({title:`${pass.name} 길목 방어전`,year:`${camp.year}년`,faction:camp.faction,enemy:m.owner,mode:"field",allySpec,enemySpec});
+      showToast(`🏔 ${pass.name} 길목 방어전 개전!`);
+    }
+
+    function launchPlayerMarch(m){
+      const src=camp.cities.find(c=>c.id===m.fromId), dst=camp.cities.find(c=>c.id===m.toId);
+      camp.marching=camp.marching.filter(x=>x.id!==m.id);
+      if(!src||!dst){saveCampaign();drawMap();return;}
+      if(dst.owner===camp.faction){ARMY_KINDS.forEach(k=>dst.army[k]+=m.army[k]||0);saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`${totalTroops(m.army)}명 ${dst.name} 합류`);return;}
+      if(getTreaty(dst.owner,camp.faction)!=="none"){ARMY_KINDS.forEach(k=>src.army[k]+=m.army[k]||0);saveCampaign();drawMap();renderCityPanel();showToast("동맹국이라 행군을 돌렸습니다.");return;}
+      saveCampaign(); updateMapHud(); drawMap();
+      activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:{...m.army},siegeGear:"ram",kind:"siege"};
+      const allySpec=splitArmyToSpec(m.army,8); allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
+      startBattle({title:`${dst.name} 공성전`,year:`${camp.year}년`,faction:camp.faction,enemy:dst.owner,mode:"siege",siegeSide:"attack",siegeGear:"ram",wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,8)});
+    }
+
+    function processPendingDefenses(){
+      if(appMode!=="map")return;
+      if(pendingDefenses.length){
+        const ev=pendingDefenses[0];
+        if(ev.type==="city")showCityDefensePrompt(ev); else showPassDefensePrompt(ev);
+        return;
+      }
+      saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+      const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
+      if(due)launchPlayerMarch(due);
+    }
+
+    function endTurn(){
+      if(!camp)return;
+      const own=camp.cities.filter(c=>c.owner===camp.faction);
+      const gIn=own.reduce((s,c)=>s+c.income,0)+(getTreaty(camp.faction,"wa")==="trade"?35:0);
+      camp.gold+=gIn;
+      if(camp.waCd>0)camp.waCd--;
+      camp.seasonIdx++; if(camp.seasonIdx>=4){camp.seasonIdx=0;camp.year++;}
+      const notes=[`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}`];
+      // 1) 도착한 행군 처리 (플레이어 행군은 ready 표시만)
+      tickMarches(notes);
+      // 2) AI 증원·출병
+      const aiNotes=aiSeason();
+      saveCampaign(); updateMapHud(); drawMap(); renderCityPanel();
+      const all=notes.concat(aiNotes);
+      showToast(all.length>3?all.slice(0,3).join(" · ")+" …":all.join(" · "));
+      // 3) 방어 프롬프트 → 플레이어 행군 순으로 처리
+      if(pendingDefenses.length){processPendingDefenses();return;}
+      const due=camp.marching.find(m=>m.owner===camp.faction&&m.turnsLeft<=0&&m.ready);
+      if(due)launchPlayerMarch(due);
+    }
+    document.getElementById("btnEndTurn").onclick=()=>{if(!camp||appMode!=="map")return;endTurn();};
     document.getElementById("btnMapMenu").onclick=goTitle;
 
     // ================= 진짜 THREE.JS 로우폴리 3D 월드 =================
     let activeBattle = EVENTS[1], squads = [], arrows = [], particles = [], floats = [], ladders = [];
     let selectedIds = new Set(), gate = null, gateMesh = null, selectionRing = null, markerRing = null, markerFade = 0;
-    let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 36 }, camTarget = { ...cam };
+    let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 46 }, camTarget = { ...cam };
     let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0;
     const raycaster = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 
@@ -880,7 +1760,7 @@
     function buildLowPolyWorld() {
       clearGroup(worldGroup); clearGroup(fxGroup);
       // 1) Low-poly terrain mesh with vertex colors
-      const geo = new THREE.PlaneGeometry(54, 40, 36, 26);
+      const geo = new THREE.PlaneGeometry(64, 42, 42, 28);
       geo.rotateX(-Math.PI / 2);
       const pos = geo.attributes.position, colors = [];
       for (let i = 0; i < pos.count; i++) {
@@ -901,7 +1781,7 @@
 
       // 2) 야전 강물 & 나무 다리 2개
       if (!isSiege()) {
-        const water = new THREE.Mesh(new THREE.PlaneGeometry(54, 40), new THREE.MeshStandardMaterial({ color: 0x3f8ec4, transparent: true, opacity: 0.84, roughness: 0.25, metalness: 0.15 }));
+        const water = new THREE.Mesh(new THREE.PlaneGeometry(64, 42), new THREE.MeshStandardMaterial({ color: 0x3f8ec4, transparent: true, opacity: 0.84, roughness: 0.25, metalness: 0.15 }));
         water.rotation.x = -Math.PI / 2; water.position.y = -0.35; water.receiveShadow = true; worldGroup.add(water);
         for (const bz of [1, -9]) {
           const br = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 2.7), new THREE.MeshStandardMaterial({ color: 0x8f6239, flatShading: true, roughness: 0.88 }));
@@ -911,7 +1791,7 @@
 
       // 3) 원경 로우폴리 산봉우리
       const mMat = new THREE.MeshStandardMaterial({ color: 0x5c7258, flatShading: true, roughness: 1 });
-      for (const [mx, mz, r, mh] of [[-28,-22,8,12],[-10,-26,10,14],[14,-25,9,13],[30,-20,8,11],[-30,18,7,9],[29,20,8,10]]) {
+      for (const [mx, mz, r, mh] of [[-34,-18,8,12],[-16,-22,10,14],[10,-22,9,13],[33,-16,8,11],[-34,16,7,9],[33,17,8,10]]) {
         const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
         m.position.set(mx, mh*0.38 - 1, mz); worldGroup.add(m);
       }
@@ -919,7 +1799,7 @@
       // 4) 로우폴리 소나무
       const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
       const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true, roughness: 0.9 });
-      const trees = [[-21,-13],[-19,-7],[-20,6],[-17,13],[21,-12],[19,-6],[20,7],[16,13],[-8,14],[7,-14]];
+      const trees = [[-24,-13],[-22,-7],[-23,6],[-20,13],[24,-12],[22,-6],[23,7],[19,13],[-10,15],[9,-15],[-27,2],[27,3]];
       for (const [tx, tz] of trees) {
         const ty = terrainHeight(tx, tz), grp = new THREE.Group();
         const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.3, 5), trunkMat); tr.position.y = 0.65; tr.castShadow = true; grp.add(tr);
@@ -938,7 +1818,7 @@
         const roofMat = new THREE.MeshStandardMaterial({ color: 0x2c2b2f, flatShading: true, roughness: 0.82 });
 
         // 북/남 성벽 본체
-        for (const [zc, len] of [[-7.6, 10.6], [7.6, 10.6]]) {
+        for (const [zc, len] of [[-9.7, 13.6], [9.7, 13.6]]) {
           const wMesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.6, len), stoneMat);
           wMesh.position.set(wx, 1.7, zc); wMesh.castShadow = true; wMesh.receiveShadow = true; worldGroup.add(wMesh);
           for (let mz = zc - len/2 + 0.6; mz <= zc + len/2 - 0.6; mz += 1.35) {
@@ -953,7 +1833,7 @@
         gateMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.9, 4.2), woodMat);
         gateMesh.position.set(wx, 1.45, 0); gateMesh.castShadow = true; worldGroup.add(gateMesh);
         // 망루 2동 (기와지붕)
-        for (const tz of [-12.2, 12.2]) {
+        for (const tz of [-15.6, 15.6]) {
           const base = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 3.5), stoneMat); base.position.set(wx, 2.0, tz); base.castShadow = true; base.receiveShadow = true; worldGroup.add(base);
           const room = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 2.6), woodMat); room.position.set(wx, 4.9, tz); room.castShadow = true; worldGroup.add(room);
           const roof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 1.9, 4), roofMat); roof.rotation.y = Math.PI/4; roof.position.set(wx, 6.5, tz); roof.castShadow = true; worldGroup.add(roof);
@@ -1059,20 +1939,22 @@
       clearGroup(unitsGroup); labelLayer.innerHTML = "";
       squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
       battleTime = 0; totalDmgDealt = 0; markerFade = 0;
-      camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.62, dist: 34 };
+      camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.60, dist: 48 };
       gate = isSiege() ? { x: wallXPos(), z: 0, hp: 380+(cfg.wallLv||2)*140, maxHp: 380+(cfg.wallLv||2)*140, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", lblEl: null } : null;
       if (gate) { gate.lblEl = document.createElement("div"); gate.lblEl.className = "sq-lbl gate"; labelLayer.appendChild(gate.lblEl); }
 
       document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
       document.getElementById("enemyLabel").style.color = FACTIONS[cfg.enemy].hex;
 
-      const aSlots = [[-11,-6],[-11,0],[-11,6],[-15.5,-7.5],[-15.5,-2.5],[-15.5,2.5],[-15.5,7.5],[-18.5,0]];
-      const eSlots = [[11,6],[11,0],[11,-6],[15.5,7.5],[15.5,2.5],[15.5,-2.5],[15.5,-7.5],[18.5,0]];
-      (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%8][0],aSlots[i%8][1],sp.m));
-      (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%8][0],eSlots[i%8][1],sp.m));
+      // ★ v0.8: 전열 간격 확대 — 공성 성벽 궁병 사거리(18) 밖(-18.5 ↔ 성벽 2.5 = 21)
+      const aSlots = [[-18.5,-6],[-18.5,0],[-18.5,6],[-21.5,-8.5],[-21.5,-3],[-21.5,3],[-21.5,8.5],[-24.5,0],[-23.5,-11],[-23.5,11],[-20.5,12],[-20.5,-12]];
+      const eSlots = [[18.5,6],[18.5,0],[18.5,-6],[21.5,8.5],[21.5,3],[21.5,-3],[21.5,-8.5],[24.5,0],[23.5,11],[23.5,-11],[20.5,12],[20.5,-12]];
+      (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%aSlots.length][0],aSlots[i%aSlots.length][1],sp.m));
+      (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%eSlots.length][0],eSlots[i%eSlots.length][1],sp.m));
       if (isSiege()) {
         const wx = wallXPos();
-        squads.filter(s=>isDefenderSide(s.team)&&s.type==="archer").forEach((s,i)=>{s.x=wx;s.z=i%2===0?-6.5:6.5;s.onWall=true;});
+        const wzs = [-8, -3, 3, 8];
+        squads.filter(s=>isDefenderSide(s.team)&&s.type==="archer").forEach((s,i)=>{s.x=wx;s.z=wzs[i%4];s.onWall=true;});
       }
       const eMul = aiDiff==="easy"?0.65:aiDiff==="hard"?1.08:0.85;
       for (const s of squads) if (s.team==="enemy") { s.maxHp=Math.round(s.maxHp*eMul); s.hp=s.maxHp; }
@@ -1132,15 +2014,43 @@
       for(const e of enemies){if(e.onWall&&e.type==="archer")continue;const t=allies.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];if(t)e.targetEnemyId=t.id;}
     }
 
+    function survivingMen(team) {
+      const out = { spear: 0, shield: 0, archer: 0, cav: 0 };
+      for (const s of squads) if (s.team === team && !s.dead && out[s.type] !== undefined) out[s.type] += s.men;
+      return out;
+    }
     function finishBattle(win) {
       if(!battleRunning)return; battleRunning=false; if(win)playSfx("win");
       if(activeBattleMeta&&activeBattleMeta.fromMap){
-        const dst=camp.cities.find(c=>c.id===activeBattleMeta.dstId), src=camp.cities.find(c=>c.id===activeBattleMeta.srcId);
-        if(win){const r=squads.filter(s=>s.team==="ally"&&!s.dead).length/Math.max(1,squads.filter(s=>s.team==="ally").length);const rem={};["spear","shield","archer","cav"].forEach(k=>rem[k]=Math.round(activeBattleMeta.atkArmy[k]*Math.max(0.25,r)));dst.owner=camp.faction;dst.army=rem;}
-        else if(src)["spear","shield","archer","cav"].forEach(k=>src.army[k]+=Math.round(activeBattleMeta.atkArmy[k]*0.2));
-        saveCampaign();
-        openModal(`<h2>${win?"🎉 "+dst.name+" 점령!":"후퇴"}</h2><p>시간 ${Math.floor(battleTime)}초 · 피해 ${Math.round(totalDmgDealt)}</p><button class="cta" id="mB">지도로</button>`);
-        document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();};
+        const meta=activeBattleMeta;
+        if(meta.defense){
+          const dst=camp.cities.find(c=>c.id===meta.dstId);
+          const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
+          if(dst){
+            if(win) dst.army=totalTroops(remAlly)>0?remAlly:{spear:10,shield:10,archer:0,cav:0};
+            else { dst.owner=meta.enemyOwner; dst.army=totalTroops(remEnemy)>0?remEnemy:scaleArmy(meta.atkArmy,0.25); }
+          }
+          saveCampaign();
+          openModal(`<h2>${win?"🛡️ 방어 성공!":"💥 "+(dst?dst.name:"")+" 함락"}</h2><p>시간 ${Math.floor(battleTime)}초 · 피해 ${Math.round(totalDmgDealt)} · 남은 아군 ${totalTroops(remAlly)}명</p><button class="cta" id="mB">지도로</button>`);
+          document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();processPendingDefenses();};
+        } else if(meta.passDefense){
+          const pass=camp.passes.find(p=>p.id===meta.passId);
+          const remAlly=survivingMen("ally"), remEnemy=survivingMen("enemy");
+          if(pass){
+            if(win) pass.army=totalTroops(remAlly)>0?remAlly:{spear:5,shield:5,archer:0,cav:0};
+            else { pass.owner=meta.enemyOwner; pass.army=totalTroops(remEnemy)>0?remEnemy:scaleArmy(meta.atkArmy,0.25); }
+          }
+          saveCampaign();
+          openModal(`<h2>${win?"🏔 길목 방어 성공!":"💥 길목 돌파"}</h2><p>${pass?pass.name:""} · 시간 ${Math.floor(battleTime)}초 · 남은 아군 ${totalTroops(remAlly)}명</p><button class="cta" id="mB">지도로</button>`);
+          document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();processPendingDefenses();};
+        } else {
+          const dst=camp.cities.find(c=>c.id===meta.dstId), src=camp.cities.find(c=>c.id===meta.srcId);
+          if(win){ const remAlly=survivingMen("ally"); dst.owner=camp.faction; dst.army=totalTroops(remAlly)>0?remAlly:scaleArmy(meta.atkArmy,0.25); }
+          else if(src) ARMY_KINDS.forEach(k=>src.army[k]+=Math.round((meta.atkArmy[k]||0)*0.2));
+          saveCampaign();
+          openModal(`<h2>${win?"🎉 "+dst.name+" 점령!":"후퇴"}</h2><p>시간 ${Math.floor(battleTime)}초 · 피해 ${Math.round(totalDmgDealt)}</p><button class="cta" id="mB">지도로</button>`);
+          document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();processPendingDefenses();};
+        }
       } else {
         if(win&&activeBattle.id)saveClear(activeBattle.id);
         openModal(`<h2>${win?"🎉 승리!":"패배"}</h2><p>${activeBattle.title} · 시간 ${Math.floor(battleTime)}초</p><div class="cp-row"><button class="cta sec" id="mR">재도전</button><button class="cta" id="mT">타이틀</button></div>`);
@@ -1173,8 +2083,8 @@
     }
     function drawMinimap(){
       mmCtx.fillStyle="#243a21"; mmCtx.fillRect(0,0,106,70);
-      if(isSiege()){mmCtx.fillStyle="#b0a99c";mmCtx.fillRect(((wallXPos()+24)/48)*106-2,4,4,62);}
-      for(const s of squads){if(s.dead)continue;mmCtx.fillStyle=s.team==="ally"?"#ff7770":"#6db4ff";mmCtx.fillRect(((s.x+24)/48)*106-2,((s.z+16)/32)*70-2,4,4);}
+      if(isSiege()){mmCtx.fillStyle="#b0a99c";mmCtx.fillRect(((wallXPos()+32)/64)*106-2,4,4,62);}
+      for(const s of squads){if(s.dead)continue;mmCtx.fillStyle=s.team==="ally"?"#ff7770":"#6db4ff";mmCtx.fillRect(((s.x+32)/64)*106-2,((s.z+21)/42)*70-2,4,4);}
     }
 
     let lastTime = performance.now(), dockTick = 0;
@@ -1212,8 +2122,13 @@
             continue;
           }
           const tryMove=(nx,nz)=>{
-            if(sq.onWall){if(Math.abs(nx-wallXPos())>2.2){sq.onWall=false;sq.x=nx;sq.z=nz;}else{sq.x=wallXPos();sq.z=Math.max(-11.2,Math.min(11.2,nz));}return;}
-            if(gate&&gate.hp>0&&Math.abs(nx-gate.x)<1.6&&Math.abs(nz)>2.2&&Math.abs(nz)<12){
+            if(sq.onWall){if(Math.abs(nx-wallXPos())>2.2){sq.onWall=false;sq.x=nx;sq.z=nz;}else{sq.x=wallXPos();sq.z=Math.max(-13.6,Math.min(13.6,nz));}return;}
+            if(gate&&gate.hp>0&&isDefenderSide(sq.team)){
+              // 수비측은 성문이 살아있는 동안 성 안쪽을 지킨다 (밖으로 기어나가지 않음)
+              sq.x = activeBattle.siegeSide==="defend" ? Math.min(nx, gate.x-2.2) : Math.max(nx, gate.x+2.2);
+              sq.z = Math.max(-14, Math.min(14, nz)); return;
+            }
+            if(gate&&gate.hp>0&&Math.abs(nx-gate.x)<1.6&&Math.abs(nz)>2.2&&Math.abs(nz)<15){
               if(sq.type==="ram"||sq.type==="catapult"||sq.type==="cav"){sq.z+=(sq.z>0?-1:1)*t.speed*dt;return;}
               const bx=sq.x<gate.x?gate.x-2.2:gate.x+2.2, tx=sq.x<gate.x?gate.x-1.0:gate.x+1.0;
               if(!ladders.some(l=>Math.abs(l.z-sq.z)<1.6)) addLadder3D(bx,tx,sq.z);
@@ -1302,10 +2217,10 @@
     dom.addEventListener("pointermove", e=>{
       if(appMode!=="battle"||!ptrs.has(e.pointerId))return;
       const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
-      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(16,Math.min(58,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
+      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(16,Math.min(74,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
       const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
       if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)dragMoved=true;
-      if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-22,Math.min(22,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-15,Math.min(15,camTarget.tz-(-dx*sy+dy*cy)*sp));}
+      if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-28,Math.min(28,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-18,Math.min(18,camTarget.tz-(-dx*sy+dy*cy)*sp));}
     });
     dom.addEventListener("pointerup", e=>{
       const click=ptrs.size===1&&!dragMoved; ptrs.delete(e.pointerId);
@@ -1319,14 +2234,14 @@
       raycaster.setFromCamera(new THREE.Vector2((sx/W)*2-1,-(sy/H)*2+1),camera);
       const pt=new THREE.Vector3();
       if(raycaster.ray.intersectPlane(groundPlane,pt)){
-        const gx=Math.max(-22,Math.min(22,pt.x)), gz=Math.max(-14,Math.min(14,pt.z));
+        const gx=Math.max(-30,Math.min(30,pt.x)), gz=Math.max(-19,Math.min(19,pt.z));
         const list=[...selectedIds].map(id=>squads.find(x=>x.id===id)).filter(Boolean);
         list.forEach((sq,i)=>{sq.targetEnemyId=null;sq.moveOrder=true;sq.targetX=gx;sq.targetZ=gz+(i-(list.length-1)/2)*2.2;});
         markerRing.material.color.setHex(0x44eb9f);markerRing.position.set(gx,terrainHeight(gx,gz)+0.1,gz);markerFade=1;
       }
     });
     dom.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
-    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(16,Math.min(58,camTarget.dist+e.deltaY*0.03));},{passive:false});
+    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(16,Math.min(74,camTarget.dist+e.deltaY*0.03));},{passive:false});
 
     document.getElementById("wallDeployBtn").onclick=()=>{
       if(!isSiege())return;
@@ -1335,21 +2250,21 @@
       const wx=wallXPos(); list.forEach((sq,i)=>{sq.onWall=true;sq.x=wx;sq.z=(i%2===0?-6.5:6.5)+Math.floor(i/2)*2;sq.moveOrder=false;sq.targetEnemyId=null;});
       renderDock(); playSfx("drum"); showToast("성벽 위에 배치했습니다!");
     };
-    miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*48-24;camTarget.tz=((e.clientY-r.top)/r.height)*32-16;});
+    miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*64-32;camTarget.tz=((e.clientY-r.top)/r.height)*42-21;});
     document.getElementById("pauseBtn").onclick=()=>{paused=!paused;document.getElementById("pauseBtn").textContent=paused?"▶":"⏸";};
     document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===1?2:1;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
     document.getElementById("sfxBtn").onclick=()=>{sfxOn=!sfxOn;document.getElementById("sfxBtn").textContent=sfxOn?"🔊":"🔇";};
     document.getElementById("selAllBtn").onclick=()=>{selectedIds=new Set(squads.filter(s=>s.team==="ally"&&!s.dead).map(s=>s.id));renderDock();};
     document.getElementById("stopBtn").onclick=()=>{for(const id of selectedIds){const s=squads.find(x=>x.id===id);if(s){s.moveOrder=false;s.targetEnemyId=null;}}};
-    document.getElementById("retreatBtn").onclick=()=>{if(activeBattleMeta&&activeBattleMeta.fromMap){battleRunning=false;openMapView();}else goTitle();};
+    document.getElementById("retreatBtn").onclick=()=>{if(activeBattleMeta&&activeBattleMeta.fromMap&&(activeBattleMeta.defense||activeBattleMeta.passDefense)){finishBattle(false);}else if(activeBattleMeta&&activeBattleMeta.fromMap){battleRunning=false;activeBattleMeta=null;openMapView();}else goTitle();};
     document.getElementById("formLineBtn").onclick=()=>applyFormation("line");
     document.getElementById("formWedgeBtn").onclick=()=>applyFormation("wedge");
     document.getElementById("formWingBtn").onclick=()=>applyFormation("wing");
     document.getElementById("rotLBtn").onclick=()=>camTarget.yaw-=0.4;
     document.getElementById("rotRBtn").onclick=()=>camTarget.yaw+=0.4;
-    document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(16,camTarget.dist-5);
-    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(58,camTarget.dist+5);
-    document.getElementById("resetCamBtn").onclick=()=>{camTarget={tx:0,tz:0,yaw:0.42,pitch:0.62,dist:34};};
+    document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(16,camTarget.dist-6);
+    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(74,camTarget.dist+6);
+    document.getElementById("resetCamBtn").onclick=()=>{camTarget={tx:0,tz:0,yaw:0.42,pitch:0.60,dist:48};};
 
     // ================= 타이틀 바인딩 =================
     function renderEventList() {
@@ -1364,7 +2279,7 @@
       document.getElementById("evLoreBox").innerHTML=`<b>${ev.year} ${ev.title}</b><br/>${ev.lore}<div class="lore-src">출처: ${ev.src}</div>`;
     }
     function goTitle() {
-      appMode="title"; battleRunning=false; activeBattle=EVENTS[1];
+      appMode="title"; battleRunning=false; activeBattle=EVENTS[1]; pendingDefenses=[]; activeBattleMeta=null;
       buildLowPolyWorld(); clearGroup(unitsGroup); labelLayer.innerHTML="";
       mapCanvas.style.display="none"; renderer.domElement.style.display="block"; labelLayer.style.display="none";
       document.getElementById("mapHud").classList.add("hidden");
@@ -1390,7 +2305,7 @@
       } else openSquadPrepModal({...ev,wallLv:3});
     };
     document.getElementById("startCampaignBtn").onclick=()=>{newCampaign(pickedSandboxFaction);openMapView();};
-    document.getElementById("resumeCampaignBtn").onclick=()=>{const s=loadCampaign();if(s){camp=s;openMapView();}};
+    document.getElementById("resumeCampaignBtn").onclick=()=>{const s=loadCampaign();if(s){camp=normalizeCamp(s);openMapView();}};
     document.getElementById("startSkirmishBtn").onclick=()=>{openSquadPrepModal({title:`${FACTIONS[skAlly].name} vs ${FACTIONS[skEnemy].name} 3D 야전`,year:"연습전",faction:skAlly,enemy:skEnemy,mode:"field",defaultPrep:{shield:[2,30],spear:[1,20],archer:[1,20],cav:[1,20]},enemySpec:[{t:"shield",m:30},{t:"spear",m:20},{t:"archer",m:20},{t:"cav",m:20}]});};
 
     resize(); goTitle(); requestAnimationFrame(frame);
