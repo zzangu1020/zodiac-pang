@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#141e27" />
+  <title>삼국결전 3D · v0.7 (Three.js 로우폴리 3D)</title>
+  <style>
+    :root {
+      --bg-dark: rgba(14, 18, 24, 0.88);
+      --line: rgba(235, 195, 110, 0.52);
+      --line-dim: rgba(255, 255, 255, 0.14);
+      --gold: #f2c464;
+      --ink: #f6f2e9;
+      --muted: #b4becc;
+      --green: #38c98e;
+      --red: #e85d56;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh;
+      overflow: hidden; background: #16212c;
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      color: var(--ink);
+    }
+    #glMount, #mapCanvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+    #mapCanvas { display: none; background: #182b3a; z-index: 5; }
+    #labelLayer { position: fixed; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+    .hidden { display: none !important; }
+
+    /* 3D 위 월드 라벨 (HP 바 & 성문 표시) */
+    .sq-lbl {
+      position: absolute; transform: translate(-50%, -100%);
+      text-align: center; pointer-events: none; white-space: nowrap;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.92), 0 0 2px rgba(0,0,0,0.9);
+      font-size: 10px; font-weight: 900; color: #fff;
+    }
+    .sq-lbl.wall { color: #ffe58c; }
+    .sq-lbl .hpbar {
+      width: 46px; height: 4px; margin: 2px auto 0; border-radius: 999px;
+      background: rgba(0,0,0,0.7); border: 0.5px solid rgba(255,255,255,0.28); overflow: hidden;
+    }
+    .sq-lbl .hpbar i { display: block; height: 100%; background: #38e09b; }
+    .sq-lbl.enemy .hpbar i { background: #5da8ff; }
+    .sq-lbl.gate .hpbar { width: 64px; height: 5px; }
+    .sq-lbl.gate .hpbar i { background: #f2c464; }
+    .float-dmg {
+      position: absolute; transform: translate(-50%, -50%);
+      font-size: 12px; font-weight: 900; pointer-events: none;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.95);
+    }
+
+    /* 가로 권장 안내 (비차단 토스트 배지) */
+    .rotate-hint {
+      display: none; position: fixed; bottom: 8px; left: 50%; transform: translateX(-50%);
+      background: rgba(20, 24, 30, 0.9); border: 1px solid var(--gold); color: #ffe6a1;
+      padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800; z-index: 60;
+      pointer-events: none;
+    }
+    @media (orientation: portrait) { .rotate-hint { display: block; } }
+
+    .overlay {
+      position: fixed; inset: 0; display: none; align-items: center; justify-content: center;
+      padding: calc(8px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
+      background: rgba(8, 12, 18, 0.28); backdrop-filter: blur(1.5px); z-index: 30;
+    }
+    .overlay.open { display: flex; }
+
+    .title-panel {
+      width: 100%; max-width: 820px; max-height: 92vh; overflow: hidden;
+      background: linear-gradient(180deg, rgba(14, 18, 25, 0.86), rgba(11, 14, 20, 0.92));
+      border: 1.5px solid var(--line); border-radius: 16px;
+      padding: 12px 16px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 22px 54px rgba(0,0,0,0.58);
+    }
+    .title-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .title-brand h1 { margin: 0; font-size: 19px; color: var(--gold); }
+    .title-brand .sub { font-size: 10px; color: var(--muted); margin-top: 1px; }
+    .mode-tabs { display: flex; gap: 5px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 11px; border-radius: 9px; border: 1.5px solid var(--line-dim);
+      background: rgba(255,255,255,0.06); color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer;
+    }
+    .tab-btn.active { border-color: var(--gold); background: rgba(242,196,100,0.22); color: #ffe5a2; }
+
+    .title-body { display: grid; grid-template-columns: 1.18fr 1fr; gap: 12px; overflow: hidden; min-height: 0; }
+    @media (max-width: 620px) { .title-body { grid-template-columns: 1fr; overflow-y: auto; } }
+    .pane { display: flex; flex-direction: column; gap: 5px; min-height: 0; overflow-y: auto; padding-right: 2px; }
+    .lbl { font-size: 10px; color: var(--gold); font-weight: 900; margin-top: 2px; }
+
+    .pill-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
+    .pill {
+      padding: 6px 5px; border-radius: 9px; background: rgba(255,255,255,0.06);
+      border: 1.5px solid var(--line-dim); color: var(--ink); font-size: 11px; font-weight: 800; cursor: pointer; text-align: center;
+    }
+    .pill.active { border-color: var(--gold); background: rgba(242,196,100,0.22); color: #ffe8a8; }
+
+    .event-card {
+      padding: 6px 9px; border-radius: 9px; background: rgba(255,255,255,0.05);
+      border: 1.5px solid var(--line-dim); cursor: pointer; display: flex; flex-direction: column; gap: 2px;
+    }
+    .event-card.picked { border-color: var(--gold); background: rgba(242,196,100,0.16); }
+    .ev-top { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; font-weight: 900; gap: 6px; }
+    .ev-desc { font-size: 9.5px; color: var(--muted); }
+    .badge {
+      font-size: 8.5px; padding: 1.5px 6px; border-radius: 999px; font-weight: 800;
+      background: rgba(114, 180, 255, 0.18); color: #a7d2ff; border: 1px solid rgba(114,180,255,0.38); white-space: nowrap;
+    }
+    .badge.siege { background: rgba(242,196,100,0.18); color: #ffe294; border-color: rgba(242,196,100,0.45); }
+    .badge.dip { background: rgba(176,132,255,0.2); color: #dcc5ff; border-color: rgba(176,132,255,0.45); }
+    .badge.clear { background: rgba(56,201,142,0.22); color: #7ef0bd; border-color: rgba(56,201,142,0.45); }
+
+    .lore-box {
+      background: rgba(0,0,0,0.34); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 9px; padding: 7px 9px; font-size: 10.5px; line-height: 1.42; color: #e6dfd1;
+    }
+    .lore-src { font-size: 9px; color: #9ec8f5; margin-top: 3px; font-weight: 700; }
+
+    .cta {
+      width: 100%; padding: 9px 12px; border: none; border-radius: 10px;
+      background: linear-gradient(135deg, #f2c464, #cc8f2e); color: #1a1206;
+      font-size: 12.5px; font-weight: 900; cursor: pointer;
+    }
+    .cta.sec { background: rgba(255,255,255,0.1); color: var(--ink); border: 1px solid var(--line-dim); }
+    .cta.danger { background: linear-gradient(135deg, #e86b64, #b5322c); color: #fff; }
+
+    /* ================= 전략 지도 HUD ================= */
+    #mapHud { position: fixed; inset: 0; pointer-events: none; z-index: 15; }
+    .map-top {
+      position: fixed; top: calc(6px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+      display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; pointer-events: auto;
+    }
+    .res-bar {
+      display: flex; align-items: center; gap: 9px; padding: 5px 10px;
+      background: rgba(18, 15, 11, 0.90); border: 1.5px solid #c9a25e; border-radius: 10px;
+      font-size: 11px; font-weight: 800; color: #f6eed9;
+    }
+    .res-bar span b { color: var(--gold); }
+    .map-actions { display: flex; gap: 4px; align-items: center; }
+    .hud-btn {
+      padding: 6px 9px; border-radius: 9px; background: rgba(18, 15, 11, 0.90);
+      border: 1.5px solid #c9a25e; color: #f6eed9; font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .hud-btn.gold { background: linear-gradient(135deg, #f2c464, #c98d2d); color: #1b1306; border-color: #ffe39a; }
+
+    .map-zoom-pad {
+      position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
+      top: calc(48px + env(safe-area-inset-top, 0px));
+      display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
+    }
+    .city-panel {
+      position: fixed; right: calc(10px + env(safe-area-inset-right, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      width: 268px; max-width: calc(100vw - 20px); max-height: calc(100vh - 68px); overflow-y: auto;
+      background: rgba(18, 15, 11, 0.94); border: 1.5px solid #c9a25e; border-radius: 12px;
+      padding: 9px 11px; pointer-events: auto; display: flex; flex-direction: column; gap: 6px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.52);
+    }
+    .cp-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 6px; }
+    .cp-title { font-size: 13.5px; font-weight: 900; color: #ffd982; }
+    .cp-sub { font-size: 9.5px; color: #c9bfae; margin-top: 1px; }
+    .garrison-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .g-box { background: rgba(255,255,255,0.06); border: 1px solid rgba(201,162,94,0.3); border-radius: 7px; padding: 3px; text-align: center; font-size: 9.5px; }
+    .g-box b { display: block; font-size: 11.5px; color: #fff; }
+    .cp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+    .sm-btn {
+      padding: 6px 6px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.08); color: var(--ink); font-size: 10.5px; font-weight: 800; cursor: pointer;
+    }
+    .sm-btn.gold { background: rgba(242,196,100,0.22); border-color: var(--gold); color: #ffe7a2; }
+    .sm-btn.red { background: rgba(232,93,86,0.26); border-color: #f2837d; color: #ffd4d1; }
+
+    .map-legend {
+      position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      background: rgba(18,15,11,0.88); border: 1px solid rgba(201,162,94,0.45); border-radius: 9px;
+      padding: 5px 8px; font-size: 9.5px; color: #dfd4be; pointer-events: none; line-height: 1.4;
+    }
+    .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 3px; vertical-align: middle; }
+
+    /* 모달 */
+    .modal-card {
+      width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
+      background: rgba(15, 19, 26, 0.96); border: 1.5px solid var(--line); border-radius: 15px;
+      padding: 13px 15px; display: flex; flex-direction: column; gap: 8px;
+      box-shadow: 0 20px 54px rgba(0,0,0,0.62);
+    }
+    .modal-card h2 { margin: 0; font-size: 15.5px; color: var(--gold); }
+    .modal-card p { margin: 0; font-size: 11px; color: #dce2ea; line-height: 1.42; }
+    .opt-card {
+      padding: 7px 9px; border-radius: 9px; border: 1.5px solid var(--line-dim);
+      background: rgba(255,255,255,0.05); cursor: pointer; font-size: 10.5px; line-height: 1.4;
+    }
+    .opt-card.picked { border-color: var(--gold); background: rgba(242,196,100,0.18); }
+    .stat-line { display: flex; justify-content: space-between; font-size: 11px; padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .stat-line b { color: var(--gold); }
+
+    .prep-row {
+      display: grid; grid-template-columns: 68px 1fr 1fr; align-items: center; gap: 5px;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px; padding: 5px 8px; font-size: 10.5px;
+    }
+    .stepper { display: flex; align-items: center; gap: 3px; justify-content: flex-end; }
+    .step-btn {
+      width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line);
+      background: rgba(242,196,100,0.16); color: #ffe7a2; font-weight: 900; font-size: 13px; cursor: pointer; padding: 0;
+    }
+    .step-val { min-width: 38px; text-align: center; font-weight: 800; font-size: 10.5px; }
+
+    /* ================= 실시간 전투 HUD (가로 최적화) ================= */
+    #battleHud { position: fixed; inset: 0; pointer-events: none; z-index: 16; }
+    .top-hud {
+      position: fixed; top: calc(6px + env(safe-area-inset-top, 0px));
+      left: calc(10px + env(safe-area-inset-left, 0px)); right: calc(10px + env(safe-area-inset-right, 0px));
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .balance-box {
+      flex: 1; max-width: 380px; margin: 0 auto;
+      background: var(--bg-dark); border: 1.5px solid var(--line); border-radius: 10px;
+      padding: 4px 10px; display: flex; flex-direction: column; gap: 2px;
+    }
+    .bal-labels { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; }
+    .bal-labels .mid { color: var(--gold); }
+    .bal-track { height: 5px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,0.14); display: flex; }
+    .bal-ally { height: 100%; background: linear-gradient(90deg,#c93630,#f06962); transition: width 0.2s; }
+    .bal-enemy { height: 100%; background: linear-gradient(90deg,#3d82d6,#72b4ff); transition: width 0.2s; }
+    .ctrl-pill { pointer-events: auto; display: flex; gap: 4px; }
+    .mini-btn {
+      width: 30px; height: 30px; border-radius: 8px; background: var(--bg-dark);
+      border: 1.5px solid var(--line); color: var(--ink); font-size: 11px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0;
+    }
+    .minimap-wrap {
+      position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
+      top: calc(44px + env(safe-area-inset-top, 0px));
+      width: 106px; height: 70px; border-radius: 9px;
+      background: rgba(14,18,22,0.88); border: 1.5px solid var(--line); overflow: hidden; pointer-events: auto;
+    }
+    #minimap { width: 100%; height: 100%; display: block; cursor: pointer; }
+    .form-bar {
+      position: fixed; left: calc(10px + env(safe-area-inset-left, 0px));
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 4px; pointer-events: auto;
+    }
+    .form-btn {
+      padding: 5px 8px; border-radius: 8px; background: var(--bg-dark);
+      border: 1.5px solid var(--line-dim); color: var(--ink); font-size: 10px; font-weight: 800; cursor: pointer;
+    }
+    .form-btn.wall-btn { border-color: #f2c464; color: #ffe7a2; }
+    .cam-pad {
+      position: fixed; right: calc(10px + env(safe-area-inset-right, 0px));
+      bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+      display: grid; grid-template-columns: repeat(2, 30px); gap: 4px; pointer-events: auto;
+    }
+    .cam-pad .wide { grid-column: span 2; width: 64px; font-size: 9.5px; }
+    .unit-dock {
+      position: fixed; left: 50%; transform: translateX(-50%);
+      bottom: calc(6px + env(safe-area-inset-bottom, 0px));
+      display: flex; gap: 4px; pointer-events: auto; max-width: calc(100vw - 178px); overflow-x: auto; padding: 2px;
+    }
+    .u-card {
+      min-width: 58px; background: var(--bg-dark); border: 1.5px solid var(--line-dim);
+      border-radius: 9px; padding: 3px 4px; display: flex; flex-direction: column; align-items: center; gap: 1px; cursor: pointer;
+    }
+    .u-card.selected { border-color: var(--gold); background: rgba(74, 54, 18, 0.94); transform: translateY(-2px); }
+    .u-card.dead { opacity: 0.25; pointer-events: none; }
+    .u-ico { font-size: 12px; line-height: 1.1; }
+    .u-name { font-size: 8.5px; font-weight: 800; white-space: nowrap; }
+    .u-cnt { font-size: 8px; color: #ffe59e; font-weight: 700; }
+    .u-hp { width: 92%; height: 3.5px; border-radius: 999px; background: rgba(255,255,255,0.16); overflow: hidden; }
+    .u-hp i { display: block; height: 100%; background: var(--green); }
+
+    .status-toast {
+      position: fixed; left: 50%; top: calc(46px + env(safe-area-inset-top, 0px));
+      transform: translateX(-50%);
+      background: rgba(14,18,24,0.94); border: 1.2px solid var(--gold); color: #ffe7a3;
+      padding: 4px 12px; border-radius: 999px; font-size: 10.5px; font-weight: 800;
+      z-index: 40; pointer-events: none; opacity: 0; transition: opacity 0.2s; white-space: nowrap;
+    }
+    .status-toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <div id="glMount"></div>
+  <div id="labelLayer"></div>
+  <canvas id="mapCanvas"></canvas>
+  <div class="status-toast" id="toast"></div>
+  <div class="rotate-hint">🔄 폰을 가로로 돌리면 전장이 훨씬 넓게 보여요!</div>
+
+  <!-- ================= 타이틀 화면 ================= -->
+  <div class="overlay open" id="startOverlay">
+    <div class="title-panel">
+      <div class="title-head">
+        <div class="title-brand">
+          <h1>삼국결전 3D · v0.7</h1>
+          <div class="sub">진짜 Three.js 로우폴리 3D · 16성 광역 지도(강원 하슬라·우수주) · 왜(倭) · 부대 수×인원</div>
+        </div>
+        <div class="mode-tabs">
+          <button class="tab-btn active" id="tabEvent">📜 주요 사건</button>
+          <button class="tab-btn" id="tabSandbox">🗺️ 자유 모드 (16성)</button>
+          <button class="tab-btn" id="tabSkirmish">⚔ 빠른 야전</button>
+        </div>
+      </div>
+
+      <div class="title-body" id="eventModePane">
+        <div class="pane">
+          <div class="lbl">주요 역사 사건 (한·중·일 사료 교차)</div>
+          <div id="eventList" style="display:flex;flex-direction:column;gap:4px;"></div>
+        </div>
+        <div class="pane">
+          <div class="lbl">사료 해설</div>
+          <div class="lore-box" id="evLoreBox"></div>
+          <div class="lbl">난이도</div>
+          <div class="pill-row">
+            <button class="pill" data-diff="easy">초급</button>
+            <button class="pill active" data-diff="normal">중급</button>
+            <button class="pill" data-diff="hard">고급</button>
+          </div>
+          <div style="margin-top:auto;">
+            <button class="cta" id="startEventBtn">부대 수·인원 편성 → 3D 출진</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-body hidden" id="sandboxModePane">
+        <div class="pane">
+          <div class="lbl">플레이 세력 (642년 정세)</div>
+          <div class="pill-row" id="sbFactionRow">
+            <button class="pill active" data-f="goguryeo">🔴 고구려</button>
+            <button class="pill" data-f="baekje">🟢 백제</button>
+            <button class="pill" data-f="silla">🟣 신라</button>
+          </div>
+          <div class="lore-box">
+            <b>광역 한반도·요동·강원 고지도 (16성)</b><br/>
+            • 요동 4성 + 서북/중남부 10성 + <b>강원 하슬라(강릉)·우수주(춘천)</b><br/>
+            • 바다 건너 <b>왜(倭) 원군항</b>과 교역·원군 파병 가능
+          </div>
+        </div>
+        <div class="pane">
+          <div class="lbl">AI 난이도</div>
+          <div class="pill-row">
+            <button class="pill" data-diff="easy">초급</button>
+            <button class="pill active" data-diff="normal">중급</button>
+            <button class="pill" data-diff="hard">고급</button>
+          </div>
+          <div style="margin-top:auto;display:flex;flex-direction:column;gap:5px;">
+            <button class="cta" id="startCampaignBtn">광역 지도 시작</button>
+            <button class="cta sec hidden" id="resumeCampaignBtn">이어하기 (저장 진행)</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="title-body hidden" id="skirmishModePane">
+        <div class="pane">
+          <div class="lbl">아군 세력</div>
+          <div class="pill-row" id="skAllyRow">
+            <button class="pill active" data-f="goguryeo">고구려</button>
+            <button class="pill" data-f="baekje">백제</button>
+            <button class="pill" data-f="silla">신라</button>
+          </div>
+          <div class="lbl">상대 세력</div>
+          <div class="pill-row" id="skEnemyRow">
+            <button class="pill active" data-e="tang">당나라</button>
+            <button class="pill" data-e="sui">수나라</button>
+            <button class="pill" data-e="wa">왜(倭)</button>
+          </div>
+        </div>
+        <div class="pane">
+          <div class="lore-box"><b>진짜 로우폴리 3D 야전</b><br/>방패병 2부대 × 30명처럼 정하면 <b>실제 입체 3D 병사 60명</b>이 그림자와 함께 대열을 이뤄 싸웁니다.</div>
+          <div style="margin-top:auto;">
+            <button class="cta" id="startSkirmishBtn">부대 수·인원 편성 → 3D 야전</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= 전략 지도 HUD ================= -->
+  <div id="mapHud" class="hidden">
+    <div class="map-top">
+      <div class="res-bar">
+        <span id="hudFaction">🔴 고구려</span>
+        <span><b id="hudYear">642년 봄</b></span>
+        <span>💰 <b id="hudGold">450</b></span>
+        <span>🌾 <b id="hudFood">380</b></span>
+        <span>😊 민심 <b id="hudOrder">74</b></span>
+      </div>
+      <div class="map-actions">
+        <button class="hud-btn" id="btnDomestic">🏛 내치</button>
+        <button class="hud-btn" id="btnDiplomacy">🤝 외교(왜)</button>
+        <button class="hud-btn gold" id="btnEndTurn">다음 계절 ▸</button>
+        <button class="hud-btn" id="btnMapMenu">메뉴</button>
+      </div>
+    </div>
+    <div class="map-zoom-pad">
+      <button class="mini-btn" id="mZoomIn">+</button>
+      <button class="mini-btn" id="mZoomOut">−</button>
+      <button class="mini-btn" id="mReset">⌖</button>
+    </div>
+    <div class="map-legend">
+      <div><span class="dot" style="background:#b93832"></span>고구려 <span class="dot" style="background:#26855a;margin-left:4px"></span>백제 <span class="dot" style="background:#7446b0;margin-left:4px"></span>신라</div>
+      <div><span class="dot" style="background:#2d6ab8"></span>당나라 <span class="dot" style="background:#c47a2b;margin-left:4px"></span>왜(원군) <span class="dot" style="background:#8a5d32;margin-left:4px"></span>반란</div>
+    </div>
+    <div class="city-panel hidden" id="cityPanel"></div>
+  </div>
+
+  <!-- ================= 실시간 전투 HUD ================= -->
+  <div id="battleHud" class="hidden">
+    <div class="top-hud">
+      <div class="ctrl-pill">
+        <button class="mini-btn" id="pauseBtn">⏸</button>
+        <button class="mini-btn" id="speedBtn">1×</button>
+        <button class="mini-btn" id="sfxBtn">🔊</button>
+      </div>
+      <div class="balance-box">
+        <div class="bal-labels">
+          <span id="allyLabel">아군 100%</span>
+          <span class="mid" id="timerLabel">00:00</span>
+          <span id="enemyLabel">적군 100%</span>
+        </div>
+        <div class="bal-track">
+          <div class="bal-ally" id="balAlly" style="width:50%"></div>
+          <div class="bal-enemy" id="balEnemy" style="width:50%"></div>
+        </div>
+      </div>
+      <div class="ctrl-pill">
+        <button class="mini-btn" id="selAllBtn">전군</button>
+        <button class="mini-btn" id="stopBtn">대기</button>
+        <button class="mini-btn" id="retreatBtn">↩</button>
+      </div>
+    </div>
+    <div class="minimap-wrap"><canvas id="minimap" width="106" height="70"></canvas></div>
+    <div class="form-bar">
+      <button class="form-btn wall-btn hidden" id="wallDeployBtn">🧱 성벽 배치</button>
+      <button class="form-btn" id="formLineBtn">일진 대형</button>
+      <button class="form-btn" id="formWedgeBtn">쐐기 돌격</button>
+      <button class="form-btn" id="formWingBtn">학익 포위</button>
+    </div>
+    <div class="unit-dock" id="unitDock"></div>
+    <div class="cam-pad">
+      <button class="mini-btn" id="rotLBtn">↺</button>
+      <button class="mini-btn" id="rotRBtn">↻</button>
+      <button class="mini-btn" id="zoomInBtn">+</button>
+      <button class="mini-btn" id="zoomOutBtn">−</button>
+      <button class="mini-btn wide" id="resetCamBtn">⌖ 전체</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="modalOverlay"><div class="modal-card" id="modalCard"></div></div>
+
+  <!-- 로컬 three.min.js (r149) -->
+  <script src="./three.min.js"></script>
+  <script>
+  (() => {
+    "use strict";
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg; toastEl.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
+    }
+    if (typeof THREE === "undefined") {
+      showToast("3D 엔진(three.min.js)을 불러오지 못했습니다.");
+      return;
+    }
+
+    const mapCanvas = document.getElementById("mapCanvas"), mctx = mapCanvas.getContext("2d");
+    const miniCanvas = document.getElementById("minimap"), mmCtx = miniCanvas.getContext("2d");
+    const labelLayer = document.getElementById("labelLayer");
+    let W = innerWidth, H = innerHeight, DPR = Math.min(devicePixelRatio || 1, 2);
+
+    // ================= Three.js 렌더러 & 조명 =================
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(DPR);
+    renderer.setSize(W, H);
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    document.getElementById("glMount").appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x9bc7e6);
+    scene.fog = new THREE.Fog(0xa8cfe8, 48, 128);
+
+    const camera = new THREE.PerspectiveCamera(44, W / H, 0.5, 220);
+
+    // 조명 (따뜻한 햇살 + 하늘/지면 반사광)
+    const hemi = new THREE.HemisphereLight(0xcfe9ff, 0x627347, 0.78);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff1d6, 1.32);
+    sun.position.set(24, 38, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(2048, 2048);
+    sun.shadow.camera.near = 5; sun.shadow.camera.far = 110;
+    sun.shadow.camera.left = -30; sun.shadow.camera.right = 30;
+    sun.shadow.camera.top = 24; sun.shadow.camera.bottom = -24;
+    sun.shadow.bias = -0.0008;
+    scene.add(sun);
+
+    const worldGroup = new THREE.Group();
+    const unitsGroup = new THREE.Group();
+    const fxGroup = new THREE.Group();
+    scene.add(worldGroup); scene.add(unitsGroup); scene.add(fxGroup);
+
+    // 사운드
+    let sfxOn = true, audioCtx = null;
+    function playSfx(kind) {
+      if (!sfxOn) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const now = audioCtx.currentTime, osc = audioCtx.createOscillator(), g = audioCtx.createGain();
+        osc.connect(g); g.connect(audioCtx.destination);
+        if (kind === "drum") { osc.type="triangle"; osc.frequency.setValueAtTime(112,now); osc.frequency.exponentialRampToValueAtTime(44,now+0.18); g.gain.setValueAtTime(0.19,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.2); osc.start(now); osc.stop(now+0.21); }
+        else if (kind === "arrow") { osc.type="sawtooth"; osc.frequency.setValueAtTime(640,now); osc.frequency.exponentialRampToValueAtTime(200,now+0.08); g.gain.setValueAtTime(0.025,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.08); osc.start(now); osc.stop(now+0.09); }
+        else if (kind === "siege") { osc.type="sawtooth"; osc.frequency.setValueAtTime(88,now); osc.frequency.exponentialRampToValueAtTime(34,now+0.28); g.gain.setValueAtTime(0.22,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.29); osc.start(now); osc.stop(now+0.30); }
+        else if (kind === "win") { osc.type="triangle"; osc.frequency.setValueAtTime(440,now); osc.frequency.setValueAtTime(554,now+0.12); osc.frequency.setValueAtTime(659,now+0.24); g.gain.setValueAtTime(0.16,now); g.gain.exponentialRampToValueAtTime(0.001,now+0.55); osc.start(now); osc.stop(now+0.56); }
+      } catch (_) {}
+    }
+
+    const FACTIONS = {
+      goguryeo: { name: "고구려", color: 0xc43b34, dark: 0x7a1e19, hex: "#ff9d96", dot: "#b93832", tint: "rgba(185,56,50,0.22)" },
+      baekje:   { name: "백제",   color: 0x288f61, dark: 0x165437, hex: "#7be5b3", dot: "#26855a", tint: "rgba(38,133,90,0.22)" },
+      silla:    { name: "신라",   color: 0x7b48b8, dark: 0x4b2676, hex: "#d2b0ff", dot: "#7446b0", tint: "rgba(116,70,176,0.22)" },
+      sui:      { name: "수나라", color: 0xb58b2c, dark: 0x6e5214, hex: "#f5d782", dot: "#b58b2c", tint: "rgba(181,139,44,0.22)" },
+      tang:     { name: "당나라", color: 0x3270c2, dark: 0x1d4377, hex: "#91c7ff", dot: "#2d6ab8", tint: "rgba(45,106,184,0.22)" },
+      wa:       { name: "왜(倭)", color: 0xc97a2c, dark: 0x7a4615, hex: "#ffcf99", dot: "#c47a2b", tint: "rgba(196,122,43,0.20)" },
+      rebel:    { name: "반란군", color: 0x946437, dark: 0x57381b, hex: "#e6b98b", dot: "#8a5d32", tint: "rgba(138,93,50,0.22)" }
+    };
+
+    const UNIT_TYPES = {
+      spear:    { name: "창병",   ico: "🔱", hpPerMan: 4.0, atk: 16, def: 4, range: 2.7, speed: 3.3, cooldown: 1.0, defSize: 20, cost: 2 },
+      shield:   { name: "방패병", ico: "🛡️", hpPerMan: 5.0, atk: 11, def: 8, range: 2.4, speed: 2.6, cooldown: 1.1, defSize: 30, cost: 2 },
+      archer:   { name: "궁병",   ico: "🏹", hpPerMan: 2.9, atk: 13, def: 2, range: 14.0, speed: 2.9, cooldown: 1.35, defSize: 20, cost: 3 },
+      cav:      { name: "기병",   ico: "🐎", hpPerMan: 5.2, atk: 21, def: 4, range: 3.0, speed: 5.7, cooldown: 0.95, defSize: 20, cost: 4 },
+      ram:      { name: "충차",   ico: "🪵", hpPerMan: 280, atk: 8,  def: 10, range: 2.9, speed: 1.8, cooldown: 2.0, defSize: 1, cost: 0 },
+      catapult: { name: "투석기", ico: "🪨", hpPerMan: 180, atk: 28, def: 3, range: 20.5, speed: 1.3, cooldown: 3.4, defSize: 1, cost: 0 }
+    };
+
+    // ================= 주요 사건 =================
+    const EVENTS = [
+      {
+        id: "ev_chunchu", kind: "diplomacy", year: "642년", title: "김춘추의 고구려 방문",
+        tag: "외교·분기", src: "삼국사기(신라본기·김유신열전) · 구당서/신당서",
+        short: "연개소문과 보장왕 앞의 죽령 협상",
+        lore: "대야성 함락 후 평양을 찾은 김춘추에게 고구려는 죽령 이북 반환을 요구했고, 거절하자 별관에 구금했습니다.",
+        choices: [
+          { label: "① 영토 요구 거절 → 탈출 후 나당동맹 (정사)", res: "김유신의 결사대 압박으로 탈출한 김춘추는 당과의 동맹으로 선회합니다.", follow: "sandbox", faction: "silla" },
+          { label: "② 조건부 협상 (대체역사: 고-신 동맹)", res: "고구려와 신라가 손을 잡는 대체역사로 16성 지도에서 시작합니다!", follow: "sandbox", faction: "silla", ally: "goguryeo" },
+          { label: "③ 대야성 공방전 직접 지휘", res: "백제 윤충 군의 대야성 공략전으로 바로 들어갑니다!", follow: "battle", faction: "baekje", enemy: "silla", mode: "siege", siegeSide: "attack", siegeGear: "ram", title: "642년 대야성 공략전" }
+        ]
+      },
+      {
+        id: "ev_ansi", kind: "battle", year: "645년", title: "안시성 전투",
+        tag: "공성·수비", src: "자치통감 권198 · 구당서/신당서 고구려전 · 삼국사기",
+        faction: "goguryeo", enemy: "tang", mode: "siege", siegeSide: "defend", siegeGear: "ram",
+        short: "3D 성벽 궁병 vs 당 충차·투석기·사다리",
+        lore: "당 태종이 안시성을 포위했습니다. 아군 궁병을 3D 성벽 위에 배치해 사거리와 엄폐 이점을 살려 막아내세요!",
+        defaultPrep: { shield: [2, 30], spear: [1, 20], archer: [2, 20], cav: [1, 10] },
+        enemySpec: [{ t:"shield", m:30 }, { t:"spear", m:20 }, { t:"archer", m:20 }, { t:"ram", m:1 }, { t:"catapult", m:1 }]
+      },
+      {
+        id: "ev_baekgang", kind: "battle", year: "663년", title: "백강(백촌강) 전투",
+        tag: "야전·연합", src: "삼국사기 · 구당서 · 일본서기(텐지천황기)",
+        faction: "wa", enemy: "tang", mode: "field",
+        short: "백제 부흥군 + 왜(倭) 원군 vs 나당연합군",
+        lore: "백제 부흥군과 왜(倭)의 원군이 금강 하구(백강)에서 당·신라 연합군과 격돌한 7세기 동아시아 대전입니다.",
+        defaultPrep: { shield: [1, 30], spear: [2, 20], archer: [1, 20], cav: [1, 10] },
+        enemySpec: [{ t:"shield", m:30 }, { t:"spear", m:20 }, { t:"archer", m:20 }, { t:"cav", m:20 }]
+      },
+      {
+        id: "ev_salsu", kind: "battle", year: "612년", title: "살수대첩",
+        tag: "야전", src: "수서(고구려전) · 삼국사기(을지문덕열전)",
+        faction: "goguryeo", enemy: "sui", mode: "field",
+        short: "청천강 도하 수나라 별동대 기습 야전",
+        lore: "수나라 별동대가 살수를 건널 때, 을지문덕의 고구려군이 고지대와 기병으로 덮쳐 대파한 야전입니다.",
+        defaultPrep: { shield: [1, 30], spear: [1, 20], archer: [1, 20], cav: [2, 20] },
+        enemySpec: [{ t:"shield", m:30 }, { t:"shield", m:20 }, { t:"spear", m:30 }, { t:"archer", m:20 }]
+      },
+      {
+        id: "ev_daeya", kind: "battle", year: "642년", title: "대야성 공략전",
+        tag: "공성·공격", src: "삼국사기(백제본기·김유신열전)",
+        faction: "baekje", enemy: "silla", mode: "siege", siegeSide: "attack", siegeGear: "ram",
+        short: "충차·투석기 성문 돌파 & 사다리 강습",
+        lore: "백제군이 신라 대야성 성문을 충차·투석기로 깨뜨리거나, 보병으로 성벽에 사다리를 걸쳐 오릅니다.",
+        defaultPrep: { shield: [2, 30], spear: [1, 20], archer: [1, 20], cav: [1, 20] },
+        addSiege: true,
+        enemySpec: [{ t:"shield", m:20 }, { t:"spear", m:20 }, { t:"archer", m:20 }, { t:"archer", m:20 }]
+      },
+      {
+        id: "ev_hwangsan", kind: "battle", year: "660년", title: "황산벌 전투",
+        tag: "야전", src: "삼국사기(계백열전·김유신열전) · 구당서 백제전",
+        faction: "baekje", enemy: "silla", mode: "field",
+        short: "계백 5천 결사대 vs 김유신 신라군",
+        lore: "탄현을 넘어 사비로 향하는 신라군을 황산벌 고지대에서 맞선 혈전입니다.",
+        defaultPrep: { shield: [2, 20], spear: [1, 30], archer: [1, 20], cav: [1, 20] },
+        enemySpec: [{ t:"shield", m:30 }, { t:"spear", m:30 }, { t:"archer", m:20 }, { t:"cav", m:20 }]
+      },
+      {
+        id: "ev_maeso", kind: "battle", year: "675년", title: "매소성 대격돌",
+        tag: "야전", src: "삼국사기(문무왕본기) · 신당서(동이전)",
+        faction: "silla", enemy: "tang", mode: "field",
+        short: "한탄강 들판 · 당 이근행 군 격파",
+        lore: "나당전쟁의 결정적 전환점. 신라군이 당군 주력을 무찌르고 전마 3만여 필을 노획했습니다.",
+        defaultPrep: { shield: [1, 30], spear: [1, 30], archer: [1, 20], cav: [2, 20] },
+        enemySpec: [{ t:"shield", m:30 }, { t:"cav", m:20 }, { t:"cav", m:20 }, { t:"archer", m:20 }]
+      }
+    ];
+
+    // ================= 16성 광역 한반도·요동·강원·왜 고지도 =================
+    const INITIAL_CITIES = [
+      { id: "yodong",     name: "요동성", x: 300, y: 245, owner: "tang",     wall: 2, income: 65, food: 45, army: { spear: 50, shield: 40, archer: 35, cav: 25 }, links: ["baekam", "ansi", "guknae"], note: "요양 · 요하 동쪽 요충지" },
+      { id: "baekam",     name: "백암성", x: 430, y: 315, owner: "goguryeo", wall: 2, income: 45, food: 35, army: { spear: 35, shield: 30, archer: 25, cav: 15 }, links: ["yodong", "ansi", "guknae"], note: "연주성 · 태자하 북안 산성" },
+      { id: "ansi",       name: "안시성", x: 270, y: 400, owner: "goguryeo", wall: 3, income: 55, food: 45, army: { spear: 40, shield: 50, archer: 45, cav: 20 }, links: ["yodong", "baekam", "geonan"], note: "해성 영성자 · 당군 저지" },
+      { id: "geonan",     name: "건안성", x: 330, y: 525, owner: "goguryeo", wall: 2, income: 40, food: 30, army: { spear: 30, shield: 25, archer: 20, cav: 15 }, links: ["ansi", "pyeongyang"], note: "요동 남단 관문" },
+      { id: "guknae",     name: "국내성", x: 645, y: 395, owner: "goguryeo", wall: 2, income: 60, food: 55, army: { spear: 40, shield: 35, archer: 25, cav: 25 }, links: ["yodong", "baekam", "pyeongyang"], note: "압록강 중류 옛 수도" },
+      { id: "pyeongyang", name: "평양성", x: 565, y: 650, owner: "goguryeo", wall: 3, income: 95, food: 85, army: { spear: 60, shield: 60, archer: 45, cav: 35 }, links: ["geonan", "guknae", "maeso", "usuju"], note: "고구려 수도 · 대동강 요새" },
+      { id: "maeso",      name: "매소성", x: 635, y: 835, owner: "goguryeo", wall: 1, income: 45, food: 45, army: { spear: 30, shield: 30, archer: 20, cav: 20 }, links: ["pyeongyang", "hansan", "usuju"], note: "한탄강 인근 전략 요충" },
+      // ★ 강원도 거점 2곳 신규 추가!
+      { id: "usuju",      name: "우수주(춘천)", x: 760, y: 865, owner: "silla", wall: 2, income: 45, food: 45, army: { spear: 30, shield: 25, archer: 25, cav: 15 }, links: ["pyeongyang", "maeso", "hansan", "haseulla"], note: "북한강 상류 · 강원 내륙 요충지" },
+      { id: "haseulla",   name: "하슬라(강릉)", x: 905, y: 895, owner: "silla", wall: 2, income: 55, food: 50, army: { spear: 35, shield: 30, archer: 30, cav: 15 }, links: ["usuju", "sangju", "wolseong"], note: "동해안 영동 관문 · 김유신·춘추 경유" },
+      { id: "hansan",     name: "한산성", x: 660, y: 985, owner: "silla",    wall: 2, income: 65, food: 55, army: { spear: 40, shield: 40, archer: 30, cav: 25 }, links: ["maeso", "usuju", "ungjin", "sangju"], note: "한강 하류 · 신라 북방 교두보" },
+      { id: "ungjin",     name: "웅진성", x: 600, y: 1120, owner: "baekje",  wall: 2, income: 55, food: 55, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["hansan", "sabi", "sangju"], note: "공주 · 금강 유역" },
+      { id: "sabi",       name: "사비성", x: 545, y: 1235, owner: "baekje",  wall: 3, income: 85, food: 75, army: { spear: 50, shield: 50, archer: 40, cav: 30 }, links: ["ungjin", "juryu", "daeya"], note: "부여 · 백제 수도" },
+      { id: "juryu",      name: "주류성", x: 475, y: 1355, owner: "baekje",  wall: 2, income: 40, food: 45, army: { spear: 30, shield: 30, archer: 25, cav: 15 }, links: ["sabi"], note: "백강 인근 부흥군 거점" },
+      { id: "sangju",     name: "상주",   x: 785, y: 1095, owner: "silla",   wall: 1, income: 45, food: 50, army: { spear: 30, shield: 30, archer: 25, cav: 20 }, links: ["hansan", "haseulla", "ungjin", "daeya", "wolseong"], note: "낙동강 상류 교통 요충" },
+      { id: "daeya",      name: "대야성", x: 745, y: 1245, owner: "silla",   wall: 2, income: 55, food: 50, army: { spear: 35, shield: 35, archer: 30, cav: 20 }, links: ["sabi", "sangju", "wolseong"], note: "합천 · 신라 서부 관문" },
+      { id: "wolseong",   name: "월성(금성)", x: 925, y: 1225, owner: "silla", wall: 3, income: 95, food: 80, army: { spear: 55, shield: 55, archer: 45, cav: 35 }, links: ["haseulla", "sangju", "daeya"], note: "경주 · 신라 수도" }
+    ];
+
+    const CLEAR_KEY = "samguk_clears_v07", SAVE_KEY = "samguk_campaign_v07";
+    const SEASONS = ["봄", "여름", "가을", "겨울"];
+    function loadClears() { try { return JSON.parse(localStorage.getItem(CLEAR_KEY) || "{}"); } catch { return {}; } }
+    function saveClear(id) { const c = loadClears(); c[id] = true; try { localStorage.setItem(CLEAR_KEY, JSON.stringify(c)); } catch {} }
+    function saveCampaign() { try { if (camp) localStorage.setItem(SAVE_KEY, JSON.stringify(camp)); } catch {} }
+    function loadCampaign() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch { return null; } }
+    function totalTroops(a) { return (a.spear||0)+(a.shield||0)+(a.archer||0)+(a.cav||0); }
+    function getTreaty(a, b) { return a===b?"self":(camp.treaties[[a,b].sort().join("-")]||"none"); }
+    function setTreaty(a, b, v) { const k=[a,b].sort().join("-"); if(v==="none")delete camp.treaties[k]; else camp.treaties[k]=v; }
+
+    let appMode = "title", aiDiff = "normal", pickedEventIdx = 1, pickedSandboxFaction = "goguryeo", skAlly = "goguryeo", skEnemy = "tang";
+    let camp = null, selectedCityId = null, mapActionMode = null, moveFromId = null, activeBattleMeta = null;
+    let mCam = { x: 660, y: 880, zoom: 0.72 };
+
+    function resize() {
+      W = innerWidth; H = innerHeight; DPR = Math.min(devicePixelRatio || 1, 2);
+      renderer.setPixelRatio(DPR); renderer.setSize(W, H);
+      camera.aspect = W / H; camera.updateProjectionMatrix();
+      mapCanvas.width = Math.round(W * DPR); mapCanvas.height = Math.round(H * DPR);
+      mctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+      if (appMode === "map") drawMap();
+    }
+    addEventListener("resize", resize);
+
+    // ================= 전략 지도 렌더링 =================
+    function newCampaign(faction, extraAlly = null) {
+      const cities = JSON.parse(JSON.stringify(INITIAL_CITIES));
+      const treaties = {}; if (extraAlly) treaties[[faction, extraAlly].sort().join("-")] = "ally";
+      camp = { faction, year: 642, seasonIdx: 0, gold: 450, food: 380, taxRate: "normal", order: 74, cities, treaties, marching: [], waCd: 0 };
+      mCam = { x: faction==="goguryeo"?520:700, y: faction==="goguryeo"?580:1060, zoom: Math.min(0.86, Math.max(0.46, Math.min(W/920, H/920))) };
+      saveCampaign();
+    }
+    function openMapView() {
+      appMode = "map";
+      renderer.domElement.style.display = "none"; labelLayer.style.display = "none"; mapCanvas.style.display = "block";
+      document.getElementById("startOverlay").classList.remove("open");
+      document.getElementById("battleHud").classList.add("hidden");
+      document.getElementById("mapHud").classList.remove("hidden");
+      updateMapHud(); drawMap();
+      if (!selectedCityId) { const own = camp.cities.find(c=>c.owner===camp.faction); if (own) { selectedCityId=own.id; renderCityPanel(); } }
+    }
+    function updateMapHud() {
+      if (!camp) return;
+      document.getElementById("hudFaction").innerHTML = `<span style="color:${FACTIONS[camp.faction].hex}">${FACTIONS[camp.faction].name}</span>`;
+      document.getElementById("hudYear").textContent = `${camp.year}년 ${SEASONS[camp.seasonIdx]}`;
+      document.getElementById("hudGold").textContent = Math.floor(camp.gold);
+      document.getElementById("hudFood").textContent = Math.floor(camp.food);
+      const o = document.getElementById("hudOrder"); o.textContent = Math.round(camp.order);
+      o.style.color = camp.order<=30?"#ff736b":camp.order>=70?"#5ce5a8":"#f2c464";
+    }
+    function mProj(x, y) { return { sx: W*0.5+(x-mCam.x)*mCam.zoom, sy: H*0.5+(y-mCam.y)*mCam.zoom }; }
+    function mUnproj(sx, sy) { return { x: mCam.x+(sx-W*0.5)/mCam.zoom, y: mCam.y+(sy-H*0.5)/mCam.zoom }; }
+
+    function drawMountainIcon(x, y, s) {
+      mctx.fillStyle="rgba(116,98,68,0.52)"; mctx.beginPath(); mctx.moveTo(x-s,y+s*0.45); mctx.lineTo(x-s*0.15,y-s*0.72); mctx.lineTo(x+s*0.4,y+s*0.45); mctx.closePath(); mctx.fill();
+      mctx.fillStyle="rgba(79,64,42,0.58)"; mctx.beginPath(); mctx.moveTo(x-s*0.15,y-s*0.72); mctx.lineTo(x+s*0.4,y+s*0.45); mctx.lineTo(x+s*0.9,y+s*0.45); mctx.closePath(); mctx.fill();
+    }
+    function drawFortIcon(cx, cy, s, color, wallLv) {
+      mctx.fillStyle="rgba(18,14,10,0.42)"; mctx.beginPath(); mctx.ellipse(cx,cy+s*0.42,s*1.12,s*0.34,0,0,Math.PI*2); mctx.fill();
+      mctx.fillStyle="#d8ceb4"; mctx.strokeStyle="#4d3f2c"; mctx.lineWidth=1.4;
+      mctx.fillRect(cx-s*0.78,cy-s*0.25,s*1.56,s*0.68); mctx.strokeRect(cx-s*0.78,cy-s*0.25,s*1.56,s*0.68);
+      const rw=wallLv>=3?s*0.92:s*0.68;
+      mctx.fillStyle=color; mctx.fillRect(cx-rw*0.55,cy-s*0.82,rw*1.1,s*0.45);
+      mctx.fillStyle="#2b241d"; mctx.beginPath(); mctx.moveTo(cx,cy-s*(wallLv>=3?1.32:1.14)); mctx.lineTo(cx-rw*0.9,cy-s*0.75); mctx.lineTo(cx+rw*0.9,cy-s*0.75); mctx.closePath(); mctx.fill();
+      mctx.strokeStyle="#3a2e1f"; mctx.lineWidth=1.5; mctx.beginPath(); mctx.moveTo(cx+s*0.55,cy-s*0.25); mctx.lineTo(cx+s*0.55,cy-s*1.32); mctx.stroke();
+      mctx.fillStyle=color; mctx.beginPath(); mctx.moveTo(cx+s*0.55,cy-s*1.32); mctx.lineTo(cx+s*1.25,cy-s*1.12); mctx.lineTo(cx+s*0.55,cy-s*0.92); mctx.closePath(); mctx.fill();
+    }
+    function drawMap() {
+      if (!camp) return;
+      const z = mCam.zoom;
+      const sea = mctx.createRadialGradient(W*0.5,H*0.5,80,W*0.5,H*0.5,Math.max(W,H)*0.75);
+      sea.addColorStop(0,"#4b728a"); sea.addColorStop(0.65,"#2b4b61"); sea.addColorStop(1,"#192d3b");
+      mctx.fillStyle=sea; mctx.fillRect(0,0,W,H);
+      const polyDraw=(pts,fill,stroke,halo=true)=>{
+        const path=()=>{mctx.beginPath();pts.forEach(([x,y],i)=>{const p=mProj(x,y);if(i===0)mctx.moveTo(p.sx,p.sy);else mctx.lineTo(p.sx,p.sy);});mctx.closePath();};
+        if(halo){mctx.save();path();mctx.strokeStyle="rgba(215,232,238,0.28)";mctx.lineWidth=16*z;mctx.stroke();mctx.restore();}
+        path();mctx.fillStyle=fill;mctx.fill();mctx.strokeStyle=stroke;mctx.lineWidth=Math.max(1.6,2.4*z);mctx.stroke();
+      };
+      const korea = [[20,40],[1120,40],[1145,250],[1030,360],[920,470],[860,615],[900,775],[965,940],[1015,1120],[985,1285],[880,1385],[745,1425],[610,1455],[480,1430],[435,1340],[470,1225],[510,1115],[525,990],[470,910],[495,800],[455,695],[475,585],[360,595],[255,555],[215,435],[180,310],[90,260],[20,180]];
+      const lg = mctx.createLinearGradient(0,mProj(0,80).sy,0,mProj(0,1480).sy);
+      lg.addColorStop(0,"#dac8a0"); lg.addColorStop(0.5,"#cbb585"); lg.addColorStop(1,"#baa372");
+      polyDraw(korea,lg,"#5b4931",true);
+      polyDraw([[455,1525],[520,1515],[545,1550],[495,1575],[450,1555]],"#c9b382","#5b4931");
+      polyDraw([[1045,1405],[1068,1375],[1078,1420],[1058,1455]],"#c9b382","#5b4931");
+      polyDraw([[1145,1360],[1310,1340],[1360,1520],[1210,1605],[1110,1505]],"#d1b386","#6b4f2b");
+
+      for (const c of camp.cities) {
+        const p=mProj(c.x,c.y), rad=135*z;
+        const g=mctx.createRadialGradient(p.sx,p.sy,10*z,p.sx,p.sy,rad);
+        g.addColorStop(0,FACTIONS[c.owner].tint); g.addColorStop(1,"rgba(0,0,0,0)");
+        mctx.fillStyle=g; mctx.beginPath(); mctx.arc(p.sx,p.sy,rad,0,Math.PI*2); mctx.fill();
+      }
+      for (const [mx,my] of [[780,290],[835,330],[750,410],[710,500],[720,610],[825,745],[855,830],[880,990],[915,1055],[830,1145],[715,1180],[635,1275]]) {
+        const p=mProj(mx,my); drawMountainIcon(p.sx,p.sy,24*z);
+      }
+      mctx.strokeStyle="#3c7da4"; mctx.lineWidth=Math.max(2.5,5.5*z); mctx.lineCap="round";
+      for (const r of [[[145,155],[195,295],[205,435]],[[765,285],[640,405],[480,565]],[[675,625],[565,660],[475,680]],[[825,925],[675,975],[525,985]],[[730,1085],[605,1135],[525,1235],[485,1345]],[[885,1010],[845,1220],[815,1395]]]) {
+        mctx.beginPath(); r.forEach(([x,y],i)=>{const p=mProj(x,y);if(i===0)mctx.moveTo(p.sx,p.sy);else mctx.lineTo(p.sx,p.sy);}); mctx.stroke();
+      }
+      const wp1=mProj(545,1345), wp2=mProj(1055,1415), wp3=mProj(1195,1455);
+      mctx.save(); mctx.setLineDash([7,6]); mctx.strokeStyle="rgba(255,207,138,0.55)"; mctx.lineWidth=2.2;
+      mctx.beginPath(); mctx.moveTo(wp1.sx,wp1.sy); mctx.lineTo(wp2.sx,wp2.sy); mctx.lineTo(wp3.sx,wp3.sy); mctx.stroke(); mctx.restore();
+      const waLbl=mProj(1215,1465);
+      mctx.font=`900 ${Math.max(10,14*z)}px sans-serif`; mctx.textAlign="center"; mctx.fillStyle="#ffe2b0"; mctx.fillText("왜(倭) 원군항",waLbl.sx,waLbl.sy);
+
+      const drawn=new Set();
+      for (const c of camp.cities) for (const lid of c.links) {
+        const key=[c.id,lid].sort().join("-"); if(drawn.has(key))continue; drawn.add(key);
+        const d=camp.cities.find(x=>x.id===lid); if(!d)continue;
+        const p1=mProj(c.x,c.y), p2=mProj(d.x,d.y);
+        const isHl=mapActionMode==="move_from"&&(c.id===moveFromId||d.id===moveFromId);
+        mctx.strokeStyle=isHl?"#ffdf6e":"rgba(74,56,32,0.62)"; mctx.lineWidth=isHl?3.5:Math.max(1.5,2.4*z);
+        mctx.setLineDash(isHl?[7,4]:[5,5]); mctx.beginPath(); mctx.moveTo(p1.sx,p1.sy); mctx.lineTo(p2.sx,p2.sy); mctx.stroke();
+      }
+      mctx.setLineDash([]);
+      for (const c of camp.cities) {
+        const p=mProj(c.x,c.y), s=Math.max(12,20*z);
+        if(c.id===selectedCityId){mctx.strokeStyle="#ffe375";mctx.lineWidth=3;mctx.beginPath();mctx.ellipse(p.sx,p.sy+s*0.25,s*1.45,s*0.92,0,0,Math.PI*2);mctx.stroke();}
+        drawFortIcon(p.sx,p.sy,s,FACTIONS[c.owner].dot,c.wall);
+        const lbl=`${c.name} · ${totalTroops(c.army)}`;
+        mctx.font=`900 ${Math.max(9.5,12*z)}px sans-serif`; mctx.textAlign="center"; mctx.textBaseline="middle";
+        const tw=mctx.measureText(lbl).width+10;
+        mctx.fillStyle=c.id===selectedCityId?"#2c2214":"rgba(28,22,15,0.88)";
+        mctx.strokeStyle=c.id===selectedCityId?"#f2c464":"#8f754c"; mctx.lineWidth=1.2;
+        mctx.fillRect(p.sx-tw/2,p.sy+s*0.56,tw,17); mctx.strokeRect(p.sx-tw/2,p.sy+s*0.56,tw,17);
+        mctx.fillStyle=c.id===selectedCityId?"#ffe69e":"#f5ecd6"; mctx.fillText(lbl,p.sx,p.sy+s*0.56+9);
+      }
+    }
+
+    const mPtrs=new Map(); let mDrag=false, mDown=null, mPinch=0;
+    mapCanvas.addEventListener("pointerdown",e=>{if(appMode!=="map")return;mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(mPtrs.size===1){mDrag=false;mDown={x:e.clientX,y:e.clientY};}if(mPtrs.size===2){const a=[...mPtrs.values()];mPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
+    mapCanvas.addEventListener("pointermove",e=>{
+      if(appMode!=="map"||!mPtrs.has(e.pointerId))return;
+      const prev=mPtrs.get(e.pointerId); mPtrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(mPtrs.size===2){const a=[...mPtrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(mPinch>0)mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(d/mPinch)));mPinch=d;mDrag=true;drawMap();return;}
+      if(mDown&&Math.hypot(e.clientX-mDown.x,e.clientY-mDown.y)>8)mDrag=true;
+      if(mDrag){mCam.x=Math.max(120,Math.min(1260,mCam.x-(e.clientX-prev.x)/mCam.zoom));mCam.y=Math.max(120,Math.min(1500,mCam.y-(e.clientY-prev.y)/mCam.zoom));drawMap();}
+    });
+    mapCanvas.addEventListener("pointerup",e=>{
+      const click=mPtrs.size===1&&!mDrag; mPtrs.delete(e.pointerId);
+      if(appMode!=="map"||!click||!camp)return;
+      const wp=mUnproj(e.clientX,e.clientY);
+      const hit=camp.cities.find(c=>Math.hypot(c.x-wp.x,c.y-wp.y)<=44); if(!hit)return;
+      if(mapActionMode==="move_from"&&moveFromId&&hit.id!==moveFromId){
+        const src=camp.cities.find(c=>c.id===moveFromId);
+        if(!src.links.includes(hit.id))return showToast("인접한 거점으로만 이동할 수 있습니다.");
+        mapActionMode=null;moveFromId=null;openMarchModal(src,hit);return;
+      }
+      selectedCityId=hit.id;drawMap();renderCityPanel();
+    });
+    mapCanvas.addEventListener("pointercancel",e=>mPtrs.delete(e.pointerId));
+    mapCanvas.addEventListener("wheel",e=>{if(appMode!=="map")return;e.preventDefault();mCam.zoom=Math.max(0.38,Math.min(1.5,mCam.zoom*(e.deltaY<0?1.12:0.89)));drawMap();},{passive:false});
+    document.getElementById("mZoomIn").onclick=()=>{mCam.zoom=Math.min(1.5,mCam.zoom*1.2);drawMap();};
+    document.getElementById("mZoomOut").onclick=()=>{mCam.zoom=Math.max(0.38,mCam.zoom/1.2);drawMap();};
+    document.getElementById("mReset").onclick=()=>{mCam={x:660,y:860,zoom:Math.min(0.75,H/1450)};drawMap();};
+
+    function openModal(html){document.getElementById("modalCard").innerHTML=html;document.getElementById("modalOverlay").classList.add("open");}
+    function closeModal(){document.getElementById("modalOverlay").classList.remove("open");}
+
+    function renderCityPanel(){
+      const p=document.getElementById("cityPanel"), c=camp&&camp.cities.find(x=>x.id===selectedCityId);
+      if(!c){p.classList.add("hidden");return;} p.classList.remove("hidden");
+      const f=FACTIONS[c.owner], isMine=c.owner===camp.faction;
+      p.innerHTML=`
+        <div class="cp-head"><div><div class="cp-title">${c.name} <span style="font-size:10.5px;color:${f.hex}">(${f.name})</span></div><div class="cp-sub">${c.note} · 성벽 Lv.${c.wall}</div></div><button class="mini-btn" id="cpClose" style="width:24px;height:24px">×</button></div>
+        <div class="garrison-grid"><div class="g-box">🔱 창<b>${c.army.spear}</b></div><div class="g-box">🛡️ 방<b>${c.army.shield}</b></div><div class="g-box">🏹 궁<b>${c.army.archer}</b></div><div class="g-box">🐎 기<b>${c.army.cav}</b></div></div>
+        ${isMine?`<div class="cp-row"><button class="sm-btn gold" id="cpRecruit">병력 생산</button><button class="sm-btn" id="cpWallUp">성벽 증축 (${c.wall>=3?"최대":c.wall*90+"금"})</button></div><button class="sm-btn red" id="cpMarch">인접 거점 출진</button>`:`<div style="font-size:10px;color:#ffdca0">인접 아군 거점에서 [출진]하세요.</div>`}
+      `;
+      document.getElementById("cpClose").onclick=()=>{selectedCityId=null;p.classList.add("hidden");drawMap();};
+      if(isMine){
+        document.getElementById("cpRecruit").onclick=()=>{
+          openModal(`<h2>병력 생산 · ${c.name}</h2><p>보유 금화: <b>${Math.floor(camp.gold)}</b></p><button class="sm-btn gold" data-add="spear">🔱 창병 +20명 (40금)</button><button class="sm-btn gold" data-add="shield">🛡️ 방패병 +20명 (40금)</button><button class="sm-btn gold" data-add="archer">🏹 궁병 +20명 (60금)</button><button class="sm-btn gold" data-add="cav">🐎 기병 +20명 (80금)</button><button class="cta sec" id="mC">닫기</button>`);
+          document.getElementById("mC").onclick=closeModal;
+          document.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{const tp=b.dataset.add,cost=20*UNIT_TYPES[tp].cost;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.army[tp]+=20;saveCampaign();updateMapHud();drawMap();renderCityPanel();});
+        };
+        document.getElementById("cpWallUp").onclick=()=>{if(c.wall>=3)return;const cost=c.wall*90;if(camp.gold<cost)return showToast("금화 부족");camp.gold-=cost;c.wall++;saveCampaign();updateMapHud();drawMap();renderCityPanel();};
+        document.getElementById("cpMarch").onclick=()=>{if(totalTroops(c.army)<15)return showToast("병력 부족");mapActionMode="move_from";moveFromId=c.id;drawMap();showToast("노란 점선 거점을 클릭하세요!");};
+      }
+    }
+
+    function openSquadPrepModal(cfg) {
+      const def = cfg.defaultPrep || { shield:[2,30], spear:[1,20], archer:[1,20], cav:[1,20] };
+      const plan = { shield:[...def.shield], spear:[...def.spear], archer:[...def.archer], cav:[...def.cav] };
+      const draw = () => {
+        let totM=0, totS=0;
+        const rows=["shield","spear","archer","cav"].map(k=>{const[cnt,sz]=plan[k];totM+=cnt*sz;totS+=cnt;return`<div class="prep-row"><span><b>${UNIT_TYPES[k].ico} ${UNIT_TYPES[k].name}</b></span><div class="stepper"><button class="step-btn" data-k="${k}" data-t="c" data-d="-1">−</button><span class="step-val">${cnt}부대</span><button class="step-btn" data-k="${k}" data-t="c" data-d="1">+</button></div><div class="stepper"><button class="step-btn" data-k="${k}" data-t="s" data-d="-10">−</button><span class="step-val">${sz}명</span><button class="step-btn" data-k="${k}" data-t="s" data-d="10">+</button></div></div>`;}).join("");
+        openModal(`<h2>3D 부대 편성 · ${cfg.title}</h2><p>실제 Three.js <b>입체 로우폴리 병사</b>가 정한 인원 수대로 전장에 섭니다.</p><div style="display:flex;flex-direction:column;gap:4px">${rows}</div><div class="stat-line"><span>총 출전 규모</span><b>${totS}부대 · ${totM}명${cfg.addSiege?" (+충차·투석기)":""}</b></div><div class="cp-row"><button class="cta sec" id="mCancel">취소</button><button class="cta" id="mGo">⚔ 3D 전투 개시</button></div>`);
+        document.getElementById("mCancel").onclick=closeModal;
+        document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const k=b.dataset.k,t=b.dataset.t,d=Number(b.dataset.d);if(t==="c")plan[k][0]=Math.max(0,Math.min(3,plan[k][0]+d));else plan[k][1]=Math.max(10,Math.min(50,plan[k][1]+d));draw();});
+        document.getElementById("mGo").onclick=()=>{if(totS===0)return showToast("최소 1부대");const allySpec=[];["shield","spear","archer","cav"].forEach(k=>{for(let i=0;i<plan[k][0];i++)allySpec.push({t:k,m:plan[k][1]});});if(cfg.addSiege)allySpec.push({t:"ram",m:1},{t:"catapult",m:1});closeModal();activeBattleMeta=null;startBattle({...cfg,allySpec});};
+      };
+      draw();
+    }
+
+    function splitArmyToSpec(army, uMax=30){const spec=[];["shield","spear","archer","cav"].forEach(k=>{let r=army[k]||0;while(r>0){const t=Math.min(uMax,r);spec.push({t:k,m:t});r-=t;}});return spec.slice(0,8);}
+    function openMarchModal(src, dst) {
+      if (getTreaty(camp.faction,dst.owner)==="ally") return showToast("동맹국입니다.");
+      const send={spear:Math.floor(src.army.spear*0.7),shield:Math.floor(src.army.shield*0.7),archer:Math.floor(src.army.archer*0.7),cav:Math.floor(src.army.cav*0.7)};
+      if(dst.owner===camp.faction){["spear","shield","archer","cav"].forEach(k=>{src.army[k]-=send[k];dst.army[k]+=send[k];});saveCampaign();drawMap();renderCityPanel();return showToast("병력 이동 완료");}
+      let bKind="siege", gear="ram";
+      const draw=()=>{
+        openModal(`<h2>출진 · ${src.name} → ${dst.name}</h2><p>적 ${FACTIONS[dst.owner].name} ${totalTroops(dst.army)}명 · 성벽 Lv.${dst.wall}</p><div class="cp-row"><button class="sm-btn ${bKind==='siege'?'gold':''}" id="kS">🏰 공성전</button><button class="sm-btn ${bKind==='field'?'gold':''}" id="kF">🌾 야전</button></div>${bKind==="siege"?`<div class="opt-card ${gear==='ram'?'picked':''}" id="oR"><b>🪵 공성무기 (50금)</b> · 1턴 지연, 성문 파괴↑</div><div class="opt-card ${gear==='ladder'?'picked':''}" id="oL"><b>🪜 사다리 강습</b> · 즉시 도착, 등반</div>`:""}<div class="cp-row"><button class="cta sec" id="mC">취소</button><button class="cta" id="mGo">⚔ 전투 시작</button></div>`);
+        document.getElementById("mC").onclick=closeModal; document.getElementById("kS").onclick=()=>{bKind="siege";draw();}; document.getElementById("kF").onclick=()=>{bKind="field";draw();};
+        if(bKind==="siege"){document.getElementById("oR").onclick=()=>{gear="ram";draw();};document.getElementById("oL").onclick=()=>{gear="ladder";draw();};}
+        document.getElementById("mGo").onclick=()=>{
+          ["spear","shield","archer","cav"].forEach(k=>src.army[k]-=send[k]);
+          closeModal(); activeBattleMeta={fromMap:true,srcId:src.id,dstId:dst.id,atkArmy:send,siegeGear:gear};
+          const allySpec=splitArmyToSpec(send,30); if(bKind==="siege"&&gear==="ram")allySpec.push({t:"ram",m:1},{t:"catapult",m:1});
+          startBattle({title:`${dst.name} ${bKind==="siege"?"공성전":"야전"}`,year:`${camp.year}년`,faction:camp.faction,enemy:dst.owner,mode:bKind,siegeSide:"attack",siegeGear:gear,wallLv:dst.wall,allySpec,enemySpec:splitArmyToSpec(dst.army,30)});
+        };
+      }; draw();
+    }
+
+    document.getElementById("btnDomestic").onclick=()=>{if(!camp)return;openModal(`<h2>🏛 내치·세금</h2><p>민심: <b>${Math.round(camp.order)}</b></p><div class="cp-row"><button class="sm-btn" id="pF">🌾 농업장려 (50금)</button><button class="sm-btn" id="pC">🏮 백성위로 (60금)</button></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("pF").onclick=()=>{if(camp.gold<50)return;camp.gold-=50;camp.food+=90;saveCampaign();updateMapHud();};document.getElementById("pC").onclick=()=>{if(camp.gold<60)return;camp.gold-=60;camp.order=Math.min(100,camp.order+14);saveCampaign();updateMapHud();};};
+    document.getElementById("btnDiplomacy").onclick=()=>{if(!camp)return;const wa=getTreaty(camp.faction,"wa");openModal(`<h2>🤝 외교 · 왜(倭) 원군</h2><div class="opt-card"><b style="color:#ffcf99">왜(倭) 해상 교역·파병</b> · ${wa==="trade"?"교역 중":wa==="ally"?"동맹":"비동맹"}<div class="cp-row" style="margin-top:5px"><button class="sm-btn" id="waT">교역 (40금)</button><button class="sm-btn gold" id="waA">원군 요청 (90금→+40명)</button></div></div><button class="cta sec" id="mC">닫기</button>`);document.getElementById("mC").onclick=closeModal;document.getElementById("waT").onclick=()=>{if(camp.gold<40)return;camp.gold-=40;setTreaty(camp.faction,"wa","trade");saveCampaign();updateMapHud();showToast("왜(倭) 교역 체결!");};document.getElementById("waA").onclick=()=>{if(camp.gold<90||camp.waCd>0)return showToast("불가");const own=camp.cities.filter(c=>c.owner===camp.faction);if(!own.length)return;const pt=own[own.length-1];camp.gold-=90;camp.waCd=2;pt.army.spear+=20;pt.army.archer+=20;saveCampaign();updateMapHud();drawMap();renderCityPanel();showToast(`왜 원군 40명 ${pt.name} 상륙!`);};};
+    document.getElementById("btnEndTurn").onclick=()=>{if(!camp)return;const own=camp.cities.filter(c=>c.owner===camp.faction);const gIn=own.reduce((s,c)=>s+c.income,0)+(getTreaty(camp.faction,"wa")==="trade"?35:0);camp.gold+=gIn;if(camp.waCd>0)camp.waCd--;camp.seasonIdx++;if(camp.seasonIdx>=4){camp.seasonIdx=0;camp.year++;}saveCampaign();updateMapHud();showToast(`${camp.year}년 ${SEASONS[camp.seasonIdx]} · 금 +${gIn}`);};
+    document.getElementById("btnMapMenu").onclick=goTitle;
+
+    // ================= 진짜 THREE.JS 로우폴리 3D 월드 =================
+    let activeBattle = EVENTS[1], squads = [], arrows = [], particles = [], floats = [], ladders = [];
+    let selectedIds = new Set(), gate = null, gateMesh = null, selectionRing = null, markerRing = null, markerFade = 0;
+    let cam = { tx: 0, tz: 0, yaw: 0.55, pitch: 0.58, dist: 36 }, camTarget = { ...cam };
+    let battleRunning = false, paused = false, gameSpeed = 1, battleTime = 0, aiTimer = 0, totalDmgDealt = 0, animT = 0;
+    const raycaster = new THREE.Raycaster(), groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+
+    function isSiege() { return activeBattle && activeBattle.mode === "siege"; }
+    function wallXPos() { return isSiege() ? (activeBattle.siegeSide === "defend" ? -2.5 : 2.5) : 999; }
+    function isDefenderSide(team) { return isSiege() && ((activeBattle.siegeSide==="defend"&&team==="ally")||(activeBattle.siegeSide==="attack"&&team==="enemy")); }
+    function riverCenter(z) { return Math.sin(z * 0.14) * 3.0; }
+    function isBridge(x, z) { return !isSiege() && (Math.abs(z - 1) < 1.5 || Math.abs(z + 9) < 1.3) && Math.abs(x - riverCenter(z)) < 2.8; }
+    function isRiver(x, z) { return !isSiege() && !isBridge(x, z) && Math.abs(x - riverCenter(z)) < 1.9; }
+    function terrainHeight(x, z) {
+      if (isSiege()) {
+        const wx = wallXPos(), inside = activeBattle.siegeSide==="defend"?(x<wx?1.0:0):(x>wx?1.0:0);
+        return inside + Math.sin(x*0.14)*Math.cos(z*0.14)*0.18;
+      }
+      const d = Math.abs(x - riverCenter(z));
+      let h = d < 2.4 ? -Math.cos((d/2.4)*(Math.PI/2))*1.1 : 0;
+      h += Math.exp(-((x+13)**2+(z+9)**2)/58)*3.2 + Math.exp(-((x-14)**2+(z-8)**2)/62)*3.0;
+      return h + Math.sin(x*0.12)*Math.cos(z*0.12)*0.24;
+    }
+    function unitY(sq) { return sq.onWall ? 3.5 : (sq.climbP>0&&sq.climbP<1 ? sq.climbP*3.5 : terrainHeight(sq.x, sq.z)); }
+
+    function clearGroup(g) { while (g.children.length) g.remove(g.children[0]); }
+
+    function buildLowPolyWorld() {
+      clearGroup(worldGroup); clearGroup(fxGroup);
+      // 1) Low-poly terrain mesh with vertex colors
+      const geo = new THREE.PlaneGeometry(54, 40, 36, 26);
+      geo.rotateX(-Math.PI / 2);
+      const pos = geo.attributes.position, colors = [];
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i), z = pos.getZ(i), h = terrainHeight(x, z);
+        pos.setY(i, h);
+        const col = new THREE.Color();
+        if (!isSiege() && Math.abs(x - riverCenter(z)) < 2.0) col.setHex(0x9a8c62);
+        else if (h > 1.8) col.setHex(0x648347);
+        else if (h > 0.7) col.setHex(0x769853);
+        else col.setHex(0x88aa62);
+        col.offsetHSL(0, 0, (Math.sin(x*0.7+z*0.9)*0.025));
+        colors.push(col.r, col.g, col.b);
+      }
+      geo.setAttribute("color", new THREE.Float32BufferAttribute(colors, 3));
+      geo.computeVertexNormals();
+      const terr = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.92 }));
+      terr.receiveShadow = true; worldGroup.add(terr);
+
+      // 2) 야전 강물 & 나무 다리 2개
+      if (!isSiege()) {
+        const water = new THREE.Mesh(new THREE.PlaneGeometry(54, 40), new THREE.MeshStandardMaterial({ color: 0x3f8ec4, transparent: true, opacity: 0.84, roughness: 0.25, metalness: 0.15 }));
+        water.rotation.x = -Math.PI / 2; water.position.y = -0.35; water.receiveShadow = true; worldGroup.add(water);
+        for (const bz of [1, -9]) {
+          const br = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.35, 2.7), new THREE.MeshStandardMaterial({ color: 0x8f6239, flatShading: true, roughness: 0.88 }));
+          br.position.set(riverCenter(bz), 0.18, bz); br.castShadow = true; br.receiveShadow = true; worldGroup.add(br);
+        }
+      }
+
+      // 3) 원경 로우폴리 산봉우리
+      const mMat = new THREE.MeshStandardMaterial({ color: 0x5c7258, flatShading: true, roughness: 1 });
+      for (const [mx, mz, r, mh] of [[-28,-22,8,12],[-10,-26,10,14],[14,-25,9,13],[30,-20,8,11],[-30,18,7,9],[29,20,8,10]]) {
+        const m = new THREE.Mesh(new THREE.ConeGeometry(r, mh, 6), mMat);
+        m.position.set(mx, mh*0.38 - 1, mz); worldGroup.add(m);
+      }
+
+      // 4) 로우폴리 소나무
+      const trunkMat = new THREE.MeshStandardMaterial({ color: 0x69472c, flatShading: true });
+      const leafMat = new THREE.MeshStandardMaterial({ color: 0x396b3b, flatShading: true, roughness: 0.9 });
+      const trees = [[-21,-13],[-19,-7],[-20,6],[-17,13],[21,-12],[19,-6],[20,7],[16,13],[-8,14],[7,-14]];
+      for (const [tx, tz] of trees) {
+        const ty = terrainHeight(tx, tz), grp = new THREE.Group();
+        const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.28, 1.3, 5), trunkMat); tr.position.y = 0.65; tr.castShadow = true; grp.add(tr);
+        const l1 = new THREE.Mesh(new THREE.ConeGeometry(1.3, 2.2, 6), leafMat); l1.position.y = 2.0; l1.castShadow = true; grp.add(l1);
+        const l2 = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.7, 6), leafMat); l2.position.y = 3.1; l2.castShadow = true; grp.add(l2);
+        grp.position.set(tx, ty, tz); worldGroup.add(grp);
+      }
+
+      // 5) 공성전 3D 산성 (성벽·여장·망루 2동·성문)
+      gateMesh = null;
+      if (isSiege()) {
+        const wx = wallXPos();
+        const stoneMat = new THREE.MeshStandardMaterial({ color: 0x9b9488, flatShading: true, roughness: 0.95 });
+        const merMat = new THREE.MeshStandardMaterial({ color: 0xb2aba0, flatShading: true, roughness: 0.92 });
+        const woodMat = new THREE.MeshStandardMaterial({ color: 0x613c1f, flatShading: true, roughness: 0.88 });
+        const roofMat = new THREE.MeshStandardMaterial({ color: 0x2c2b2f, flatShading: true, roughness: 0.82 });
+
+        // 북/남 성벽 본체
+        for (const [zc, len] of [[-7.6, 10.6], [7.6, 10.6]]) {
+          const wMesh = new THREE.Mesh(new THREE.BoxGeometry(2.6, 3.6, len), stoneMat);
+          wMesh.position.set(wx, 1.7, zc); wMesh.castShadow = true; wMesh.receiveShadow = true; worldGroup.add(wMesh);
+          for (let mz = zc - len/2 + 0.6; mz <= zc + len/2 - 0.6; mz += 1.35) {
+            const c = new THREE.Mesh(new THREE.BoxGeometry(0.55, 0.72, 0.8), merMat);
+            c.position.set(wx + (activeBattle.siegeSide==="defend"?1.02:-1.02), 3.85, mz); c.castShadow = true; worldGroup.add(c);
+          }
+        }
+        // 성문 위 통로
+        const topArch = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.9, 4.6), stoneMat);
+        topArch.position.set(wx, 3.15, 0); topArch.castShadow = true; worldGroup.add(topArch);
+        // 파괴 가능 성문
+        gateMesh = new THREE.Mesh(new THREE.BoxGeometry(0.7, 2.9, 4.2), woodMat);
+        gateMesh.position.set(wx, 1.45, 0); gateMesh.castShadow = true; worldGroup.add(gateMesh);
+        // 망루 2동 (기와지붕)
+        for (const tz of [-12.2, 12.2]) {
+          const base = new THREE.Mesh(new THREE.BoxGeometry(3.5, 4.2, 3.5), stoneMat); base.position.set(wx, 2.0, tz); base.castShadow = true; base.receiveShadow = true; worldGroup.add(base);
+          const room = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.6, 2.6), woodMat); room.position.set(wx, 4.9, tz); room.castShadow = true; worldGroup.add(room);
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(2.9, 1.9, 4), roofMat); roof.rotation.y = Math.PI/4; roof.position.set(wx, 6.5, tz); roof.castShadow = true; worldGroup.add(roof);
+        }
+      }
+
+      // 6) 선택 & 이동 타겟 링
+      selectionRing = new THREE.Mesh(new THREE.RingGeometry(1.4, 1.75, 24), new THREE.MeshBasicMaterial({ color: 0xffe066, side: THREE.DoubleSide }));
+      selectionRing.rotation.x = -Math.PI/2; selectionRing.visible = false; fxGroup.add(selectionRing);
+      markerRing = new THREE.Mesh(new THREE.RingGeometry(0.9, 1.25, 20), new THREE.MeshBasicMaterial({ color: 0x44eb9f, side: THREE.DoubleSide, transparent: true, opacity: 0.9 }));
+      markerRing.rotation.x = -Math.PI/2; markerRing.visible = false; fxGroup.add(markerRing);
+    }
+
+    function createSoldierMesh(typeKey, colorHex, darkHex) {
+      const grp = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: colorHex, flatShading: true, roughness: 0.72 });
+      const darkMat = new THREE.MeshStandardMaterial({ color: darkHex, flatShading: true, roughness: 0.78 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xf1d1ab, flatShading: true });
+      const steelMat = new THREE.MeshStandardMaterial({ color: 0xd0d6de, flatShading: true, metalness: 0.45, roughness: 0.4 });
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6f4b2a, flatShading: true });
+
+      if (typeKey === "cav") {
+        const horse = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.34, 0.68), new THREE.MeshStandardMaterial({ color: 0x6f4628, flatShading: true }));
+        horse.position.y = 0.36; horse.castShadow = true; grp.add(horse);
+        const head = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.22), new THREE.MeshStandardMaterial({ color: 0x5c381f, flatShading: true }));
+        head.position.set(0, 0.56, 0.34); grp.add(head);
+        const torso = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.36, 0.22), bodyMat); torso.position.y = 0.70; torso.castShadow = true; grp.add(torso);
+        const helm = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.2, 6), steelMat); helm.position.y = 1.04; grp.add(helm);
+      } else {
+        const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.16, 0.48, 6), bodyMat); torso.position.y = 0.32; torso.castShadow = true; grp.add(torso);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.11, 6, 5), skinMat); head.position.y = 0.68; grp.add(head);
+        const helm = new THREE.Mesh(new THREE.ConeGeometry(0.13, 0.16, 6), darkMat); helm.position.y = 0.79; grp.add(helm);
+        if (typeKey === "shield") {
+          const sh = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.38, 0.05), darkMat); sh.position.set(0.15, 0.36, 0.14); grp.add(sh);
+        } else if (typeKey === "spear") {
+          const sp = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.05, 4), woodMat); sp.position.set(0.16, 0.58, 0.05); grp.add(sp);
+        } else if (typeKey === "archer") {
+          const bow = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.02, 4, 8, Math.PI), woodMat); bow.rotation.z = Math.PI/2; bow.position.set(0.16, 0.45, 0.12); grp.add(bow);
+        }
+      }
+      return grp;
+    }
+
+    function createSiegeMesh(typeKey) {
+      const grp = new THREE.Group();
+      const woodMat = new THREE.MeshStandardMaterial({ color: 0x6f4a27, flatShading: true });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x3f2a16, flatShading: true });
+      if (typeKey === "ram") {
+        const cart = new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 1.4), woodMat); cart.position.y = 0.6; cart.castShadow = true; grp.add(cart);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5, 0.85, 4), darkMat); roof.rotation.y = Math.PI/4; roof.position.y = 1.4; roof.castShadow = true; grp.add(roof);
+        const log = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 2.5, 6), darkMat); log.rotation.z = Math.PI/2; log.position.set(0.3, 0.55, 0); grp.add(log);
+        grp.userData.log = log;
+      } else {
+        const base = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.35, 1.4), woodMat); base.position.y = 0.25; base.castShadow = true; grp.add(base);
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(0.25, 1.3, 0.25), darkMat); frame.position.set(0, 0.9, 0.45); grp.add(frame);
+        const frame2 = frame.clone(); frame2.position.z = -0.45; grp.add(frame2);
+        const arm = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 0.16), woodMat); arm.position.set(-0.3, 1.25, 0); arm.rotation.z = 0.4; arm.castShadow = true; grp.add(arm);
+        grp.userData.arm = arm;
+      }
+      return grp;
+    }
+
+    function spawnSquad(id, team, typeKey, fk, x, z, menCount) {
+      const t = UNIT_TYPES[typeKey], f = FACTIONS[fk], cnt = menCount || t.defSize;
+      const hp = (typeKey==="ram"||typeKey==="catapult") ? t.hpPerMan : Math.round(t.hpPerMan * cnt);
+      const group = new THREE.Group(), soldiers = [];
+      if (typeKey==="ram" || typeKey==="catapult") {
+        const m = createSiegeMesh(typeKey); group.add(m); group.userData.siege = m;
+      } else {
+        const cols = Math.ceil(Math.sqrt(Math.max(1, cnt)) * 1.25);
+        const rows = Math.ceil(Math.max(1, cnt) / cols);
+        const spc = typeKey==="cav" ? 0.62 : 0.44;
+        for (let i = 0; i < cnt; i++) {
+          const s = createSoldierMesh(typeKey, f.color, f.dark);
+          const col = i % cols, row = Math.floor(i / cols);
+          s.position.set((col - (cols-1)/2) * spc, 0, (row - (rows-1)/2) * spc);
+          group.add(s); soldiers.push(s);
+        }
+      }
+      group.position.set(x, terrainHeight(x, z), z);
+      unitsGroup.add(group);
+
+      const lblEl = document.createElement("div");
+      lblEl.className = "sq-lbl" + (team==="enemy"?" enemy":"");
+      labelLayer.appendChild(lblEl);
+
+      squads.push({
+        id, team, type: typeKey, faction: fk, x, z, men: cnt, maxMen: cnt, hp, maxHp: hp, morale: 100,
+        targetX: x, targetZ: z, targetEnemyId: null, moveOrder: false,
+        moving: false, cd: Math.random()*0.4, routing: false, dead: false,
+        onWall: false, climbP: 0, animFire: 0, group, soldiers, lblEl
+      });
+    }
+
+    function startBattle(cfg) {
+      activeBattle = cfg; appMode = "battle";
+      mapCanvas.style.display = "none"; renderer.domElement.style.display = "block"; labelLayer.style.display = "block";
+      document.getElementById("startOverlay").classList.remove("open");
+      document.getElementById("mapHud").classList.add("hidden");
+      document.getElementById("battleHud").classList.remove("hidden");
+      document.getElementById("wallDeployBtn").classList.toggle("hidden", !isSiege());
+      buildLowPolyWorld();
+      clearGroup(unitsGroup); labelLayer.innerHTML = "";
+      squads = []; arrows = []; particles = []; floats = []; ladders = []; selectedIds = new Set();
+      battleTime = 0; totalDmgDealt = 0; markerFade = 0;
+      camTarget = { tx: 0, tz: 0, yaw: 0.42, pitch: 0.62, dist: 34 };
+      gate = isSiege() ? { x: wallXPos(), z: 0, hp: 380+(cfg.wallLv||2)*140, maxHp: 380+(cfg.wallLv||2)*140, ownerTeam: cfg.siegeSide==="defend"?"ally":"enemy", lblEl: null } : null;
+      if (gate) { gate.lblEl = document.createElement("div"); gate.lblEl.className = "sq-lbl gate"; labelLayer.appendChild(gate.lblEl); }
+
+      document.getElementById("allyLabel").style.color = FACTIONS[cfg.faction].hex;
+      document.getElementById("enemyLabel").style.color = FACTIONS[cfg.enemy].hex;
+
+      const aSlots = [[-11,-6],[-11,0],[-11,6],[-15.5,-7.5],[-15.5,-2.5],[-15.5,2.5],[-15.5,7.5],[-18.5,0]];
+      const eSlots = [[11,6],[11,0],[11,-6],[15.5,7.5],[15.5,2.5],[15.5,-2.5],[15.5,-7.5],[18.5,0]];
+      (cfg.allySpec||[]).forEach((sp,i)=>spawnSquad("a"+(i+1),"ally",sp.t,cfg.faction,aSlots[i%8][0],aSlots[i%8][1],sp.m));
+      (cfg.enemySpec||[]).forEach((sp,i)=>spawnSquad("e"+(i+1),"enemy",sp.t,cfg.enemy,eSlots[i%8][0],eSlots[i%8][1],sp.m));
+      if (isSiege()) {
+        const wx = wallXPos();
+        squads.filter(s=>isDefenderSide(s.team)&&s.type==="archer").forEach((s,i)=>{s.x=wx;s.z=i%2===0?-6.5:6.5;s.onWall=true;});
+      }
+      const eMul = aiDiff==="easy"?0.65:aiDiff==="hard"?1.08:0.85;
+      for (const s of squads) if (s.team==="enemy") { s.maxHp=Math.round(s.maxHp*eMul); s.hp=s.maxHp; }
+
+      paused = false; gameSpeed = 1; battleRunning = true;
+      document.getElementById("pauseBtn").textContent = "⏸"; document.getElementById("speedBtn").textContent = "1×";
+      renderDock(); updateBalanceBar(); playSfx("drum"); showToast(`${cfg.title} 개전!`);
+    }
+
+    function applyFormation(kind) {
+      const allies = squads.filter(s=>s.team==="ally"&&!s.dead&&!s.routing&&!s.onWall); if(!allies.length)return;
+      const cx=allies.reduce((a,s)=>a+s.x,0)/allies.length, cz=allies.reduce((a,s)=>a+s.z,0)/allies.length;
+      allies.forEach((s,i)=>{const o=i-(allies.length-1)/2;s.targetEnemyId=null;s.moveOrder=true;if(kind==="line"){s.targetX=cx+(s.type==="archer"||s.type==="catapult"?-3:0.6);s.targetZ=cz+o*3.2;}else if(kind==="wedge"){s.targetX=cx+3.4-Math.abs(o)*1.9;s.targetZ=cz+o*2.6;}else{s.targetX=cx-1.2+Math.abs(o)*2.1;s.targetZ=cz+o*3.2;}});
+      playSfx("drum"); showToast(kind==="line"?"일진 대형":kind==="wedge"?"쐐기 돌격":"학익 포위");
+    }
+
+    function spawnFloat(x, y, z, text, color) {
+      const el = document.createElement("div"); el.className = "float-dmg"; el.textContent = text; el.style.color = color;
+      labelLayer.appendChild(el); floats.push({ x, y, z, life: 0.85, el });
+    }
+    function addLadder3D(bx, tx, z) {
+      const grp = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: 0x8a5d2f, flatShading: true });
+      const len = Math.hypot(tx - bx, 3.6);
+      const rail1 = new THREE.Mesh(new THREE.BoxGeometry(0.1, len, 0.1), mat); rail1.position.z = -0.35; grp.add(rail1);
+      const rail2 = rail1.clone(); rail2.position.z = 0.35; grp.add(rail2);
+      grp.position.set((bx+tx)/2, 1.8, z); grp.rotation.z = bx < tx ? -0.32 : 0.32;
+      worldGroup.add(grp); ladders.push({ bx, tx, z, mesh: grp });
+    }
+
+    function applyDamage(atkSq, defSq, isRanged=false, isBoulder=false) {
+      if (defSq.dead || atkSq.dead) return;
+      const tA = UNIT_TYPES[atkSq.type], tD = UNIT_TYPES[defSq.type];
+      let atkMul=1.0, dtMul=1.0;
+      if(atkSq.type==="cav"&&defSq.type==="shield"){atkMul=1.2;dtMul=0.5;}
+      else if(atkSq.type==="spear"&&defSq.type==="cav"){atkMul=1.35;dtMul=0.65;}
+      else if(atkSq.type==="archer"&&defSq.type==="shield")atkMul=0.42;
+      else if(atkSq.type==="cav"&&defSq.type==="archer")atkMul=1.35;
+      if(defSq.onWall&&!isBoulder)atkMul*=0.6;
+      if(atkSq.onWall&&isRanged)atkMul*=1.25;
+      if(defSq.climbP>0&&defSq.climbP<1)atkMul*=1.5;
+
+      const raw = Math.max(3, tA.atk*atkMul - tD.def*0.4);
+      defSq.hp -= raw; defSq.men = Math.max(0, Math.ceil((defSq.hp/defSq.maxHp)*defSq.maxMen));
+      if(defSq.soldiers.length) defSq.soldiers.forEach((m,i)=>{ m.visible = i < defSq.men; });
+      if(atkSq.team==="ally") totalDmgDealt += raw;
+      spawnFloat(defSq.x, unitY(defSq)+2.6, defSq.z, `-${Math.round(raw)}`, defSq.team==="enemy"?"#ffe375":"#ff8b85");
+      if(!isRanged&&!isBoulder){atkSq.hp-=Math.max(1.5,tD.atk*0.2*dtMul);atkSq.men=Math.max(0,Math.ceil((atkSq.hp/atkSq.maxHp)*atkSq.maxMen));if(atkSq.soldiers.length)atkSq.soldiers.forEach((m,i)=>{m.visible=i<atkSq.men;});}
+      defSq.morale=Math.max(0,defSq.morale-raw*0.32);
+      if(defSq.morale<=15&&!defSq.routing&&defSq.hp>0){defSq.routing=true;showToast(`${tD.name} 사기 붕괴!`);}
+      if(defSq.hp<=0){defSq.hp=0;defSq.dead=true;defSq.men=0;defSq.group.visible=false;defSq.lblEl.style.display="none";selectedIds.delete(defSq.id);}
+      if(atkSq.hp<=0){atkSq.hp=0;atkSq.dead=true;atkSq.men=0;atkSq.group.visible=false;atkSq.lblEl.style.display="none";selectedIds.delete(atkSq.id);}
+    }
+
+    function stepAI() {
+      const enemies=squads.filter(s=>s.team==="enemy"&&!s.dead&&!s.routing), allies=squads.filter(s=>s.team==="ally"&&!s.dead);
+      if(!allies.length||!enemies.length){finishBattle(allies.length>0);return;}
+      for(const e of enemies){if(e.onWall&&e.type==="archer")continue;const t=allies.sort((a,b)=>Math.hypot(a.x-e.x,a.z-e.z)-Math.hypot(b.x-e.x,b.z-e.z))[0];if(t)e.targetEnemyId=t.id;}
+    }
+
+    function finishBattle(win) {
+      if(!battleRunning)return; battleRunning=false; if(win)playSfx("win");
+      if(activeBattleMeta&&activeBattleMeta.fromMap){
+        const dst=camp.cities.find(c=>c.id===activeBattleMeta.dstId), src=camp.cities.find(c=>c.id===activeBattleMeta.srcId);
+        if(win){const r=squads.filter(s=>s.team==="ally"&&!s.dead).length/Math.max(1,squads.filter(s=>s.team==="ally").length);const rem={};["spear","shield","archer","cav"].forEach(k=>rem[k]=Math.round(activeBattleMeta.atkArmy[k]*Math.max(0.25,r)));dst.owner=camp.faction;dst.army=rem;}
+        else if(src)["spear","shield","archer","cav"].forEach(k=>src.army[k]+=Math.round(activeBattleMeta.atkArmy[k]*0.2));
+        saveCampaign();
+        openModal(`<h2>${win?"🎉 "+dst.name+" 점령!":"후퇴"}</h2><p>시간 ${Math.floor(battleTime)}초 · 피해 ${Math.round(totalDmgDealt)}</p><button class="cta" id="mB">지도로</button>`);
+        document.getElementById("mB").onclick=()=>{closeModal();activeBattleMeta=null;openMapView();};
+      } else {
+        if(win&&activeBattle.id)saveClear(activeBattle.id);
+        openModal(`<h2>${win?"🎉 승리!":"패배"}</h2><p>${activeBattle.title} · 시간 ${Math.floor(battleTime)}초</p><div class="cp-row"><button class="cta sec" id="mR">재도전</button><button class="cta" id="mT">타이틀</button></div>`);
+        document.getElementById("mR").onclick=()=>{closeModal();startBattle(activeBattle);};
+        document.getElementById("mT").onclick=()=>{closeModal();goTitle();};
+      }
+    }
+
+    function renderDock(){
+      const dock=document.getElementById("unitDock"); dock.innerHTML=""; const seen={};
+      for(const s of squads.filter(x=>x.team==="ally")){
+        seen[s.type]=(seen[s.type]||0)+1; const t=UNIT_TYPES[s.type], d=document.createElement("div");
+        d.className="u-card"+(selectedIds.has(s.id)?" selected":"")+(s.dead?" dead":"");
+        d.innerHTML=`<div class="u-ico">${t.ico}</div><div class="u-name">${t.name}${seen[s.type]}${s.onWall?"🧱":""}</div><div class="u-cnt">${(s.type==="ram"||s.type==="catapult")?"1대":s.men+"/"+s.maxMen}</div><div class="u-hp"><i style="width:${Math.max(0,s.hp/s.maxHp*100)}%"></i></div>`;
+        d.onclick=()=>{selectedIds=new Set([s.id]);renderDock();}; dock.appendChild(d);
+      }
+    }
+    function updateBalanceBar(){
+      const ah=squads.filter(s=>s.team==="ally"&&!s.dead).reduce((a,s)=>a+s.hp,0), am=squads.filter(s=>s.team==="ally").reduce((a,s)=>a+s.maxHp,0)||1;
+      const eh=squads.filter(s=>s.team==="enemy"&&!s.dead).reduce((a,s)=>a+s.hp,0), em=squads.filter(s=>s.team==="enemy").reduce((a,s)=>a+s.maxHp,0)||1;
+      document.getElementById("allyLabel").textContent=`아군 ${Math.round(ah/am*100)}%`;
+      document.getElementById("enemyLabel").textContent=`적군 ${Math.round(eh/em*100)}%`;
+      document.getElementById("timerLabel").textContent=`${String(Math.floor(battleTime/60)).padStart(2,"0")}:${String(Math.floor(battleTime%60)).padStart(2,"0")}`;
+      const tot=ah+eh||1; document.getElementById("balAlly").style.width=`${ah/tot*100}%`; document.getElementById("balEnemy").style.width=`${eh/tot*100}%`;
+    }
+    function toScreen(wx, wy, wz) {
+      const v = new THREE.Vector3(wx, wy, wz).project(camera);
+      if (v.z > 1) return null;
+      return { x: (v.x * 0.5 + 0.5) * W, y: (-v.y * 0.5 + 0.5) * H };
+    }
+    function drawMinimap(){
+      mmCtx.fillStyle="#243a21"; mmCtx.fillRect(0,0,106,70);
+      if(isSiege()){mmCtx.fillStyle="#b0a99c";mmCtx.fillRect(((wallXPos()+24)/48)*106-2,4,4,62);}
+      for(const s of squads){if(s.dead)continue;mmCtx.fillStyle=s.team==="ally"?"#ff7770":"#6db4ff";mmCtx.fillRect(((s.x+24)/48)*106-2,((s.z+16)/32)*70-2,4,4);}
+    }
+
+    let lastTime = performance.now(), dockTick = 0;
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const rawDt = Math.min(0.05, (now-lastTime)/1000); lastTime = now; animT += rawDt;
+
+      if (appMode === "title") {
+        cam.yaw += rawDt * 0.14;
+        camera.position.set(Math.sin(cam.yaw)*30, 17, Math.cos(cam.yaw)*30);
+        camera.lookAt(0, 2.2, 0);
+        renderer.render(scene, camera); return;
+      }
+      if (appMode !== "battle") return;
+
+      cam.tx+=(camTarget.tx-cam.tx)*0.2; cam.tz+=(camTarget.tz-cam.tz)*0.2; cam.yaw+=(camTarget.yaw-cam.yaw)*0.2; cam.pitch+=(camTarget.pitch-cam.pitch)*0.2; cam.dist+=(camTarget.dist-cam.dist)*0.2;
+      camera.position.set(cam.tx + Math.sin(cam.yaw)*Math.cos(cam.pitch)*cam.dist, Math.sin(cam.pitch)*cam.dist + 2, cam.tz + Math.cos(cam.yaw)*Math.cos(cam.pitch)*cam.dist);
+      camera.lookAt(cam.tx, 1.0, cam.tz);
+
+      const dt = rawDt * (paused ? 0 : gameSpeed);
+      if (battleRunning && dt > 0) {
+        battleTime += dt; aiTimer -= dt; if (aiTimer <= 0) { stepAI(); aiTimer = aiDiff==="hard"?0.8:1.3; }
+        for (const sq of squads) {
+          if (sq.dead) continue;
+          const t = UNIT_TYPES[sq.type]; sq.cd -= dt; sq.moving = false;
+          if (sq.animFire>0) sq.animFire=Math.max(0,sq.animFire-rawDt);
+          if (sq.climbP>0&&sq.climbP<1){sq.climbP=Math.min(1,sq.climbP+dt*0.36);if(sq.climbP>=1){sq.onWall=true;sq.x=wallXPos();sq.climbP=0;showToast(`${t.name} 성벽 점거!`);}continue;}
+          if (sq.routing){sq.x+=(sq.team==="ally"?-1:1)*t.speed*1.15*dt;continue;}
+          if (gate&&gate.hp>0&&sq.team!==gate.ownerTeam&&Math.abs(sq.x-gate.x)<2.5&&Math.abs(sq.z)<3.2){
+            if(sq.cd<=0){sq.cd=t.cooldown;sq.animFire=0.45;const gd=sq.type==="ram"?115:sq.type==="catapult"?62:t.atk*0.8;gate.hp=Math.max(0,gate.hp-gd);playSfx("siege");spawnFloat(gate.x,3.5,0,`성문 -${Math.round(gd)}`,"#ffdf88");if(gate.hp<=0){if(gateMesh)gateMesh.visible=false;showToast("성문 돌파!");}}
+            continue;
+          }
+          if (gate&&gate.hp>0&&sq.type==="catapult"&&sq.team!==gate.ownerTeam&&Math.hypot(gate.x-sq.x,sq.z)<=t.range){
+            if(sq.cd<=0){sq.cd=t.cooldown;sq.animFire=0.5;playSfx("siege");const bm=new THREE.Mesh(new THREE.DodecahedronGeometry(0.32,0),new THREE.MeshStandardMaterial({color:0x6e6559,flatShading:true}));fxGroup.add(bm);arrows.push({sx:sq.x,sy:2.5,sz:sq.z,tx:gate.x,ty:1.5,tz:0,t:0,dur:0.9,fromSq:sq,mesh:bm,boulder:true,hitGate:true});}
+            continue;
+          }
+          const tryMove=(nx,nz)=>{
+            if(sq.onWall){if(Math.abs(nx-wallXPos())>2.2){sq.onWall=false;sq.x=nx;sq.z=nz;}else{sq.x=wallXPos();sq.z=Math.max(-11.2,Math.min(11.2,nz));}return;}
+            if(gate&&gate.hp>0&&Math.abs(nx-gate.x)<1.6&&Math.abs(nz)>2.2&&Math.abs(nz)<12){
+              if(sq.type==="ram"||sq.type==="catapult"||sq.type==="cav"){sq.z+=(sq.z>0?-1:1)*t.speed*dt;return;}
+              const bx=sq.x<gate.x?gate.x-2.2:gate.x+2.2, tx=sq.x<gate.x?gate.x-1.0:gate.x+1.0;
+              if(!ladders.some(l=>Math.abs(l.z-sq.z)<1.6)) addLadder3D(bx,tx,sq.z);
+              sq.x=(bx+tx)*0.5; sq.climbP=0.02; showToast(`${t.name} 사다리 설치·등반!`); return;
+            }
+            sq.x=nx; sq.z=nz;
+          };
+          if (sq.moveOrder) {
+            const dx=sq.targetX-sq.x, dz=sq.targetZ-sq.z, d=Math.hypot(dx,dz);
+            if(d>0.35){const spd=t.speed*(isRiver(sq.x,sq.z)?0.6:1);tryMove(sq.x+(dx/d)*spd*dt,sq.z+(dz/d)*spd*dt);sq.moving=true;continue;} else sq.moveOrder=false;
+          }
+          let tgt = sq.targetEnemyId ? squads.find(s=>s.id===sq.targetEnemyId&&!s.dead) : null;
+          if (!tgt) {
+            const near = squads.filter(s=>s.team!==sq.team&&!s.dead).sort((a,b)=>Math.hypot(a.x-sq.x,a.z-sq.z)-Math.hypot(b.x-sq.x,b.z-sq.z))[0];
+            if(near&&Math.hypot(near.x-sq.x,near.z-sq.z)<=(sq.type==="archer"||sq.type==="catapult"?t.range+2:5.5)) tgt=near;
+          }
+          if (tgt) {
+            const d=Math.hypot(tgt.x-sq.x,tgt.z-sq.z), effR=sq.type==="archer"&&sq.onWall?t.range+4:t.range;
+            if(d<=effR){
+              if(sq.cd<=0){
+                sq.cd=t.cooldown;
+                if(sq.type==="archer"||sq.type==="catapult"){
+                  if(sq.type==="catapult")sq.animFire=0.45;
+                  const pm = new THREE.Mesh(sq.type==="catapult"?new THREE.DodecahedronGeometry(0.28,0):new THREE.BoxGeometry(0.08,0.08,0.55), new THREE.MeshBasicMaterial({color:sq.type==="catapult"?0x6e6559:0xfff1a8}));
+                  fxGroup.add(pm);
+                  arrows.push({sx:sq.x,sy:unitY(sq)+1.4,sz:sq.z,tx:tgt.x,ty:unitY(tgt)+0.5,tz:tgt.z,t:0,dur:sq.type==="catapult"?0.85:0.46,fromSq:sq,toSq:tgt,mesh:pm,boulder:sq.type==="catapult"});
+                  if(sq.type==="archer"&&Math.random()<0.3)playSfx("arrow");
+                } else applyDamage(sq,tgt,false,false);
+              }
+            } else if(sq.targetEnemyId&&!sq.onWall){
+              const spd=t.speed*(isRiver(sq.x,sq.z)?0.6:1), ang=Math.atan2(tgt.z-sq.z,tgt.x-sq.x);
+              tryMove(sq.x+Math.cos(ang)*spd*dt,sq.z+Math.sin(ang)*spd*dt); sq.moving=true;
+            }
+          }
+        }
+        for(let i=arrows.length-1;i>=0;i--){
+          const a=arrows[i]; a.t+=dt; const p=Math.min(1,a.t/a.dur);
+          a.mesh.position.set(a.sx+(a.tx-a.sx)*p, a.sy+(a.ty-a.sy)*p+Math.sin(p*Math.PI)*(a.boulder?7:4), a.sz+(a.tz-a.sz)*p);
+          if(a.t>=a.dur){fxGroup.remove(a.mesh);if(a.hitGate&&gate){gate.hp=Math.max(0,gate.hp-55);spawnFloat(gate.x,3.5,0,"투석 -55","#ffdf88");if(gate.hp<=0&&gateMesh)gateMesh.visible=false;}else if(a.toSq)applyDamage(a.fromSq,a.toSq,true,!!a.boulder);arrows.splice(i,1);}
+        }
+        dockTick+=dt; if(dockTick>=0.25){dockTick=0;renderDock();updateBalanceBar();}
+      }
+
+      // 3D 모델 위치·보행 애니메이션 & 라벨 동기화
+      let selCenter = null;
+      for (const sq of squads) {
+        if (sq.dead) continue;
+        const y = unitY(sq); sq.group.position.set(sq.x, y, sq.z);
+        if (sq.soldiers.length) sq.soldiers.forEach((m,i)=>{ m.position.y = sq.moving ? Math.abs(Math.sin(animT*10+i))*0.12 : 0; });
+        if (sq.group.userData.siege) {
+          const s = sq.group.userData.siege;
+          if (s.userData.log) s.userData.log.position.x = 0.3 + (sq.animFire>0?Math.sin(sq.animFire*22)*0.45:0);
+          if (s.userData.arm) s.userData.arm.rotation.z = sq.animFire>0 ? -0.9 : 0.4;
+        }
+        if (selectedIds.has(sq.id)) selCenter = { x: sq.x, y: y+0.08, z: sq.z };
+        const sp = toScreen(sq.x, y + 2.35, sq.z);
+        if (sp) {
+          sq.lblEl.style.display = "block"; sq.lblEl.style.left = sp.x+"px"; sq.lblEl.style.top = sp.y+"px";
+          sq.lblEl.className = "sq-lbl"+(sq.team==="enemy"?" enemy":"")+(sq.onWall?" wall":"");
+          const cnt = (sq.type==="ram"||sq.type==="catapult")?"":` ${sq.men}명`;
+          sq.lblEl.innerHTML = `${UNIT_TYPES[sq.type].ico}${UNIT_TYPES[sq.type].name}${cnt}${sq.onWall?"🧱":""}<div class="hpbar"><i style="width:${Math.max(0,sq.hp/sq.maxHp*100)}%"></i></div>`;
+        } else sq.lblEl.style.display = "none";
+      }
+      if (gate && gate.lblEl) {
+        const gp = gate.hp>0 ? toScreen(gate.x, 4.1, 0) : null;
+        if (gp) { gate.lblEl.style.display="block"; gate.lblEl.style.left=gp.x+"px"; gate.lblEl.style.top=gp.y+"px"; gate.lblEl.innerHTML=`성문 ${Math.round(gate.hp)}<div class="hpbar"><i style="width:${gate.hp/gate.maxHp*100}%"></i></div>`; }
+        else gate.lblEl.style.display="none";
+      }
+      for (let i=floats.length-1; i>=0; i--) {
+        const fl=floats[i]; fl.life-=rawDt; fl.y+=1.5*rawDt;
+        const fp=toScreen(fl.x,fl.y,fl.z);
+        if(fp){fl.el.style.left=fp.x+"px";fl.el.style.top=fp.y+"px";fl.el.style.opacity=Math.max(0,fl.life);}
+        if(fl.life<=0){fl.el.remove();floats.splice(i,1);}
+      }
+      if (selectionRing) { selectionRing.visible = !!selCenter; if (selCenter) selectionRing.position.set(selCenter.x, selCenter.y, selCenter.z); }
+      if (markerRing && markerFade>0) { markerFade=Math.max(0,markerFade-rawDt*1.4); markerRing.visible=true; markerRing.material.opacity=markerFade; } else if(markerRing) markerRing.visible=false;
+
+      renderer.render(scene, camera);
+      drawMinimap();
+    }
+
+    // 3D 전투 터치/마우스 조작
+    const dom = renderer.domElement;
+    const ptrs = new Map(); let dragMoved=false, downPos=null, lastPinch=0;
+    dom.addEventListener("pointerdown", e=>{if(appMode!=="battle")return;ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});if(ptrs.size===1){dragMoved=false;downPos={x:e.clientX,y:e.clientY};}if(ptrs.size===2){const a=[...ptrs.values()];lastPinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}});
+    dom.addEventListener("pointermove", e=>{
+      if(appMode!=="battle"||!ptrs.has(e.pointerId))return;
+      const prev=ptrs.get(e.pointerId); ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(ptrs.size===2){const a=[...ptrs.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(lastPinch>0)camTarget.dist=Math.max(16,Math.min(58,camTarget.dist-(d-lastPinch)*0.08));lastPinch=d;dragMoved=true;return;}
+      const dx=e.clientX-prev.x, dy=e.clientY-prev.y;
+      if(downPos&&Math.hypot(e.clientX-downPos.x,e.clientY-downPos.y)>9)dragMoved=true;
+      if(dragMoved){const sp=0.045*(cam.dist/32),cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);camTarget.tx=Math.max(-22,Math.min(22,camTarget.tx-(dx*cy+dy*sy)*sp));camTarget.tz=Math.max(-15,Math.min(15,camTarget.tz-(-dx*sy+dy*cy)*sp));}
+    });
+    dom.addEventListener("pointerup", e=>{
+      const click=ptrs.size===1&&!dragMoved; ptrs.delete(e.pointerId);
+      if(appMode!=="battle"||!click)return;
+      const sx=e.clientX, sy=e.clientY;
+      const hitAlly=squads.find(s=>s.team==="ally"&&!s.dead&&(()=>{const p=toScreen(s.x,unitY(s)+0.6,s.z);return p&&Math.hypot(p.x-sx,p.y-sy)<38;})());
+      if(hitAlly){selectedIds=new Set([hitAlly.id]);renderDock();return;}
+      if(!selectedIds.size)return;
+      const hitEnemy=squads.find(s=>s.team==="enemy"&&!s.dead&&(()=>{const p=toScreen(s.x,unitY(s)+0.6,s.z);return p&&Math.hypot(p.x-sx,p.y-sy)<44;})());
+      if(hitEnemy){for(const id of selectedIds){const sq=squads.find(x=>x.id===id);if(sq){sq.targetEnemyId=hitEnemy.id;sq.moveOrder=false;}}markerRing.material.color.setHex(0xff6b63);markerRing.position.set(hitEnemy.x,unitY(hitEnemy)+0.1,hitEnemy.z);markerFade=1;playSfx("drum");return;}
+      raycaster.setFromCamera(new THREE.Vector2((sx/W)*2-1,-(sy/H)*2+1),camera);
+      const pt=new THREE.Vector3();
+      if(raycaster.ray.intersectPlane(groundPlane,pt)){
+        const gx=Math.max(-22,Math.min(22,pt.x)), gz=Math.max(-14,Math.min(14,pt.z));
+        const list=[...selectedIds].map(id=>squads.find(x=>x.id===id)).filter(Boolean);
+        list.forEach((sq,i)=>{sq.targetEnemyId=null;sq.moveOrder=true;sq.targetX=gx;sq.targetZ=gz+(i-(list.length-1)/2)*2.2;});
+        markerRing.material.color.setHex(0x44eb9f);markerRing.position.set(gx,terrainHeight(gx,gz)+0.1,gz);markerFade=1;
+      }
+    });
+    dom.addEventListener("pointercancel",e=>ptrs.delete(e.pointerId));
+    dom.addEventListener("wheel",e=>{if(appMode!=="battle")return;e.preventDefault();camTarget.dist=Math.max(16,Math.min(58,camTarget.dist+e.deltaY*0.03));},{passive:false});
+
+    document.getElementById("wallDeployBtn").onclick=()=>{
+      if(!isSiege())return;
+      const list=[...selectedIds].map(id=>squads.find(x=>x.id===id&&!x.dead&&x.type!=="ram"&&x.type!=="catapult"&&x.type!=="cav")).filter(Boolean);
+      if(!list.length)return showToast("보병(창·방패·궁병)을 선택하세요.");
+      const wx=wallXPos(); list.forEach((sq,i)=>{sq.onWall=true;sq.x=wx;sq.z=(i%2===0?-6.5:6.5)+Math.floor(i/2)*2;sq.moveOrder=false;sq.targetEnemyId=null;});
+      renderDock(); playSfx("drum"); showToast("성벽 위에 배치했습니다!");
+    };
+    miniCanvas.addEventListener("click",e=>{const r=miniCanvas.getBoundingClientRect();camTarget.tx=((e.clientX-r.left)/r.width)*48-24;camTarget.tz=((e.clientY-r.top)/r.height)*32-16;});
+    document.getElementById("pauseBtn").onclick=()=>{paused=!paused;document.getElementById("pauseBtn").textContent=paused?"▶":"⏸";};
+    document.getElementById("speedBtn").onclick=()=>{gameSpeed=gameSpeed===1?2:1;document.getElementById("speedBtn").textContent=gameSpeed+"×";};
+    document.getElementById("sfxBtn").onclick=()=>{sfxOn=!sfxOn;document.getElementById("sfxBtn").textContent=sfxOn?"🔊":"🔇";};
+    document.getElementById("selAllBtn").onclick=()=>{selectedIds=new Set(squads.filter(s=>s.team==="ally"&&!s.dead).map(s=>s.id));renderDock();};
+    document.getElementById("stopBtn").onclick=()=>{for(const id of selectedIds){const s=squads.find(x=>x.id===id);if(s){s.moveOrder=false;s.targetEnemyId=null;}}};
+    document.getElementById("retreatBtn").onclick=()=>{if(activeBattleMeta&&activeBattleMeta.fromMap){battleRunning=false;openMapView();}else goTitle();};
+    document.getElementById("formLineBtn").onclick=()=>applyFormation("line");
+    document.getElementById("formWedgeBtn").onclick=()=>applyFormation("wedge");
+    document.getElementById("formWingBtn").onclick=()=>applyFormation("wing");
+    document.getElementById("rotLBtn").onclick=()=>camTarget.yaw-=0.4;
+    document.getElementById("rotRBtn").onclick=()=>camTarget.yaw+=0.4;
+    document.getElementById("zoomInBtn").onclick=()=>camTarget.dist=Math.max(16,camTarget.dist-5);
+    document.getElementById("zoomOutBtn").onclick=()=>camTarget.dist=Math.min(58,camTarget.dist+5);
+    document.getElementById("resetCamBtn").onclick=()=>{camTarget={tx:0,tz:0,yaw:0.42,pitch:0.62,dist:34};};
+
+    // ================= 타이틀 바인딩 =================
+    function renderEventList() {
+      const clears=loadClears(), box=document.getElementById("eventList"); box.innerHTML="";
+      EVENTS.forEach((ev,idx)=>{
+        const d=document.createElement("div"); d.className="event-card"+(idx===pickedEventIdx?" picked":"");
+        const bCls=ev.kind==="diplomacy"?"dip":ev.mode==="siege"?"siege":"";
+        d.innerHTML=`<div class="ev-top"><span>${ev.year} ${ev.title}${clears[ev.id]?' <span class="badge clear">완료</span>':''}</span><span class="badge ${bCls}">${ev.tag}</span></div><div class="ev-desc">${ev.short}</div>`;
+        d.onclick=()=>{pickedEventIdx=idx;renderEventList();}; box.appendChild(d);
+      });
+      const ev=EVENTS[pickedEventIdx];
+      document.getElementById("evLoreBox").innerHTML=`<b>${ev.year} ${ev.title}</b><br/>${ev.lore}<div class="lore-src">출처: ${ev.src}</div>`;
+    }
+    function goTitle() {
+      appMode="title"; battleRunning=false; activeBattle=EVENTS[1];
+      buildLowPolyWorld(); clearGroup(unitsGroup); labelLayer.innerHTML="";
+      mapCanvas.style.display="none"; renderer.domElement.style.display="block"; labelLayer.style.display="none";
+      document.getElementById("mapHud").classList.add("hidden");
+      document.getElementById("battleHud").classList.add("hidden");
+      document.getElementById("startOverlay").classList.add("open");
+      document.getElementById("resumeCampaignBtn").classList.toggle("hidden",!loadCampaign());
+      renderEventList();
+    }
+    const setTab=w=>["Event","Sandbox","Skirmish"].forEach(k=>{document.getElementById("tab"+k).classList.toggle("active",k.toLowerCase()===w);document.getElementById(k.toLowerCase()+"ModePane").classList.toggle("hidden",k.toLowerCase()!==w);});
+    document.getElementById("tabEvent").onclick=()=>setTab("event");
+    document.getElementById("tabSandbox").onclick=()=>setTab("sandbox");
+    document.getElementById("tabSkirmish").onclick=()=>setTab("skirmish");
+    document.querySelectorAll("[data-diff]").forEach(p=>p.onclick=()=>{aiDiff=p.dataset.diff;document.querySelectorAll("[data-diff]").forEach(x=>x.classList.toggle("active",x.dataset.diff===aiDiff));});
+    document.querySelectorAll("#sbFactionRow .pill").forEach(p=>p.onclick=()=>{pickedSandboxFaction=p.dataset.f;document.querySelectorAll("#sbFactionRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
+    document.querySelectorAll("#skAllyRow .pill").forEach(p=>p.onclick=()=>{skAlly=p.dataset.f;document.querySelectorAll("#skAllyRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
+    document.querySelectorAll("#skEnemyRow .pill").forEach(p=>p.onclick=()=>{skEnemy=p.dataset.e;document.querySelectorAll("#skEnemyRow .pill").forEach(x=>x.classList.toggle("active",x===p));});
+    document.getElementById("startEventBtn").onclick=()=>{
+      const ev=EVENTS[pickedEventIdx];
+      if(ev.kind==="diplomacy"){
+        openModal(`<h2>${ev.year} ${ev.title}</h2><p>${ev.lore}</p>${ev.choices.map((c,i)=>`<button class="sm-btn gold" style="text-align:left;padding:8px" data-ch="${i}">${c.label}</button>`).join("")}<button class="cta sec" id="mC">닫기</button>`);
+        document.getElementById("mC").onclick=closeModal;
+        document.querySelectorAll("[data-ch]").forEach(b=>b.onclick=()=>{const ch=ev.choices[Number(b.dataset.ch)];saveClear(ev.id);openModal(`<h2>결과</h2><p>${ch.res}</p><button class="cta" id="mN">${ch.follow==="battle"?"부대 편성 → 3D 전투":"16성 지도로"}</button>`);document.getElementById("mN").onclick=()=>{closeModal();if(ch.follow==="battle")openSquadPrepModal({id:ev.id,title:ch.title,year:ev.year,faction:ch.faction,enemy:ch.enemy,mode:ch.mode,siegeSide:ch.siegeSide,siegeGear:ch.siegeGear,wallLv:2,addSiege:true,defaultPrep:{shield:[2,30],spear:[1,20],archer:[1,20],cav:[1,20]},enemySpec:[{t:"shield",m:20},{t:"spear",m:20},{t:"archer",m:20},{t:"archer",m:20}]});else{newCampaign(ch.faction,ch.ally||null);openMapView();}};});
+      } else openSquadPrepModal({...ev,wallLv:3});
+    };
+    document.getElementById("startCampaignBtn").onclick=()=>{newCampaign(pickedSandboxFaction);openMapView();};
+    document.getElementById("resumeCampaignBtn").onclick=()=>{const s=loadCampaign();if(s){camp=s;openMapView();}};
+    document.getElementById("startSkirmishBtn").onclick=()=>{openSquadPrepModal({title:`${FACTIONS[skAlly].name} vs ${FACTIONS[skEnemy].name} 3D 야전`,year:"연습전",faction:skAlly,enemy:skEnemy,mode:"field",defaultPrep:{shield:[2,30],spear:[1,20],archer:[1,20],cav:[1,20]},enemySpec:[{t:"shield",m:30},{t:"spear",m:20},{t:"archer",m:20},{t:"cav",m:20}]});};
+
+    resize(); goTitle(); requestAnimationFrame(frame);
+  })();
+  </script>
+</body>
+</html>
