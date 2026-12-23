@@ -1671,7 +1671,7 @@
       const allySpec=splitArmyToSpec(dst.army,8);
       const enemySpec=splitArmyToSpec(m.army,8);
       if(m.siegeGear==="ram"&&enemySpec.length<11)enemySpec.push({t:"ram",m:1},{t:"catapult",m:1});
-      saveCampaign(); updateMapHud(); drawMap();
+      saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${dst.name} 방어전`,year:`${camp.year}년`,faction:camp.faction,enemy:m.owner,mode:"siege",siegeSide:"defend",siegeGear:m.siegeGear||"ladder",wallLv:dst.wall,allySpec,enemySpec});
       showToast(`🚨 ${dst.name} 방어전 개전!`);
     }
@@ -1680,7 +1680,7 @@
       activeBattleMeta={fromMap:true,passDefense:true,passId:pass.id,enemyOwner:m.owner,atkArmy:{...m.army}};
       const allySpec=splitArmyToSpec(pass.army,8);
       const enemySpec=splitArmyToSpec(m.army,8);
-      saveCampaign(); updateMapHud(); drawMap();
+      saveCampaign(); updateMapHud(); drawMap(); closeModal();
       startBattle({title:`${pass.name} 길목 방어전`,year:`${camp.year}년`,faction:camp.faction,enemy:m.owner,mode:"field",allySpec,enemySpec});
       showToast(`🏔 ${pass.name} 길목 방어전 개전!`);
     }
