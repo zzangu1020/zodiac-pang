@@ -807,7 +807,13 @@
       if (isHard) moves -= 4;
       if (isExtreme) moves -= 7;
       moves = Math.max(14, moves);
-      const target = 900 + stage * 180 + (isExtreme ? 2200 : isHard ? 900 : 0);
+      // 목표 점수: 한 수당 기대 점수(동물 종류가 많을수록 매치·연쇄가 줄어듦) × 남은 수 × 난이도 배율
+      // 배율은 1관문 0.60에서 80관문 이후 0.74까지 서서히 오르고, 어려움 +0.04 · 극악 +0.06
+      const perMoveBase = [0, 0, 0, 0, 0, 800, 460, 340, 270][typeCount];
+      let diffMult = 0.60 + 0.14 * Math.min(1, stage / 80);
+      if (isHard) diffMult += 0.04;
+      if (isExtreme) diffMult += 0.06;
+      const target = Math.round((moves * perMoveBase * diffMult) / 50) * 50;
       const iceCount = isExtreme ? 12 : isHard ? 6 : (stage > 15 ? 2 : 0);
       return {
         stage, diff, diffKo, typeCount, moves, target, iceCount,
@@ -901,7 +907,7 @@
       document.getElementById("movesRing").classList.toggle("low", moves <= 5);
       const st = calcStars(score, config);
       document.getElementById("liveStarEl").textContent = "⭐".repeat(st) + "☆".repeat(3 - st);
-      document.getElementById("barFill").style.width = Math.min(100, (score / config.star3) * 100) + "%";
+      document.getElementById("barFill").style.width = Math.min(100, (score / config.target) * 100) + "%";
       const iceEl = document.getElementById("iceEl");
       const iceLeft = countRemainingIce();
       if (iceLeft > 0) { iceEl.style.display = "inline-flex"; iceEl.textContent = `❄️ ${iceLeft}`; }
@@ -920,7 +926,8 @@
           do { t = randType(); tries++; } while (
             tries < 30 && (
               (c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
-              (r >= 2 && next[r - 1][c].type === t && next[r - 2][c].type === t)
+              (r >= 2 && next[r - 1][c].type === t && next[r - 2][c].type === t) ||
+              (r >= 1 && c >= 1 && row[c - 1].type === t && next[r - 1][c].type === t && next[r - 1][c - 1].type === t)
             )
           );
           row.push(makeTile(t, r, c, r - 2.4 - Math.random() * 0.9));
@@ -1017,7 +1024,9 @@
               ctx.arc(cx, cy, cs * 0.43, 0, Math.PI * 2);
               ctx.fillStyle = tile.special === "zodiac"
                 ? `rgba(175, 105, 255, ${0.32 + pulse * 0.25})`
-                : `rgba(255, 198, 66, ${0.35 + pulse * 0.25})`;
+                : tile.special === "box"
+                  ? `rgba(60, 186, 255, ${0.34 + pulse * 0.25})`
+                  : `rgba(255, 198, 66, ${0.35 + pulse * 0.25})`;
               ctx.fill();
               ctx.restore();
             }
@@ -1061,9 +1070,9 @@
 
             // 스페셜 배지
             if (tile.special) {
-              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : "✨";
+              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : tile.special === "box" ? "🌀" : "✨";
               const bx = cx + cs * 0.25, by = cy + cs * 0.24;
-              ctx.fillStyle = tile.special === "zodiac" ? "#7b43c9" : "#3a220e";
+              ctx.fillStyle = tile.special === "zodiac" ? "#7b43c9" : tile.special === "box" ? "#14699f" : "#3a220e";
               ctx.beginPath();
               ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
               ctx.fill();
@@ -1195,7 +1204,7 @@
       try {
         moves--;
         haptic(24);
-        const label = cell.special === "row" ? "↔ 가로 한 줄!" : cell.special === "col" ? "↕ 세로 한 줄!" : cell.special === "bomb" ? "💣 3×3 폭발!" : "✨ 같은 동물 전체!";
+        const label = cell.special === "row" ? "↔ 가로 한 줄!" : cell.special === "col" ? "↕ 세로 한 줄!" : cell.special === "bomb" ? "💣 3×3 폭발!" : cell.special === "box" ? "🌀 회오리 폭발!" : "✨ 같은 동물 전체!";
         showToast(label);
         const hits = triggerSpecial(r, c, new Set(), cell.type);
         await resolveHits(hits, [], 1);
@@ -1203,8 +1212,8 @@
         let chain = 2, guard = 0;
         while (guard++ < 15) {
           const next = findMatches();
-          if (!next.horiz.length && !next.vert.length) break;
-          await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain);
+          if (!next.horiz.length && !next.vert.length && !next.squares.length) break;
+          await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain, next.squares);
           chain++;
         }
         ensurePlayableBoard(true);
@@ -1232,7 +1241,18 @@
           else { if (run.length >= 3) vert.push([...run]); run = [{ r, c }]; }
         }
       }
-      return { horiz, vert };
+      // 2×2 사각형: 같은 동물 4개가 정사각형을 이루면 4개가 터지며 🌀 회오리 아이템이 된다
+      const squares = [];
+      for (let r = 0; r < SIZE - 1; r++) {
+        for (let c = 0; c < SIZE - 1; c++) {
+          const a = grid[r][c], b = grid[r][c + 1], d = grid[r + 1][c], e = grid[r + 1][c + 1];
+          if (!a || !b || !d || !e) continue;
+          if (a.type === b.type && a.type === d.type && a.type === e.type) {
+            squares.push({ r, c, cells: [{ r, c }, { r, c: c + 1 }, { r: r + 1, c }, { r: r + 1, c: c + 1 }] });
+          }
+        }
+      }
+      return { horiz, vert, squares };
     }
 
     function triggerSpecial(r, c, visited = new Set(), forceType = null) {
@@ -1246,6 +1266,12 @@
       if (sp === "row") for (let i = 0; i < SIZE; i++) hits.push(...triggerSpecial(r, i, visited));
       else if (sp === "col") for (let i = 0; i < SIZE; i++) hits.push(...triggerSpecial(i, c, visited));
       else if (sp === "bomb") for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) hits.push(...triggerSpecial(r + dr, c + dc, visited));
+      else if (sp === "box") {
+        // 🌀 회오리: 중심에서 거리 2 이내의 마름모 13칸 폭발
+        for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+          if (Math.abs(dr) + Math.abs(dc) <= 2) hits.push(...triggerSpecial(r + dr, c + dc, visited));
+        }
+      }
       else if (sp === "zodiac") {
         const t = forceType !== null ? forceType : cell.type;
         for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) {
@@ -1285,9 +1311,13 @@
       while (!findHint() && guard++ < 15) {
         shuffleBoardCells();
         let m = findMatches(), inner = 0;
-        while ((m.horiz.length || m.vert.length) && inner++ < 10) {
+        while ((m.horiz.length || m.vert.length || m.squares.length) && inner++ < 10) {
           for (const line of [...m.horiz, ...m.vert]) {
             const p = line[1];
+            if (grid[p.r][p.c]) grid[p.r][p.c].type = (grid[p.r][p.c].type + 1) % config.typeCount;
+          }
+          for (const sq of m.squares) {
+            const p = sq.cells[0];
             if (grid[p.r][p.c]) grid[p.r][p.c].type = (grid[p.r][p.c].type + 1) % config.typeCount;
           }
           m = findMatches();
@@ -1325,8 +1355,8 @@
           const visited = new Set();
           await resolveHits([...triggerSpecial(a.r, a.c, visited), ...triggerSpecial(b.r, b.c, visited)], [], 1);
         } else {
-          const { horiz, vert } = findMatches();
-          if (!horiz.length && !vert.length) {
+          const { horiz, vert, squares } = findMatches();
+          if (!horiz.length && !vert.length && !squares.length) {
             sfxBad(); haptic(10);
             grid[b.r][b.c] = grid[a.r][a.c];
             grid[a.r][a.c] = tmp;
@@ -1334,14 +1364,14 @@
             return;
           }
           moves--;
-          await resolveMatches(horiz, vert, b, 1);
+          await resolveMatches(horiz, vert, b, 1, squares);
         }
 
         let chain = 2, guard = 0;
         while (guard++ < 15) {
           const next = findMatches();
-          if (!next.horiz.length && !next.vert.length) break;
-          await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain);
+          if (!next.horiz.length && !next.vert.length && !next.squares.length) break;
+          await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain, next.squares);
           chain++;
         }
         ensurePlayableBoard(true);
@@ -1350,22 +1380,60 @@
       } finally { busy = false; }
     }
 
-    async function resolveMatches(horiz, vert, pivot, chain = 1) {
-      const clearSet = new Set(), creationsMap = new Map();
+    // 우선순위: 직선 5개 > 교차(L/T) > 직선 4개 > 2×2 사각형 > 직선 3개
+    async function resolveMatches(horiz, vert, pivot, chain = 1, squares = []) {
+      const clearSet = new Set(), creationsMap = new Map(), highKeys = new Set();
+      const anchorOf = (line) => line.find(p => p.r === pivot.r && p.c === pivot.c) || line[Math.floor(line.length / 2)];
       for (const line of horiz) {
         line.forEach(p => clearSet.add(`${p.r},${p.c}`));
-        const anchor = line.find(p => p.r === pivot.r && p.c === pivot.c) || line[Math.floor(line.length / 2)];
+        const anchor = anchorOf(line);
         if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
         else if (line.length === 4) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "row", type: grid[anchor.r][anchor.c].type });
       }
       for (const line of vert) {
         line.forEach(p => clearSet.add(`${p.r},${p.c}`));
-        const anchor = line.find(p => p.r === pivot.r && p.c === pivot.c) || line[Math.floor(line.length / 2)];
+        const anchor = anchorOf(line);
         if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
         else if (line.length === 4) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "col", type: grid[anchor.r][anchor.c].type });
       }
-      const hSet = new Set(horiz.flat().map(p => `${p.r},${p.c}`)), vSet = new Set(vert.flat().map(p => `${p.r},${p.c}`));
-      for (const k of hSet) if (vSet.has(k)) { const [r, c] = k.split(",").map(Number); creationsMap.set(k, { r, c, special: "bomb", type: grid[r][c].type }); }
+      // 교차(L/T) 지점은 💣 3×3 폭탄으로 만들고, 4줄 이상·교차에 속한 칸은 2×2보다 우선한다
+      const hSets = horiz.map(l => new Set(l.map(p => `${p.r},${p.c}`)));
+      const vSets = vert.map(l => new Set(l.map(p => `${p.r},${p.c}`)));
+      const crossH = new Set(), crossV = new Set();
+      for (let i = 0; i < horiz.length; i++) for (let j = 0; j < vert.length; j++) {
+        let hitKey = null;
+        for (const k of hSets[i]) if (vSets[j].has(k)) { hitKey = k; break; }
+        if (!hitKey) continue;
+        crossH.add(i); crossV.add(j);
+        const [r, c] = hitKey.split(",").map(Number);
+        if (grid[r][c]) creationsMap.set(hitKey, { r, c, special: "bomb", type: grid[r][c].type });
+      }
+      for (let i = 0; i < horiz.length; i++) if (horiz[i].length >= 4 || crossH.has(i)) hSets[i].forEach(k => highKeys.add(k));
+      for (let j = 0; j < vert.length; j++) if (vert[j].length >= 4 || crossV.has(j)) vSets[j].forEach(k => highKeys.add(k));
+
+      // 2×2 사각형: 4개 모두 터지고 🌀 회오리 아이템이 생긴다 (맞닿은 사각형은 한 덩어리로 묶어 아이템 1개만)
+      const usable = squares.filter(sq => sq.cells.every(p => !highKeys.has(`${p.r},${p.c}`)));
+      const taken = new Array(usable.length).fill(false);
+      for (let i = 0; i < usable.length; i++) {
+        if (taken[i]) continue;
+        const group = [usable[i]]; taken[i] = true;
+        for (let changed = true; changed;) {
+          changed = false;
+          for (let j = 0; j < usable.length; j++) {
+            if (taken[j]) continue;
+            if (group.some(g => g.cells.some(p => usable[j].cells.some(q => q.r === p.r && q.c === p.c)))) {
+              group.push(usable[j]); taken[j] = true; changed = true;
+            }
+          }
+        }
+        const cellMap = new Map();
+        for (const sq of group) for (const p of sq.cells) cellMap.set(`${p.r},${p.c}`, p);
+        const cells = Array.from(cellMap.values());
+        cells.forEach(p => clearSet.add(`${p.r},${p.c}`));
+        const anchor = cells.find(p => p.r === pivot.r && p.c === pivot.c) || cells.slice().sort((x, y) => (x.r - y.r) || (x.c - y.c))[0];
+        if (grid[anchor.r][anchor.c]) creationsMap.set(`${anchor.r},${anchor.c}`, { r: anchor.r, c: anchor.c, special: "box", type: grid[anchor.r][anchor.c].type });
+      }
+
       const visited = new Set(), hits = [];
       for (const k of clearSet) { const [r, c] = k.split(",").map(Number); hits.push(...triggerSpecial(r, c, visited)); }
       await resolveHits(hits, Array.from(creationsMap.values()), chain);
@@ -1476,7 +1544,7 @@
 
     function checkEnd() {
       const earned = calcStars(score, config);
-      if (score >= config.star3 || (moves <= 0 && earned >= 1)) {
+      if (score >= config.target) {
         active = false; sfxWin();
         const finalStars = Math.max(1, earned);
         save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
@@ -1514,7 +1582,7 @@
           const tmp = grid[r][c]; grid[r][c] = grid[nr][nc]; grid[nr][nc] = tmp;
           const m = findMatches();
           grid[nr][nc] = grid[r][c]; grid[r][c] = tmp;
-          if (m.horiz.length || m.vert.length) return [{ r, c }, { r: nr, c: nc }];
+          if (m.horiz.length || m.vert.length || m.squares.length) return [{ r, c }, { r: nr, c: nc }];
         }
       }
       return null;
@@ -1523,8 +1591,8 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); };
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
-      "게임 규칙", "✨💣↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "게임 규칙", "✨💣🌀↔↕",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
