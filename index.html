@@ -2,39 +2,54 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#120f1d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f5ede0" />
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
-      --bg-deep: #0e0b16;
-      --bg-mid: #1b152b;
-      --panel: rgba(25, 20, 40, 0.92);
-      --gold: #f2c15c;
-      --gold-soft: rgba(242, 193, 92, 0.28);
-      --jade: #38d6b7;
-      --hard: #ff8c5a;
-      --extreme: #ff3b77;
-      --text: #f8f5ff;
-      --muted: #b8b0cc;
+      --bg-top: #fbf5ea;
+      --bg-mid: #f3e8d6;
+      --bg-bot: #e8d8c0;
+      --card: #fffcf7;
+      --card-line: rgba(163, 128, 86, 0.22);
+      --ink: #342519;
+      --muted: #846f5c;
+      --gold: #d9942a;
+      --gold-hi: #f6c453;
+      --jade: #1ca68e;
+      --coral: #e55b52;
+      --plum: #6c4ea3;
+      --shadow-sm: 0 4px 12px rgba(72, 46, 20, 0.08);
+      --shadow-md: 0 12px 30px rgba(72, 46, 20, 0.13);
+      --shadow-lg: 0 20px 46px rgba(72, 46, 20, 0.16);
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100dvh;
-      background: radial-gradient(circle at 50% 0%, #2b1d42 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      background:
+        radial-gradient(circle at 15% 10%, rgba(255, 224, 166, 0.55) 0%, transparent 42%),
+        radial-gradient(circle at 85% 90%, rgba(169, 232, 217, 0.4) 0%, transparent 45%),
+        linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 52%, var(--bg-bot) 100%);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
       overflow-x: hidden;
     }
+
     .screen {
       display: none;
       min-height: 100dvh;
       width: 100%;
-      max-width: 460px;
+      max-width: 448px;
       margin: 0 auto;
-      padding: 14px 14px 26px;
+      padding: 14px 14px calc(22px + env(safe-area-inset-bottom, 0px));
       flex-direction: column;
       gap: 10px;
       position: relative;
@@ -42,327 +57,514 @@
     }
     .screen.active { display: flex; }
 
-    /* 인트로 화면 */
-    .intro-wrap {
+    /* ========== 인트로 화면 ========== */
+    .intro-card {
       margin: auto 0;
-      background: var(--panel);
-      border: 1.5px solid var(--gold-soft);
-      border-radius: 26px;
-      padding: 28px 20px;
+      background: var(--card);
+      border: 1.5px solid var(--card-line);
+      border-radius: 30px;
+      padding: 32px 22px 26px;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: var(--shadow-lg);
+      position: relative;
+      overflow: hidden;
+    }
+    .intro-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 6px;
+      background: linear-gradient(90deg, #e55b52 0%, #f0ad3e 50%, #1ca68e 100%);
     }
     .seal {
-      display: inline-block;
-      padding: 4px 12px;
-      border: 1.5px solid #e04f5f;
-      color: #ff8593;
-      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #fdf0ee;
+      border: 1.5px solid #e6766d;
+      color: #c9463c;
+      font-size: 11px;
       font-weight: 800;
-      letter-spacing: 3px;
-      font-size: 12px;
-      margin-bottom: 10px;
+      letter-spacing: 2.5px;
+      margin-bottom: 12px;
     }
     .intro-title {
       margin: 0;
-      font-size: 38px;
-      letter-spacing: 2px;
-      background: linear-gradient(180deg, #fff2c6 0%, var(--gold) 60%, #c88622 100%);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -0.5px;
+      color: #2f2014;
+      text-shadow: 0 2px 0 rgba(246, 196, 83, 0.45);
     }
     .intro-sub {
-      margin: 8px 0 18px;
+      margin: 8px 0 20px;
       color: var(--muted);
       font-size: 14px;
+      font-weight: 600;
     }
     .zodiac-strip {
       display: grid;
       grid-template-columns: repeat(6, 1fr);
-      gap: 6px;
-      margin-bottom: 20px;
+      gap: 7px;
+      margin-bottom: 22px;
     }
     .zodiac-pill {
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid rgba(242, 193, 92, 0.2);
-      border-radius: 12px;
-      padding: 8px 4px;
-      font-size: 19px;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 14px;
+      font-size: 22px;
+      background: linear-gradient(180deg, #fffdf9 0%, #f5ece0 100%);
+      border: 1px solid rgba(163, 128, 86, 0.22);
+      box-shadow: 0 3px 0 rgba(163, 128, 86, 0.16);
     }
+    .intro-progress {
+      margin-top: 14px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f8f1e6;
+      border-radius: 12px;
+      padding: 8px 12px;
+      display: inline-block;
+    }
+
+    /* ========== 버튼 & 카드 공통 ========== */
     .btn-stack { display: flex; flex-direction: column; gap: 10px; }
 
-    /* 공통 버튼/패널 */
-    .panel {
-      background: var(--panel);
-      border: 1px solid rgba(242, 193, 92, 0.24);
-      border-radius: 16px;
-      padding: 10px 12px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
-    }
     button, select {
       font-family: inherit;
-      color: var(--text);
-      background: rgba(44, 35, 69, 0.95);
-      border: 1px solid rgba(242, 193, 92, 0.32);
-      border-radius: 13px;
-      padding: 9px 12px;
+      color: var(--ink);
+      background: #fffaf2;
+      border: 1.5px solid rgba(163, 128, 86, 0.28);
+      border-radius: 14px;
+      padding: 10px 13px;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
+      box-shadow: 0 3px 0 rgba(130, 96, 58, 0.14);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
     }
-    button:active:not(:disabled) { transform: scale(0.97); }
+    button:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 rgba(130, 96, 58, 0.16);
+    }
     button.primary {
-      background: linear-gradient(135deg, #f7d074 0%, #e59a2e 100%);
-      color: #191108;
-      border: none;
-      box-shadow: 0 6px 18px rgba(229, 154, 46, 0.35);
+      background: linear-gradient(180deg, #f9cf69 0%, #e69d2c 100%);
+      color: #2e1b06;
+      border: 1.5px solid #c98018;
+      box-shadow: 0 4px 0 #b87111, 0 8px 18px rgba(217, 148, 42, 0.28);
     }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    button.primary:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #b87111, 0 4px 10px rgba(217, 148, 42, 0.22);
+    }
+    button.ghost {
+      background: #f6ede0;
+      border-color: rgba(163, 128, 86, 0.22);
+      color: #5b4634;
+    }
+    button.icon-btn {
+      padding: 7px 11px;
+      font-size: 13px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
 
-    /* 플레이 HUD */
-    .top-row {
+    /* ========== 플레이 상단 ========== */
+    .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
     }
-    .hearts-box { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; }
-    .timer { color: #ff9ab5; font-size: 11px; font-variant-numeric: tabular-nums; }
-    .stage-row {
+    .hearts-pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--card);
+      border: 1.5px solid var(--card-line);
+      border-radius: 999px;
+      padding: 6px 12px;
+      box-shadow: var(--shadow-sm);
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .timer {
+      color: #c9463c;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+    .right-tools {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* ========== 스테이지 & 점수 HUD ========== */
+    .hud-card {
+      background: var(--card);
+      border: 1.5px solid var(--card-line);
+      border-radius: 20px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-md);
+    }
+    .stage-line {
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
+      margin-bottom: 10px;
+      padding-bottom: 9px;
+      border-bottom: 1px dashed rgba(163, 128, 86, 0.24);
+    }
+    .stage-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .stage-title {
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--ink);
     }
     .badge {
       padding: 2px 8px;
       border-radius: 999px;
       font-size: 10px;
-      font-weight: 800;
-      margin-left: 6px;
-      vertical-align: middle;
+      font-weight: 900;
+      letter-spacing: 0.4px;
     }
-    .normal { background: rgba(56, 214, 183, 0.18); color: var(--jade); border: 1px solid var(--jade); }
-    .hard { background: rgba(255, 140, 90, 0.2); color: var(--hard); border: 1px solid var(--hard); }
-    .extreme { background: rgba(255, 59, 119, 0.22); color: #ff80a8; border: 1px solid var(--extreme); }
+    .normal { background: #e3f7f2; color: #12806d; border: 1px solid #8bd9c8; }
+    .hard { background: #fff0e4; color: #c45814; border: 1px solid #f4b686; }
+    .extreme { background: #fde9ee; color: #c42352; border: 1px solid #f399b3; }
 
-    .score-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 78px;
-      gap: 8px;
-      align-items: center;
+    #stageSelect {
+      padding: 6px 8px;
+      font-size: 12px;
+      border-radius: 10px;
+      max-width: 128px;
+      box-shadow: none;
+      background: #f8f1e6;
     }
-    .metric span { display: block; font-size: 11px; color: var(--muted); }
-    .metric strong { font-size: 18px; font-variant-numeric: tabular-nums; }
-    .moves-ring {
-      width: 72px;
-      height: 72px;
-      margin: 0 auto;
-      border-radius: 50%;
-      border: 3px solid var(--gold);
-      background: rgba(14, 11, 22, 0.75);
+
+    .hud-main {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
+    .metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .metric.right { text-align: right; }
+    .metric span {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .metric strong {
+      font-size: 20px;
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .metric .sub-goal {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .moves-badge {
+      width: 66px;
+      height: 66px;
+      border-radius: 20px;
+      background: linear-gradient(180deg, #fff5dc 0%, #f5dfb0 100%);
+      border: 2px solid #d99d3b;
+      box-shadow: 0 4px 0 #c18322;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    .moves-ring.low { border-color: #ff5c8a; }
-    .moves-ring span { font-size: 10px; color: var(--muted); }
-    .moves-ring strong { font-size: 22px; color: #ffe08a; line-height: 1.1; }
-    .moves-ring.low strong { color: #ff80a8; }
+    .moves-badge span {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #825614;
+    }
+    .moves-badge strong {
+      font-size: 24px;
+      font-weight: 900;
+      color: #3a2304;
+      line-height: 1.05;
+      font-variant-numeric: tabular-nums;
+    }
+    .moves-badge.low {
+      background: linear-gradient(180deg, #ffe7ec 0%, #ffc2d0 100%);
+      border-color: #dc456c;
+      box-shadow: 0 4px 0 #ba2d52;
+    }
+    .moves-badge.low span,
+    .moves-badge.low strong { color: #8c1134; }
 
-    .bar-wrap {
-      margin-top: 8px;
-      height: 9px;
+    .progress-row {
+      margin-top: 10px;
+    }
+    .bar-track {
+      position: relative;
+      height: 10px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.1);
+      background: #efe4d2;
       overflow: hidden;
+      border: 1px solid rgba(163, 128, 86, 0.16);
     }
     .bar-fill {
       height: 100%;
       width: 0%;
-      background: linear-gradient(90deg, var(--jade), var(--gold));
-      transition: width 0.25s ease;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #27b89f 0%, #f0b13b 100%);
+      transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .star-caption {
+    .meta-strip {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 11px;
-      color: var(--muted);
       margin-top: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
       gap: 6px;
       flex-wrap: wrap;
     }
     .ice-chip {
-      color: #c2f0ff;
-      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #e6f6ff;
+      color: #1672a3;
+      border: 1px solid #9cd6f5;
+      font-weight: 800;
     }
 
-    /* 캔버스 보드 */
-    .board-frame {
+    /* ========== 보드 프레임 (밝은 원목 + 크림 보드) ========== */
+    .board-shell {
       position: relative;
-      background: linear-gradient(180deg, #2a203d 0%, #161124 100%);
-      border: 2px solid var(--gold);
-      border-radius: 20px;
-      padding: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+      padding: 10px;
+      border-radius: 26px;
+      background: linear-gradient(180deg, #d7b281 0%, #b78a57 100%);
+      border: 2px solid #9d7140;
+      box-shadow:
+        0 6px 0 #8a6032,
+        0 18px 34px rgba(72, 46, 20, 0.24),
+        inset 0 2px 0 rgba(255, 244, 224, 0.65);
     }
     #gameCanvas {
       display: block;
       width: 100%;
       height: 360px;
-      border-radius: 14px;
+      border-radius: 17px;
       touch-action: none;
-      background: #100c1b;
+      background: #f4ead9;
+      box-shadow: inset 0 2px 8px rgba(80, 52, 22, 0.16);
     }
     .toast {
       position: absolute;
       left: 50%;
-      top: 14px;
-      transform: translateX(-50%);
-      background: rgba(18, 12, 30, 0.9);
-      border: 1px solid var(--gold);
-      color: #ffe8a3;
-      padding: 5px 14px;
+      top: 18px;
+      transform: translateX(-50%) translateY(-6px);
+      background: rgba(46, 31, 18, 0.92);
+      color: #fff6df;
+      padding: 6px 14px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 800;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.2s ease, transform 0.2s ease;
+      transition: opacity 0.18s ease, transform 0.18s ease;
       white-space: nowrap;
-      z-index: 5;
+      z-index: 6;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
     }
     .toast.show {
       opacity: 1;
       transform: translateX(-50%) translateY(0);
     }
 
+    /* ========== 하단 액션 ========== */
     .bottom-controls {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.3fr;
+      grid-template-columns: 1fr 1.05fr 1.35fr;
       gap: 8px;
     }
     .legend {
-      font-size: 12px;
+      background: rgba(255, 252, 247, 0.78);
+      border: 1px solid rgba(163, 128, 86, 0.2);
+      border-radius: 14px;
+      padding: 8px 10px;
+      font-size: 11.5px;
       color: var(--muted);
+      font-weight: 600;
       line-height: 1.5;
       text-align: center;
     }
+    .legend b { color: var(--ink); }
 
-    /* 모달 */
+    /* ========== 모달 ========== */
     .modal {
       position: fixed;
       inset: 0;
-      background: rgba(5, 4, 10, 0.78);
+      background: rgba(38, 25, 14, 0.48);
+      backdrop-filter: blur(4px);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 20px;
-      z-index: 30;
+      z-index: 40;
     }
     .modal.open { display: flex; }
     .modal-card {
       width: 100%;
       max-width: 340px;
-      background: #1e1830;
-      border: 1.5px solid var(--gold);
-      border-radius: 22px;
-      padding: 22px 18px;
+      background: var(--card);
+      border: 1.5px solid var(--card-line);
+      border-radius: 26px;
+      padding: 24px 20px 20px;
       text-align: center;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      box-shadow: var(--shadow-lg);
     }
-    .modal-stars { font-size: 30px; margin: 8px 0; }
-    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .modal-card h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 900;
+      color: var(--ink);
+    }
+    .modal-stars {
+      font-size: 32px;
+      margin: 10px 0 8px;
+      letter-spacing: 3px;
+    }
+    .modal-desc {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 18px;
+    }
   </style>
 </head>
 <body>
   <!-- 인트로 화면 -->
   <section id="introScreen" class="screen active">
-    <div class="intro-wrap">
-      <div class="seal">十二支神</div>
+    <div class="intro-card">
+      <div class="seal">十二支神 · 퍼즐</div>
       <h1 class="intro-title">십이지팡</h1>
-      <p class="intro-sub">총 300관문 · 12지신 매치3 퍼즐</p>
+      <p class="intro-sub">총 300관문 · 밝은 한지 12지신 매치3</p>
       <div class="zodiac-strip" id="zodiacStrip"></div>
       <div class="btn-stack">
         <button id="startBtn" class="primary">여정 시작하기</button>
-        <button id="ruleBtn">아이템 · 난이도 안내</button>
+        <button id="ruleBtn" class="ghost">아이템 · 난이도 안내</button>
       </div>
-      <div id="introProgress" style="margin-top:14px;font-size:12px;color:var(--muted);"></div>
+      <div id="introProgress" class="intro-progress"></div>
     </div>
   </section>
 
   <!-- 플레이 화면 -->
   <section id="playScreen" class="screen">
-    <div class="panel top-row">
-      <button id="homeBtn">← 홈</button>
-      <div class="hearts-box">
+    <div class="top-bar">
+      <button id="homeBtn" class="icon-btn ghost">← 홈</button>
+      <div class="hearts-pill">
         <span id="heartIcons">❤️❤️❤️❤️❤️</span>
         <span id="heartTimer" class="timer">MAX</span>
       </div>
-      <button id="hintBtn">💡 힌트</button>
-    </div>
-
-    <div class="panel stage-row">
-      <div>
-        <strong id="stageTitle">제 1 관문 / 300</strong>
-        <span id="diffBadge" class="badge normal">NORMAL</span>
-        <div style="font-size:12px;color:var(--muted);margin-top:2px;">
-          총 별점: ⭐ <span id="totalStarsEl">0</span> / 900
-        </div>
+      <div class="right-tools">
+        <button id="soundBtn" class="icon-btn ghost" aria-label="소리 켜기/끄기">🔊</button>
+        <button id="hintBtn" class="icon-btn">💡 힌트</button>
       </div>
-      <select id="stageSelect" aria-label="관문 선택" style="max-width:140px;"></select>
     </div>
 
-    <div class="panel">
-      <div class="score-grid">
+    <div class="hud-card">
+      <div class="stage-line">
+        <div class="stage-title-wrap">
+          <span id="stageTitle" class="stage-title">제 1 관문</span>
+          <span id="diffBadge" class="badge normal">NORMAL</span>
+        </div>
+        <select id="stageSelect" aria-label="관문 선택"></select>
+      </div>
+
+      <div class="hud-main">
         <div class="metric">
           <span>현재 점수</span>
           <strong id="scoreEl">0</strong>
+          <span id="liveStarEl" class="sub-goal">☆☆☆</span>
         </div>
-        <div class="metric" style="text-align:right;">
-          <span>목표 점수</span>
-          <strong id="targetEl">1,080</strong>
-        </div>
-        <div class="moves-ring" id="movesRing">
+
+        <div class="moves-badge" id="movesRing">
           <span>남은 수</span>
           <strong id="movesEl">26</strong>
         </div>
+
+        <div class="metric right">
+          <span>목표 점수</span>
+          <strong id="targetEl">1,080</strong>
+          <span id="totalStarsWrap" class="sub-goal">누적 ⭐ 0</span>
+        </div>
       </div>
-      <div class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
-      <div class="star-caption">
-        <span id="liveStarEl">☆☆☆</span>
-        <span id="iceEl" class="ice-chip" style="display:none;"></span>
-        <span id="starGoalEl">⭐1,080 · ⭐⭐1,350 · ⭐⭐⭐1,620</span>
+
+      <div class="progress-row">
+        <div class="bar-track"><div id="barFill" class="bar-fill"></div></div>
+        <div class="meta-strip">
+          <span id="starGoalEl">⭐ 1,080 · ⭐⭐ 1,350 · ⭐⭐⭐ 1,620</span>
+          <span id="iceEl" class="ice-chip" style="display:none;"></span>
+        </div>
       </div>
     </div>
 
-    <div class="board-frame">
+    <div class="board-shell">
       <div id="toast" class="toast"></div>
       <canvas id="gameCanvas"></canvas>
     </div>
 
     <div class="bottom-controls">
-      <button id="restartBtn">재도전</button>
+      <button id="restartBtn" class="ghost">재도전</button>
       <button id="shuffleBtn">섞기 (-1)</button>
       <button id="nextBtn" class="primary">다음 관문 →</button>
     </div>
 
-    <div class="panel legend">
-      가로4 = <b>↔</b> 한 줄 · 세로4 = <b>↕</b> 한 줄 · 교차5 = <b>💣</b> 3×3 · 직선5 = <b>✨</b> 동일 동물 전체
+    <div class="legend">
+      가로 4개 <b>↔</b> 한 줄 · 세로 4개 <b>↕</b> 한 줄 · 교차 <b>💣</b> 3×3 · 직선 5개 <b>✨</b> 같은 동물 전체
     </div>
   </section>
 
-  <!-- 결과/안내 모달 -->
+  <!-- 모달 -->
   <div id="modal" class="modal">
     <div class="modal-card">
-      <h2 id="modalTitle" style="margin:0;">안내</h2>
+      <h2 id="modalTitle">안내</h2>
       <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
-      <p id="modalDesc" style="margin:0;color:var(--muted);font-size:14px;line-height:1.55;white-space:pre-line;"></p>
+      <p id="modalDesc" class="modal-desc"></p>
       <div class="modal-actions">
-        <button id="modalSubBtn" style="flex:1;">닫기</button>
+        <button id="modalSubBtn" class="ghost" style="flex:1;">닫기</button>
         <button id="modalMainBtn" class="primary" style="flex:1.4;">확인</button>
       </div>
     </div>
@@ -375,34 +577,85 @@
     const REFILL_MS = 15 * 60 * 1000;
     const SAVE_KEY = "zodiac_pang_canvas_v2";
 
+    // 밝은 파스텔 도자기/한지 타일 팔레트
     const ZODIAC = [
-      { icon: "🐭", color: "#8ecae6" }, { icon: "🐮", color: "#f4a261" },
-      { icon: "🐯", color: "#e76f51" }, { icon: "🐰", color: "#ffafcc" },
-      { icon: "🐲", color: "#38d6b7" }, { icon: "🐍", color: "#90be6d" },
-      { icon: "🐴", color: "#f9c74f" }, { icon: "🐑", color: "#e2ece9" },
-      { icon: "🐵", color: "#c9ada7" }, { icon: "🐔", color: "#ff595e" },
-      { icon: "🐶", color: "#f2c15c" }, { icon: "🐷", color: "#ff85a1" }
+      { icon: "🐭", bgTop: "#e8f5fb", bgBot: "#cbe7f5", rim: "#8ec0d9" }, // 쥐 (하늘)
+      { icon: "🐮", bgTop: "#fff2e2", bgBot: "#f9dcb8", rim: "#dfb07a" }, // 소 (살구)
+      { icon: "🐯", bgTop: "#ffece5", bgBot: "#f9cfc0", rim: "#e09a82" }, // 호랑이 (산호)
+      { icon: "🐰", bgTop: "#fff0f5", bgBot: "#f9d6e4", rim: "#e2a2bb" }, // 토끼 (분홍)
+      { icon: "🐲", bgTop: "#e4f9f3", bgBot: "#bfeede", rim: "#7ecab2" }, // 용 (청자)
+      { icon: "🐍", bgTop: "#eef7e4", bgBot: "#d4eabf", rim: "#9ec27f" }, // 뱀 (연두)
+      { icon: "🐴", bgTop: "#fff8de", bgBot: "#fae8ab", rim: "#dfbf62" }, // 말 (황금)
+      { icon: "🐑", bgTop: "#f4f2ee", bgBot: "#e3ded5", rim: "#c1b8aa" }, // 양 (백자)
+      { icon: "🐵", bgTop: "#f5ece8", bgBot: "#e5d3ca", rim: "#c2a596" }, // 원숭이 (토기)
+      { icon: "🐔", bgTop: "#ffe9eb", bgBot: "#fac9cf", rim: "#de8f9a" }, // 닭 (연지)
+      { icon: "🐶", bgTop: "#fff4e0", bgBot: "#f7e0b7", rim: "#d8b474" }, // 개 (미색)
+      { icon: "🐷", bgTop: "#ffeef4", bgBot: "#f8d0df", rim: "#dc97b0" }  // 돼지 (복숭아)
     ];
 
     document.getElementById("zodiacStrip").innerHTML =
-      ZODIAC.map(z => `<div class="zodiac-pill">${z.icon}</div>`).join("");
+      ZODIAC.map(z => `<div class="zodiac-pill" style="background:linear-gradient(180deg,${z.bgTop},${z.bgBot});border-color:${z.rim}88;">${z.icon}</div>`).join("");
 
-    function drawRoundRect(c, x, y, w, h, r) {
-      if (typeof c.roundRect === "function") {
-        c.beginPath();
-        c.roundRect(x, y, w, h, r);
-        return;
+    // ========== 효과음 (Web Audio, 외부 파일 없음) ==========
+    let soundOn = localStorage.getItem("zodiac_pang_sound") !== "0";
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
       }
-      const rr = Math.min(r, w / 2, h / 2);
-      c.beginPath();
-      c.moveTo(x + rr, y);
-      c.arcTo(x + w, y, x + w, y + h, rr);
-      c.arcTo(x + w, y + h, x, y + h, rr);
-      c.arcTo(x, y + h, x, y, rr);
-      c.arcTo(x, y, x + w, y, rr);
-      c.closePath();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.08, type = "triangle", gainPeak = 0.08, slideTo = null) {
+      const ac = ensureAudio();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, now + dur);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + dur + 0.01);
+    }
+    function sfxSwap() { playTone(340, 0.06, "sine", 0.06, 480); }
+    function sfxBad() { playTone(210, 0.11, "triangle", 0.07, 150); }
+    function sfxPop(chain) {
+      const base = 420 + Math.min(chain - 1, 6) * 85;
+      playTone(base, 0.09, "triangle", 0.09, base * 1.35);
+    }
+    function sfxSpecial() {
+      playTone(520, 0.14, "sine", 0.1, 880);
+      setTimeout(() => playTone(760, 0.18, "triangle", 0.09, 1080), 45);
+    }
+    function sfxWin() {
+      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.09), i * 85));
     }
 
+    const soundBtn = document.getElementById("soundBtn");
+    function renderSoundBtn() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+    soundBtn.onclick = () => {
+      soundOn = !soundOn;
+      try { localStorage.setItem("zodiac_pang_sound", soundOn ? "1" : "0"); } catch {}
+      renderSoundBtn();
+      if (soundOn) sfxSwap();
+    };
+    renderSoundBtn();
+
+    function haptic(ms = 12) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch {}
+      }
+    }
+
+    // ========== 저장 데이터 ==========
     function loadSave() {
       try {
         const d = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("zodiac_pang_canvas_v1") || "{}");
@@ -416,11 +669,8 @@
         return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now() };
       }
     }
-
     let save = loadSave();
-    function persist() {
-      try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
-    }
+    function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
 
     function syncHearts() {
       if (save.hearts >= MAX_HEARTS) {
@@ -437,7 +687,6 @@
         persist();
       }
     }
-
     function consumeHeart() {
       syncHearts();
       if (save.hearts <= 0) return false;
@@ -447,7 +696,6 @@
       renderHeartUI();
       return true;
     }
-
     function refundHeart() {
       syncHearts();
       if (save.hearts < MAX_HEARTS) {
@@ -457,23 +705,22 @@
       }
       renderHeartUI();
     }
-
     function renderHeartUI() {
       syncHearts();
       document.getElementById("heartIcons").textContent =
         "❤️".repeat(save.hearts) + "🤍".repeat(MAX_HEARTS - save.hearts);
       const timerEl = document.getElementById("heartTimer");
-      if (save.hearts >= MAX_HEARTS) {
-        timerEl.textContent = "MAX";
-      } else {
+      if (save.hearts >= MAX_HEARTS) timerEl.textContent = "MAX";
+      else {
         const rem = Math.max(0, REFILL_MS - (Date.now() - save.lastHeartAt));
         const m = String(Math.floor(rem / 60000)).padStart(2, "0");
         const s = String(Math.floor((rem % 60000) / 1000)).padStart(2, "0");
-        timerEl.textContent = `+1 (${m}:${s})`;
+        timerEl.textContent = `${m}:${s}`;
       }
     }
     setInterval(renderHeartUI, 1000);
 
+    // ========== 스테이지 설정 ==========
     function getStageConfig(stage) {
       const isExtreme = stage % 10 === 0;
       const isHard = !isExtreme && stage % 5 === 0;
@@ -491,7 +738,6 @@
         star3: Math.round(target * 1.5)
       };
     }
-
     function calcStars(sc, cfg) {
       if (sc >= cfg.star3) return 3;
       if (sc >= cfg.star2) return 2;
@@ -499,11 +745,33 @@
       return 0;
     }
 
+    // ========== 캔버스 & 애니메이션 상태 ==========
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
     const toastEl = document.getElementById("toast");
     let toastTimer = null;
     let boardSizePx = 360;
+    const PAD = 6;
+
+    let currentStage = save.unlocked;
+    let config = getStageConfig(currentStage);
+    let grid = []; // 각 셀: { id, type, special, ice, rx, ry, scale, alpha }
+    let nextTileId = 1;
+    let selected = null;
+    let hintPair = null;
+    let dragState = null; // { r, c, startX, startY, dx, dy, triggered }
+    let score = 0;
+    let moves = 0;
+    let busy = false;
+    let active = false;
+    let particles = [];
+    let floatTexts = [];
+    let rafId = null;
+
+    function cellPx() { return (boardSizePx - PAD * 2) / SIZE; }
+    function makeTile(type, r, c, spawnY = r) {
+      return { id: nextTileId++, type, special: null, ice: 0, rx: c, ry: spawnY, scale: 1, alpha: 1 };
+    }
 
     function showToast(msg) {
       toastEl.textContent = msg;
@@ -512,32 +780,35 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1100);
     }
 
+    function drawRoundRect(c, x, y, w, h, r) {
+      if (typeof c.roundRect === "function") {
+        c.beginPath();
+        c.roundRect(x, y, w, h, r);
+        return;
+      }
+      const rr = Math.min(r, w / 2, h / 2);
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
     function resizeCanvas() {
       const parent = canvas.parentElement;
-      const wrapW = parent ? parent.clientWidth - 16 : 360;
-      boardSizePx = Math.max(260, Math.min(420, wrapW));
+      const wrapW = parent ? parent.clientWidth - 20 : 360;
+      boardSizePx = Math.max(260, Math.min(416, wrapW));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.style.height = boardSizePx + "px";
       canvas.width = Math.round(boardSizePx * dpr);
       canvas.height = Math.round(boardSizePx * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      drawBoard();
     }
     window.addEventListener("resize", resizeCanvas);
 
-    let currentStage = save.unlocked;
-    let config = getStageConfig(currentStage);
-    let grid = [];
-    let selected = null;
-    let hintPair = null;
-    let pointerDownCell = null;
-    let score = 0;
-    let moves = 0;
-    let busy = false;
-    let active = false;
-    let flashSet = new Set();
-    let floatTexts = [];
-
+    // ========== UI 렌더 ==========
     const stageSelect = document.getElementById("stageSelect");
     function rebuildSelect() {
       stageSelect.innerHTML = "";
@@ -550,119 +821,13 @@
         const tag = s % 10 === 0 ? "EXT" : s % 5 === 0 ? "HRD" : "";
         opt.value = s;
         opt.disabled = locked;
-        opt.textContent = locked ? `🔒 ${s}관문` : `${s}관문${tag ? "[" + tag + "]" : ""} ${st ? "★" + st : ""}`;
+        opt.textContent = locked ? `🔒 ${s}관문` : `${s}관문${tag ? "·" + tag : ""} ${st ? "★" + st : ""}`;
         stageSelect.appendChild(opt);
       }
       stageSelect.value = currentStage;
-      document.getElementById("totalStarsEl").textContent = total;
+      document.getElementById("totalStarsWrap").textContent = `누적 ⭐ ${total}`;
       document.getElementById("nextBtn").disabled = currentStage >= save.unlocked || currentStage >= MAX_STAGE;
-      const introProgress = document.getElementById("introProgress");
-      if (introProgress) {
-        introProgress.textContent = `진행 중: ${save.unlocked}관문 · 누적 별점 ⭐ ${total} / 900`;
-      }
-    }
-
-    function randType() { return Math.floor(Math.random() * config.typeCount); }
-
-    function countRemainingIce() {
-      let n = 0;
-      for (let r = 0; r < SIZE; r++) {
-        if (!grid[r]) continue;
-        for (let c = 0; c < SIZE; c++) {
-          if (grid[r][c] && grid[r][c].ice > 0) n++;
-        }
-      }
-      return n;
-    }
-
-    function buildInitialGrid() {
-      const next = [];
-      for (let r = 0; r < SIZE; r++) {
-        const row = [];
-        for (let c = 0; c < SIZE; c++) {
-          let t;
-          let tries = 0;
-          do {
-            t = randType();
-            tries++;
-          } while (
-            tries < 30 && (
-              (c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
-              (r >= 2 && next[r - 1][c].type === t && next[r - 2][c].type === t)
-            )
-          );
-          row.push({ type: t, special: null, ice: 0 });
-        }
-        next.push(row);
-      }
-      let placed = 0;
-      let guard = 0;
-      while (placed < config.iceCount && guard++ < 200) {
-        const r = Math.floor(Math.random() * SIZE);
-        const c = Math.floor(Math.random() * SIZE);
-        if (next[r][c].ice === 0) {
-          next[r][c].ice = config.diff === "EXTREME" ? 2 : 1;
-          placed++;
-        }
-      }
-      return next;
-    }
-
-    function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
-      document.getElementById("modalTitle").textContent = title;
-      document.getElementById("modalStars").textContent = stars;
-      document.getElementById("modalDesc").textContent = desc;
-      const sub = document.getElementById("modalSubBtn");
-      const main = document.getElementById("modalMainBtn");
-      sub.textContent = subText;
-      main.textContent = mainText;
-      sub.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onSub) onSub(); };
-      main.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onMain) onMain(); };
-      document.getElementById("modal").classList.add("open");
-    }
-
-    function openPlayScreen() {
-      document.getElementById("introScreen").classList.remove("active");
-      document.getElementById("playScreen").classList.add("active");
-      resizeCanvas();
-    }
-
-    function startStage(stage) {
-      const targetStage = Math.max(1, Math.min(save.unlocked, stage));
-      if (!consumeHeart()) {
-        showModal(
-          "하트 부족", "🤍🤍🤍🤍🤍",
-          "하트가 0개입니다. 15분마다 자동 충전됩니다.",
-          "닫기", null,
-          "테스트 +1 충전", () => refundHeart()
-        );
-        stageSelect.value = currentStage;
-        return;
-      }
-      currentStage = targetStage;
-      config = getStageConfig(currentStage);
-      score = 0;
-      moves = config.moves;
-      selected = null;
-      hintPair = null;
-      flashSet = new Set();
-      floatTexts = [];
-      busy = false;
-      active = true;
-
-      grid = buildInitialGrid();
-      ensurePlayableBoard(false);
-
-      rebuildSelect();
-      document.getElementById("stageTitle").textContent = `제 ${currentStage} 관문 / 300`;
-      const badge = document.getElementById("diffBadge");
-      badge.textContent = config.diff;
-      badge.className = "badge " + config.diff.toLowerCase();
-      document.getElementById("targetEl").textContent = config.target.toLocaleString();
-      document.getElementById("starGoalEl").textContent =
-        `⭐${config.target.toLocaleString()} · ⭐⭐${config.star2.toLocaleString()} · ⭐⭐⭐${config.star3.toLocaleString()}`;
-      updateHUD();
-      drawBoard();
+      document.getElementById("introProgress").textContent = `진행 중: ${save.unlocked}관문 · 누적 별점 ⭐ ${total} / 900`;
     }
 
     function updateHUD() {
@@ -676,140 +841,318 @@
       const iceEl = document.getElementById("iceEl");
       const iceLeft = countRemainingIce();
       if (iceLeft > 0) {
-        iceEl.style.display = "inline";
-        iceEl.textContent = `❄️ ${iceLeft}개`;
-      } else {
-        iceEl.style.display = "none";
+        iceEl.style.display = "inline-flex";
+        iceEl.textContent = `❄️ ${iceLeft}`;
+      } else iceEl.style.display = "none";
+    }
+
+    function countRemainingIce() {
+      let n = 0;
+      for (let r = 0; r < SIZE; r++) if (grid[r]) for (let c = 0; c < SIZE; c++) if (grid[r][c] && grid[r][c].ice > 0) n++;
+      return n;
+    }
+
+    function randType() { return Math.floor(Math.random() * config.typeCount); }
+
+    function buildInitialGrid() {
+      const next = [];
+      for (let r = 0; r < SIZE; r++) {
+        const row = [];
+        for (let c = 0; c < SIZE; c++) {
+          let t, tries = 0;
+          do {
+            t = randType();
+            tries++;
+          } while (
+            tries < 30 && (
+              (c >= 2 && row[c - 1].type === t && row[c - 2].type === t) ||
+              (r >= 2 && next[r - 1][c].type === t && next[r - 2][c].type === t)
+            )
+          );
+          row.push(makeTile(t, r, c, r - 2.2 - Math.random() * 0.8));
+        }
+        next.push(row);
+      }
+      let placed = 0, guard = 0;
+      while (placed < config.iceCount && guard++ < 200) {
+        const r = Math.floor(Math.random() * SIZE);
+        const c = Math.floor(Math.random() * SIZE);
+        if (next[r][c].ice === 0) {
+          next[r][c].ice = config.diff === "EXTREME" ? 2 : 1;
+          placed++;
+        }
+      }
+      return next;
+    }
+
+    // ========== 파티클 & 플로팅 텍스트 ==========
+    function spawnParticles(r, c, color, count = 7) {
+      const cs = cellPx();
+      const cx = PAD + (c + 0.5) * cs;
+      const cy = PAD + (r + 0.5) * cs;
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + Math.random() * 0.5;
+        const spd = 1.4 + Math.random() * 2.8;
+        particles.push({
+          x: cx, y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.8,
+          r: 2.5 + Math.random() * 3.5,
+          color,
+          life: 1
+        });
       }
     }
 
-    function drawBoard() {
-      if (!grid.length) return;
-      const pad = 4;
-      const cell = (boardSizePx - pad * 2) / SIZE;
+    function spawnFloat(r, c, text, big = false) {
+      const cs = cellPx();
+      floatTexts.push({
+        x: Math.max(46, Math.min(boardSizePx - 46, PAD + (c + 0.5) * cs)),
+        y: Math.max(24, PAD + (r + 0.5) * cs),
+        text,
+        big,
+        life: 1
+      });
+    }
+
+    // ========== 렌더링 루프 (60fps 부드러운 애니메이션) ==========
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function renderFrame(now) {
+      const cs = cellPx();
       ctx.clearRect(0, 0, boardSizePx, boardSizePx);
 
+      // 따뜻한 한지 보드 체크무늬 바탕
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
-          const x = pad + c * cell;
-          const y = pad + r * cell;
-          const key = `${r},${c}`;
-          const item = grid[r][c];
-
-          ctx.fillStyle = (r + c) % 2 === 0 ? "#241b38" : "#1c152e";
-          drawRoundRect(ctx, x + 2, y + 2, cell - 4, cell - 4, 9);
+          const x = PAD + c * cs;
+          const y = PAD + r * cs;
+          ctx.fillStyle = (r + c) % 2 === 0 ? "#efe3cf" : "#e6d6bc";
+          drawRoundRect(ctx, x + 2, y + 2, cs - 4, cs - 4, 10);
           ctx.fill();
+        }
+      }
 
-          if (!item) continue;
-          const z = ZODIAC[item.type] || ZODIAC[0];
+      // 힌트 반짝임 계산
+      const pulse = 0.5 + 0.5 * Math.sin(now / 180);
 
-          ctx.fillStyle = flashSet.has(key) ? "rgba(255, 240, 160, 0.75)" : (z.color + "33");
-          drawRoundRect(ctx, x + 4, y + 4, cell - 8, cell - 8, 8);
-          ctx.fill();
+      // 타일 그리기
+      if (grid.length === SIZE) {
+        for (let r = 0; r < SIZE; r++) {
+          for (let c = 0; c < SIZE; c++) {
+            const tile = grid[r][c];
+            if (!tile) continue;
 
-          ctx.font = `${Math.floor(cell * 0.56)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.fillText(z.icon, x + cell / 2, y + cell / 2 + 1);
-
-          if (item.ice > 0) {
-            ctx.fillStyle = item.ice > 1 ? "rgba(100,210,255,0.48)" : "rgba(180,235,255,0.28)";
-            ctx.strokeStyle = item.ice > 1 ? "#8ee6ff" : "#d9f7ff";
-            ctx.lineWidth = item.ice > 1 ? 2.5 : 1.5;
-            drawRoundRect(ctx, x + 3, y + 3, cell - 6, cell - 6, 8);
-            ctx.fill();
-            ctx.stroke();
-            if (item.ice > 1) {
-              ctx.fillStyle = "#e8fbff";
-              ctx.font = "bold 10px sans-serif";
-              ctx.fillText("2", x + 11, y + 11);
+            // 목표 위치로 부드럽게 미끄러짐 (드래그 중이면 손가락 따라 살짝 이동)
+            let targetRx = c;
+            let targetRy = r;
+            if (dragState && dragState.r === r && dragState.c === c && !dragState.triggered) {
+              targetRx += Math.max(-0.38, Math.min(0.38, dragState.dx / cs));
+              targetRy += Math.max(-0.38, Math.min(0.38, dragState.dy / cs));
             }
-          }
+            tile.rx += (targetRx - tile.rx) * 0.28;
+            tile.ry += (targetRy - tile.ry) * 0.28;
 
-          if (item.special) {
-            const mark = item.special === "row" ? "↔" : item.special === "col" ? "↕" : item.special === "bomb" ? "💣" : "✨";
-            ctx.fillStyle = "rgba(0,0,0,0.78)";
-            drawRoundRect(ctx, x + cell - 21, y + cell - 19, 17, 15, 4);
+            const isSel = selected && selected.r === r && selected.c === c;
+            const isHint = hintPair && ((hintPair[0].r === r && hintPair[0].c === c) || (hintPair[1].r === r && hintPair[1].c === c));
+            const targetScale = isSel ? 1.07 : isHint ? (1 + pulse * 0.05) : 1;
+            tile.scale += (targetScale - tile.scale) * 0.25;
+
+            const cx = PAD + (tile.rx + 0.5) * cs;
+            const cy = PAD + (tile.ry + 0.5) * cs;
+            const w = (cs - 5) * tile.scale;
+            const h = (cs - 5) * tile.scale;
+            const x = cx - w / 2;
+            const y = cy - h / 2;
+            const z = ZODIAC[tile.type] || ZODIAC[0];
+
+            ctx.save();
+            ctx.globalAlpha = tile.alpha;
+
+            // 입체 하단 림(두께감)
+            ctx.fillStyle = z.rim;
+            drawRoundRect(ctx, x, y + 2.5, w, h, 10);
             ctx.fill();
-            ctx.fillStyle = "#ffe680";
-            ctx.font = "bold 10px sans-serif";
-            ctx.fillText(mark, x + cell - 12.5, y + cell - 11);
-          }
 
-          if (selected && selected.r === r && selected.c === c) {
-            ctx.strokeStyle = "#ffe08a";
-            ctx.lineWidth = 3;
-            drawRoundRect(ctx, x + 2, y + 2, cell - 4, cell - 4, 9);
-            ctx.stroke();
-          }
+            // 도자기 타일 표면 그라데이션
+            const grad = ctx.createLinearGradient(x, y, x, y + h);
+            grad.addColorStop(0, z.bgTop);
+            grad.addColorStop(1, z.bgBot);
+            ctx.fillStyle = grad;
+            drawRoundRect(ctx, x, y, w, h - 1.5, 10);
+            ctx.fill();
 
-          if (hintPair && ((hintPair[0].r === r && hintPair[0].c === c) || (hintPair[1].r === r && hintPair[1].c === c))) {
-            ctx.strokeStyle = "#38d6b7";
-            ctx.lineWidth = 3;
-            drawRoundRect(ctx, x + 3, y + 3, cell - 6, cell - 6, 8);
-            ctx.stroke();
+            // 상단 유리 광택
+            ctx.fillStyle = "rgba(255,255,255,0.52)";
+            drawRoundRect(ctx, x + 3, y + 2, w - 6, h * 0.34, 7);
+            ctx.fill();
+
+            // 선택·힌트 테두리
+            if (isSel) {
+              ctx.strokeStyle = "#e69217";
+              ctx.lineWidth = 3;
+              drawRoundRect(ctx, x - 0.5, y - 0.5, w + 1, h + 1, 10);
+              ctx.stroke();
+            } else if (isHint) {
+              ctx.strokeStyle = `rgba(28, 166, 142, ${0.55 + pulse * 0.45})`;
+              ctx.lineWidth = 2.8;
+              drawRoundRect(ctx, x - 0.5, y - 0.5, w + 1, h + 1, 10);
+              ctx.stroke();
+            } else {
+              ctx.strokeStyle = "rgba(255,255,255,0.65)";
+              ctx.lineWidth = 1;
+              drawRoundRect(ctx, x + 0.5, y + 0.5, w - 1, h - 2.5, 9);
+              ctx.stroke();
+            }
+
+            // 동물 아이콘
+            ctx.font = `${Math.floor(cs * 0.57 * tile.scale)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(z.icon, cx, cy + 0.5);
+
+            // 얼음 덮개
+            if (tile.ice > 0) {
+              ctx.fillStyle = tile.ice > 1 ? "rgba(130, 210, 250, 0.54)" : "rgba(195, 238, 255, 0.38)";
+              ctx.strokeStyle = tile.ice > 1 ? "#45a4d6" : "#80ccf0";
+              ctx.lineWidth = tile.ice > 1 ? 2.4 : 1.6;
+              drawRoundRect(ctx, x, y, w, h, 10);
+              ctx.fill();
+              ctx.stroke();
+              if (tile.ice > 1) {
+                ctx.fillStyle = "#165c85";
+                drawRoundRect(ctx, x + 3, y + 3, 14, 14, 5);
+                ctx.fill();
+                ctx.fillStyle = "#ffffff";
+                ctx.font = "900 9.5px sans-serif";
+                ctx.fillText("2", x + 10, y + 10.5);
+              }
+            }
+
+            // 스페셜 배지
+            if (tile.special) {
+              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : "✨";
+              ctx.fillStyle = tile.special === "zodiac" ? "#6c4ea3" : "#2f2014";
+              drawRoundRect(ctx, x + w - 18, y + h - 18, 17, 16, 5);
+              ctx.fill();
+              ctx.strokeStyle = "#f9d678";
+              ctx.lineWidth = 1.2;
+              ctx.stroke();
+              ctx.fillStyle = "#ffe99e";
+              ctx.font = "900 10px sans-serif";
+              ctx.fillText(mark, x + w - 9.5, y + h - 9.5);
+            }
+
+            ctx.restore();
           }
         }
       }
 
-      // 플로팅 점수 표시
-      for (const ft of floatTexts) {
+      // 파티클 업데이트
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.14;
+        p.life -= 0.045;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.save();
-        ctx.globalAlpha = ft.alpha;
-        ctx.font = "800 14px sans-serif";
+        ctx.globalAlpha = p.life;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 플로팅 점수 업데이트
+      for (let i = floatTexts.length - 1; i >= 0; i--) {
+        const ft = floatTexts[i];
+        ft.y -= 0.7;
+        ft.life -= 0.025;
+        if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, ft.life * 1.4);
+        ctx.font = ft.big ? "900 18px sans-serif" : "900 14px sans-serif";
         ctx.textAlign = "center";
-        ctx.fillStyle = "#ffe88a";
-        ctx.strokeStyle = "#140b24";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "#fffaf0";
+        ctx.lineWidth = 4;
         ctx.strokeText(ft.text, ft.x, ft.y);
+        ctx.fillStyle = ft.big ? "#c9463c" : "#3a2304";
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
+
+      rafId = requestAnimationFrame(renderFrame);
     }
 
+    function startLoop() {
+      if (!rafId) rafId = requestAnimationFrame(renderFrame);
+    }
+
+    // ========== 터치/드래그 조작 (즉각 스와이프 반응) ==========
     function cellFromPoint(e) {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left;
       const py = e.clientY - rect.top;
-      const c = Math.floor((px / rect.width) * SIZE);
-      const r = Math.floor((py / rect.height) * SIZE);
+      const cs = rect.width / SIZE;
+      const c = Math.floor(px / cs);
+      const r = Math.floor(py / cs);
       if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return null;
-      return { r, c, x: px, y: py };
+      return { r, c, x: px, y: py, cs };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
+      ensureAudio();
       if (busy || !active) return;
+      const pt = cellFromPoint(e);
+      if (!pt) return;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
-      pointerDownCell = cellFromPoint(e);
+      dragState = { r: pt.r, c: pt.c, startX: pt.x, startY: pt.y, dx: 0, dy: 0, cs: pt.cs, triggered: false };
+    });
+
+    canvas.addEventListener("pointermove", (e) => {
+      if (!dragState || dragState.triggered || busy || !active) return;
+      const rect = canvas.getBoundingClientRect();
+      const dx = (e.clientX - rect.left) - dragState.startX;
+      const dy = (e.clientY - rect.top) - dragState.startY;
+      dragState.dx = dx;
+      dragState.dy = dy;
+
+      // 손가락이 한 칸의 28%만 움직여도 손을 떼기 전에 즉시 스왑!
+      const threshold = dragState.cs * 0.28;
+      if (Math.hypot(dx, dy) >= threshold) {
+        dragState.triggered = true;
+        const dr = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
+        const dc = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+        const a = { r: dragState.r, c: dragState.c };
+        const b = { r: dragState.r + dr, c: dragState.c + dc };
+        selected = null;
+        dragState = null;
+        trySwap(a, b);
+      }
     });
 
     canvas.addEventListener("pointerup", (e) => {
-      if (busy || !active || !pointerDownCell) return;
-      const up = cellFromPoint(e);
-      if (!up) { pointerDownCell = null; return; }
-      const dx = up.x - pointerDownCell.x;
-      const dy = up.y - pointerDownCell.y;
-      const cellSize = canvas.getBoundingClientRect().width / SIZE;
-
-      if (Math.hypot(dx, dy) > cellSize * 0.32) {
-        const dr = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
-        const dc = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
-        trySwap(pointerDownCell, { r: pointerDownCell.r + dr, c: pointerDownCell.c + dc });
-        selected = null;
-      } else {
-        if (!selected) selected = { r: up.r, c: up.c };
+      if (!dragState) return;
+      if (!dragState.triggered && !busy && active) {
+        const up = { r: dragState.r, c: dragState.c };
+        if (!selected) selected = up;
         else if (selected.r === up.r && selected.c === up.c) selected = null;
         else if (Math.abs(selected.r - up.r) + Math.abs(selected.c - up.c) === 1) {
-          trySwap(selected, { r: up.r, c: up.c });
+          const a = selected;
           selected = null;
-        } else selected = { r: up.r, c: up.c };
+          dragState = null;
+          trySwap(a, up);
+          return;
+        } else selected = up;
       }
-      pointerDownCell = null;
-      drawBoard();
+      dragState = null;
     });
 
-    canvas.addEventListener("pointercancel", () => { pointerDownCell = null; });
+    canvas.addEventListener("pointercancel", () => { dragState = null; });
 
+    // ========== 매치3 로직 ==========
     function findMatches() {
       const horiz = [], vert = [];
       for (let r = 0; r < SIZE; r++) {
@@ -846,24 +1189,17 @@
       if (!cell.special) return hits;
       const sp = cell.special;
       cell.special = null;
+      sfxSpecial();
       if (sp === "row") {
         for (let i = 0; i < SIZE; i++) hits.push(...triggerSpecial(r, i, visited));
       } else if (sp === "col") {
         for (let i = 0; i < SIZE; i++) hits.push(...triggerSpecial(i, c, visited));
       } else if (sp === "bomb") {
-        for (let dr = -1; dr <= 1; dr++) {
-          for (let dc = -1; dc <= 1; dc++) {
-            hits.push(...triggerSpecial(r + dr, c + dc, visited));
-          }
-        }
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) hits.push(...triggerSpecial(r + dr, c + dc, visited));
       } else if (sp === "zodiac") {
         const t = forceType !== null ? forceType : cell.type;
-        for (let rr = 0; rr < SIZE; rr++) {
-          for (let cc = 0; cc < SIZE; cc++) {
-            if (grid[rr][cc] && grid[rr][cc].type === t) {
-              hits.push(...triggerSpecial(rr, cc, visited));
-            }
-          }
+        for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) {
+          if (grid[rr][cc] && grid[rr][cc].type === t) hits.push(...triggerSpecial(rr, cc, visited));
         }
       }
       return hits;
@@ -881,32 +1217,26 @@
             writeRow--;
           }
         }
+        let dropIdx = 1;
         for (let r = writeRow; r >= 0; r--) {
-          grid[r][c] = { type: randType(), special: null, ice: 0 };
+          grid[r][c] = makeTile(randType(), r, c, -dropIdx * 0.9);
+          dropIdx++;
         }
       }
     }
 
     function shuffleBoardCells() {
       const movable = [];
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) {
-            movable.push(grid[r][c].type);
-          }
-        }
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) movable.push(grid[r][c].type);
       }
       for (let i = movable.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [movable[i], movable[j]] = [movable[j], movable[i]];
       }
       let idx = 0;
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) {
-            grid[r][c].type = movable[idx++];
-          }
-        }
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) grid[r][c].type = movable[idx++];
       }
     }
 
@@ -914,9 +1244,7 @@
       let guard = 0;
       while (!findHint() && guard++ < 15) {
         shuffleBoardCells();
-        // 섞은 뒤 바로 3매치가 생기면 한 번 정리
-        let m = findMatches();
-        let inner = 0;
+        let m = findMatches(), inner = 0;
         while ((m.horiz.length || m.vert.length) && inner++ < 10) {
           for (const line of [...m.horiz, ...m.vert]) {
             const p = line[1];
@@ -925,7 +1253,7 @@
           m = findMatches();
         }
       }
-      if (guard > 0 && notify) showToast("가능한 수가 없어 자동으로 섞었어요!");
+      if (guard > 0 && notify) showToast("가능한 수가 없어 자동으로 섞었어요");
     }
 
     function wait(ms) { return new Promise(res => setTimeout(res, ms)); }
@@ -934,17 +1262,18 @@
       if (b.r < 0 || b.r >= SIZE || b.c < 0 || b.c >= SIZE || moves <= 0) return;
       busy = true;
       hintPair = null;
+      sfxSwap();
       try {
         const tmp = grid[a.r][a.c];
         grid[a.r][a.c] = grid[b.r][b.c];
         grid[b.r][b.c] = tmp;
 
+        await wait(110); // 실제 스왑 미끄러짐 보이기
+
         const ca = grid[a.r][a.c];
         const cb = grid[b.r][b.c];
-        let comboTriggered = false;
 
         if (ca.special === "zodiac" || cb.special === "zodiac") {
-          comboTriggered = true;
           const visited = new Set();
           const hits = [];
           if (ca.special === "zodiac" && cb.special === "zodiac") {
@@ -958,27 +1287,30 @@
             hits.push(...triggerSpecial(a.r, a.c, visited));
           }
           moves--;
+          haptic(26);
           await resolveHits(hits, [], 1);
         } else if (ca.special && cb.special) {
-          comboTriggered = true;
           moves--;
+          haptic(24);
           const visited = new Set();
           showToast("💥 스페셜 콤보!");
           await resolveHits([...triggerSpecial(a.r, a.c, visited), ...triggerSpecial(b.r, b.c, visited)], [], 1);
         } else {
           const { horiz, vert } = findMatches();
-          if (horiz.length === 0 && vert.length === 0) {
+          if (!horiz.length && !vert.length) {
+            sfxBad();
+            haptic(10);
+            // 원래 자리로 튕겨 복귀
             grid[b.r][b.c] = grid[a.r][a.c];
             grid[a.r][a.c] = tmp;
-            drawBoard();
+            await wait(120);
             return;
           }
           moves--;
           await resolveMatches(horiz, vert, b, 1);
         }
 
-        let chain = 2;
-        let guard = 0;
+        let chain = 2, guard = 0;
         while (guard++ < 15) {
           const next = findMatches();
           if (!next.horiz.length && !next.vert.length) break;
@@ -988,7 +1320,6 @@
 
         ensurePlayableBoard(true);
         updateHUD();
-        drawBoard();
         checkEnd();
       } finally {
         busy = false;
@@ -1014,11 +1345,9 @@
 
       const hSet = new Set(horiz.flat().map(p => `${p.r},${p.c}`));
       const vSet = new Set(vert.flat().map(p => `${p.r},${p.c}`));
-      for (const k of hSet) {
-        if (vSet.has(k)) {
-          const [r, c] = k.split(",").map(Number);
-          creationsMap.set(k, { r, c, special: "bomb", type: grid[r][c].type });
-        }
+      for (const k of hSet) if (vSet.has(k)) {
+        const [r, c] = k.split(",").map(Number);
+        creationsMap.set(k, { r, c, special: "bomb", type: grid[r][c].type });
       }
 
       const visited = new Set();
@@ -1027,7 +1356,6 @@
         const [r, c] = k.split(",").map(Number);
         hits.push(...triggerSpecial(r, c, visited));
       }
-
       await resolveHits(hits, Array.from(creationsMap.values()), chain);
     }
 
@@ -1043,33 +1371,27 @@
       }
       if (!uniqueHits.length) return;
 
-      flashSet = seen;
       const creationKeys = new Map(creations.map(cr => [`${cr.r},${cr.c}`, cr]));
-      let baseGain = 0;
-      let sumX = 0, sumY = 0;
-      const pad = 4;
-      const cellPx = (boardSizePx - pad * 2) / SIZE;
+      let baseGain = 0, sumR = 0, sumC = 0;
+
+      sfxPop(chain);
+      if (chain >= 2) haptic(16);
 
       for (const { r, c } of uniqueHits) {
-        sumX += pad + (c + 0.5) * cellPx;
-        sumY += pad + (r + 0.5) * cellPx;
-        const cell = grid[r][c];
-        if (cell.ice > 0) baseGain += 90;
-        else baseGain += 60;
+        const tile = grid[r][c];
+        sumR += r; sumC += c;
+        baseGain += tile.ice > 0 ? 90 : 60;
+        const z = ZODIAC[tile.type] || ZODIAC[0];
+        spawnParticles(r, c, z.rim, 6);
+        tile.scale = 1.2;
+        tile.alpha = 0.25;
       }
       baseGain += creations.length * 150;
-      const mult = 1 + (chain - 1) * 0.35;
-      const gained = Math.round(baseGain * mult);
+      const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35));
 
-      floatTexts = [{
-        x: Math.max(40, Math.min(boardSizePx - 40, sumX / uniqueHits.length)),
-        y: Math.max(24, sumY / uniqueHits.length),
-        text: chain >= 2 ? `${chain}연쇄! +${gained}` : `+${gained}`,
-        alpha: 1
-      }];
-      if (chain >= 2) showToast(`🔥 ${chain}연쇄!`);
+      spawnFloat(sumR / uniqueHits.length, sumC / uniqueHits.length, chain >= 2 ? `${chain}연쇄! +${gained}` : `+${gained}`, chain >= 2);
+      if (chain >= 2) showToast(`🔥 ${chain}연쇄 콤보!`);
 
-      drawBoard();
       await wait(115);
 
       for (const { r, c } of uniqueHits) {
@@ -1079,28 +1401,85 @@
         const cr = creationKeys.get(k);
         if (cell.ice > 0) {
           cell.ice--;
+          cell.scale = 1; cell.alpha = 1;
           if (cr) { cell.special = cr.special; cell.type = cr.type; }
         } else if (cr) {
-          cell.special = cr.special;
-          cell.type = cr.type;
+          cell.special = cr.special; cell.type = cr.type;
+          cell.scale = 1.25; cell.alpha = 1;
         } else {
           grid[r][c] = null;
         }
       }
 
-      flashSet = new Set();
       score += gained;
       applyGravityAndRefill();
       updateHUD();
-      drawBoard();
-      await wait(95);
+      await wait(175); // 위에서 내려오는 애니메이션 기다리기
+    }
+
+    function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
+      document.getElementById("modalTitle").textContent = title;
+      document.getElementById("modalStars").textContent = stars;
+      document.getElementById("modalDesc").textContent = desc;
+      const sub = document.getElementById("modalSubBtn");
+      const main = document.getElementById("modalMainBtn");
+      sub.textContent = subText;
+      main.textContent = mainText;
+      sub.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onSub) onSub(); };
+      main.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onMain) onMain(); };
+      document.getElementById("modal").classList.add("open");
+    }
+
+    function openPlayScreen() {
+      document.getElementById("introScreen").classList.remove("active");
+      document.getElementById("playScreen").classList.add("active");
+      resizeCanvas();
+      startLoop();
+    }
+
+    function startStage(stage) {
+      const targetStage = Math.max(1, Math.min(save.unlocked, stage));
+      if (!consumeHeart()) {
+        showModal(
+          "하트 부족", "🤍🤍🤍🤍🤍",
+          "하트가 모두 소진되었어요.\n15분마다 1개씩 자동 충전됩니다.",
+          "닫기", null,
+          "테스트 +1 충전", () => refundHeart()
+        );
+        stageSelect.value = currentStage;
+        return;
+      }
+      currentStage = targetStage;
+      config = getStageConfig(currentStage);
+      score = 0;
+      moves = config.moves;
+      selected = null;
+      hintPair = null;
+      dragState = null;
+      particles = [];
       floatTexts = [];
+      busy = false;
+      active = true;
+
+      grid = buildInitialGrid();
+      ensurePlayableBoard(false);
+
+      rebuildSelect();
+      document.getElementById("stageTitle").textContent = `제 ${currentStage} 관문`;
+      const badge = document.getElementById("diffBadge");
+      badge.textContent = config.diff;
+      badge.className = "badge " + config.diff.toLowerCase();
+      document.getElementById("targetEl").textContent = config.target.toLocaleString();
+      document.getElementById("starGoalEl").textContent =
+        `⭐ ${config.target.toLocaleString()} · ⭐⭐ ${config.star2.toLocaleString()} · ⭐⭐⭐ ${config.star3.toLocaleString()}`;
+      updateHUD();
     }
 
     function checkEnd() {
       const earned = calcStars(score, config);
       if (score >= config.star3 || (moves <= 0 && earned >= 1)) {
         active = false;
+        sfxWin();
         const finalStars = Math.max(1, earned);
         save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
         if (currentStage >= save.unlocked && currentStage < MAX_STAGE) save.unlocked = currentStage + 1;
@@ -1110,15 +1489,16 @@
         showModal(
           `제 ${currentStage} 관문 클리어!`,
           "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
-          `점수 ${score.toLocaleString()}점\n클리어 보상으로 하트가 1개 반환되었습니다.`,
+          `점수 ${score.toLocaleString()}점\n클리어 보상으로 하트 1개가 반환됐어요.`,
           "재도전", () => startStage(currentStage),
           currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
         );
       } else if (moves <= 0) {
         active = false;
+        sfxBad();
         showModal(
           "이동 횟수 소진", "💔",
-          `목표까지 ${(config.target - score).toLocaleString()}점 부족합니다.`,
+          `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.`,
           "홈으로", () => {
             document.getElementById("playScreen").classList.remove("active");
             document.getElementById("introScreen").classList.add("active");
@@ -1133,8 +1513,7 @@
       for (let r = 0; r < SIZE; r++) {
         for (let c = 0; c < SIZE; c++) {
           if (!grid[r][c]) continue;
-          const dirs = [[0, 1], [1, 0]];
-          for (const [dr, dc] of dirs) {
+          for (const [dr, dc] of [[0, 1], [1, 0]]) {
             const nr = r + dr, nc = c + dc;
             if (nr >= SIZE || nc >= SIZE || !grid[nr][nc]) continue;
             if (grid[r][c].special === "zodiac" || grid[nr][nc].special === "zodiac" || (grid[r][c].special && grid[nr][nc].special)) {
@@ -1153,12 +1532,12 @@
       return null;
     }
 
-    document.getElementById("startBtn").onclick = () => { openPlayScreen(); startStage(save.unlocked); };
+    document.getElementById("startBtn").onclick = () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); };
     document.getElementById("ruleBtn").onclick = () => showModal(
-      "수호 비급", "✨💣↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차 5개(L/T) = 💣 3×3 폭발\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n5의 배수는 HARD, 10의 배수는 EXTREME 관문입니다.\n하트는 15분마다 1개 충전, 클리어 시 1개 반환됩니다.",
+      "아이템 · 난이도 안내", "✨💣↔↕",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n5의 배수는 HARD, 10의 배수는 EXTREME 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
-      "바로 시작", () => { openPlayScreen(); startStage(save.unlocked); }
+      "바로 시작", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
     document.getElementById("homeBtn").onclick = () => {
       active = false;
@@ -1169,11 +1548,8 @@
     document.getElementById("hintBtn").onclick = () => {
       if (!active || busy) return;
       hintPair = findHint();
-      if (!hintPair) {
-        ensurePlayableBoard(true);
-        hintPair = findHint();
-      }
-      drawBoard();
+      if (!hintPair) { ensurePlayableBoard(true); hintPair = findHint(); }
+      sfxSwap();
     };
     document.getElementById("restartBtn").onclick = () => startStage(currentStage);
     document.getElementById("shuffleBtn").onclick = () => {
@@ -1182,8 +1558,8 @@
       shuffleBoardCells();
       ensurePlayableBoard(false);
       showToast("보드를 섞었어요 (-1)");
+      sfxSwap();
       updateHUD();
-      drawBoard();
     };
     document.getElementById("nextBtn").onclick = () => { if (currentStage < save.unlocked) startStage(currentStage + 1); };
     stageSelect.onchange = (e) => startStage(Number(e.target.value));
