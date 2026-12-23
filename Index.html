@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#120f1d" />
+  <title>십이지팡 · Zodiac Pang</title>
+  <style>
+    :root {
+      --bg-deep: #0e0b16;
+      --bg-mid: #1b152b;
+      --panel: rgba(25, 20, 40, 0.9);
+      --gold: #f2c15c;
+      --gold-soft: rgba(242, 193, 92, 0.28);
+      --jade: #38d6b7;
+      --hard: #ff8c5a;
+      --extreme: #ff3b77;
+      --text: #f8f5ff;
+      --muted: #b8b0cc;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background: radial-gradient(circle at 50% 0%, #2b1d42 0%, var(--bg-mid) 45%, var(--bg-deep) 100%);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      overflow-x: hidden;
+    }
+    .screen {
+      display: none;
+      min-height: 100dvh;
+      width: 100%;
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px 14px 26px;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .screen.active { display: flex; }
+
+    /* 인트로 화면 */
+    .intro-wrap {
+      margin: auto 0;
+      background: var(--panel);
+      border: 1.5px solid var(--gold-soft);
+      border-radius: 26px;
+      padding: 28px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+    }
+    .seal {
+      display: inline-block;
+      padding: 4px 12px;
+      border: 1.5px solid #e04f5f;
+      color: #ff8593;
+      border-radius: 6px;
+      font-weight: 800;
+      letter-spacing: 3px;
+      font-size: 12px;
+      margin-bottom: 10px;
+    }
+    .intro-title {
+      margin: 0;
+      font-size: 38px;
+      letter-spacing: 2px;
+      background: linear-gradient(180deg, #fff2c6 0%, var(--gold) 60%, #c88622 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .intro-sub {
+      margin: 8px 0 20px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .zodiac-strip {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 6px;
+      margin-bottom: 22px;
+    }
+    .zodiac-pill {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(242, 193, 92, 0.2);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 18px;
+    }
+    .btn-stack { display: flex; flex-direction: column; gap: 10px; }
+
+    /* 공통 버튼/패널 */
+    .panel {
+      background: var(--panel);
+      border: 1px solid rgba(242, 193, 92, 0.24);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.32);
+    }
+    button, select {
+      font-family: inherit;
+      color: var(--text);
+      background: rgba(44, 35, 69, 0.95);
+      border: 1px solid rgba(242, 193, 92, 0.32);
+      border-radius: 13px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.primary {
+      background: linear-gradient(135deg, #f7d074 0%, #e59a2e 100%);
+      color: #191108;
+      border: none;
+      box-shadow: 0 6px 18px rgba(229, 154, 46, 0.35);
+    }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    /* 플레이 HUD */
+    .top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .hearts-box { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 700; }
+    .timer { color: #ff9ab5; font-size: 12px; font-variant-numeric: tabular-nums; }
+    .stage-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      margin-left: 6px;
+    }
+    .normal { background: rgba(56, 214, 183, 0.18); color: var(--jade); border: 1px solid var(--jade); }
+    .hard { background: rgba(255, 140, 90, 0.2); color: var(--hard); border: 1px solid var(--hard); }
+    .extreme { background: rgba(255, 59, 119, 0.22); color: #ff80a8; border: 1px solid var(--extreme); }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 84px;
+      gap: 8px;
+      align-items: center;
+    }
+    .metric span { display: block; font-size: 11px; color: var(--muted); }
+    .metric strong { font-size: 17px; }
+    .moves-ring {
+      width: 78px;
+      height: 78px;
+      margin: 0 auto;
+      border-radius: 50%;
+      border: 3px solid var(--gold);
+      background: rgba(14, 11, 22, 0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+    .moves-ring span { font-size: 10px; color: var(--muted); }
+    .moves-ring strong { font-size: 22px; color: #ffe08a; }
+
+    .bar-wrap {
+      margin-top: 8px;
+      height: 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--jade), var(--gold));
+      transition: width 0.25s ease;
+    }
+    .star-caption {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* 캔버스 보드 */
+    .board-frame {
+      background: linear-gradient(180deg, #2a203d 0%, #161124 100%);
+      border: 2px solid var(--gold);
+      border-radius: 20px;
+      padding: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+    #gameCanvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      border-radius: 14px;
+      touch-action: none;
+      background: #100c1b;
+    }
+
+    .bottom-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.3fr;
+      gap: 8px;
+    }
+    .legend {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* 모달 */
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 4, 10, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+    }
+    .modal.open { display: flex; }
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #1e1830;
+      border: 1.5px solid var(--gold);
+      border-radius: 22px;
+      padding: 22px 18px;
+      text-align: center;
+    }
+    .modal-stars { font-size: 30px; margin: 8px 0; }
+    .modal-actions { display: flex; gap: 8px; margin-top: 14px; }
+  </style>
+</head>
+<body>
+  <!-- 인트로 화면 -->
+  <section id="introScreen" class="screen active">
+    <div class="intro-wrap">
+      <div class="seal">十二支神</div>
+      <h1 class="intro-title">십이지팡</h1>
+      <p class="intro-sub">총 300관문 · 12지신 매치3 퍼즐</p>
+      <div class="zodiac-strip" id="zodiacStrip"></div>
+      <div class="btn-stack">
+        <button id="startBtn" class="primary">여정 시작하기</button>
+        <button id="ruleBtn">아이템 · 난이도 안내</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 플레이 화면 -->
+  <section id="playScreen" class="screen">
+    <div class="panel top-row">
+      <button id="homeBtn">← 홈</button>
+      <div class="hearts-box">
+        <span id="heartIcons">❤️❤️❤️❤️❤️</span>
+        <span id="heartTimer" class="timer">MAX</span>
+      </div>
+      <button id="hintBtn">💡 힌트</button>
+    </div>
+
+    <div class="panel stage-row">
+      <div>
+        <strong id="stageTitle">제 1 관문 / 300</strong>
+        <span id="diffBadge" class="badge normal">NORMAL</span>
+        <div style="font-size:12px;color:var(--muted);margin-top:2px;">
+          총 별점: ⭐ <span id="totalStarsEl">0</span> / 900
+        </div>
+      </div>
+      <select id="stageSelect" aria-label="관문 선택"></select>
+    </div>
+
+    <div class="panel">
+      <div class="score-grid">
+        <div class="metric">
+          <span>현재 점수</span>
+          <strong id="scoreEl">0</strong>
+        </div>
+        <div class="metric" style="text-align:right;">
+          <span>목표 점수</span>
+          <strong id="targetEl">1,080</strong>
+        </div>
+        <div class="moves-ring">
+          <span>남은 수</span>
+          <strong id="movesEl">26</strong>
+        </div>
+      </div>
+      <div class="bar-wrap"><div id="barFill" class="bar-fill"></div></div>
+      <div class="star-caption">
+        <span id="liveStarEl">☆☆☆</span>
+        <span id="starGoalEl">⭐1,080 · ⭐⭐1,350 · ⭐⭐⭐1,620</span>
+      </div>
+    </div>
+
+    <div class="board-frame">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+
+    <div class="bottom-controls">
+      <button id="restartBtn">재도전</button>
+      <button id="shuffleBtn">섞기 (-1)</button>
+      <button id="nextBtn" class="primary">다음 관문 →</button>
+    </div>
+
+    <div class="panel legend">
+      가로4 = <b>↔</b> 한 줄 · 세로4 = <b>↕</b> 한 줄 · 교차5 = <b>💣</b> 3×3 · 직선5 = <b>✨</b> 동일 동물 전체
+    </div>
+  </section>
+
+  <!-- 결과/안내 모달 -->
+  <div id="modal" class="modal">
+    <div class="modal-card">
+      <h2 id="modalTitle" style="margin:0;">안내</h2>
+      <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
+      <p id="modalDesc" style="margin:0;color:var(--muted);font-size:14px;line-height:1.55;"></p>
+      <div class="modal-actions">
+        <button id="modalSubBtn" style="flex:1;">닫기</button>
+        <button id="modalMainBtn" class="primary" style="flex:1.4;">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SIZE = 8;
+    const MAX_STAGE = 300;
+    const MAX_HEARTS = 5;
+    const REFILL_MS = 15 * 60 * 1000;
+    const SAVE_KEY = "zodiac_pang_canvas_v1";
+
+    const ZODIAC = [
+      { icon: "🐭", color: "#8ecae6" }, { icon: "🐮", color: "#f4a261" },
+      { icon: "🐯", color: "#e76f51" }, { icon: "🐰", color: "#ff
