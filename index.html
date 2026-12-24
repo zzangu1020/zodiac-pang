@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.3" />
-  <!-- 십이지팡 v8.3: 스킬 합체 시너지(각성·전설의 궁합) + 별 복주머니·부활권·떡메·무료 섞기 + 12지신 도장판(업적·칭호) -->
+  <meta name="game-version" content="v8.4" />
+  <!-- 십이지팡 v8.4: 목표 점수 약 2배 상향 + 구간별 선형 상승 곡선(6·7종 이동 수 보정 확대) + 광고 보고 부활하기 훅(관문당 1회) -->
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
@@ -795,6 +795,21 @@
       opacity: 0.55; filter: grayscale(0.5);
       background: #c9b8bf; border-color: #9a8a90; box-shadow: 0 3px 0 #7c6c72; color: #5c4d52;
     }
+    .m-btn.adrevive {
+      display: block; width: 100%; margin-top: 10px;
+      color: #fff;
+      background: linear-gradient(180deg, #5fb4ff 0%, #2b7fe0 100%);
+      border-color: #1b5bb0; box-shadow: 0 3px 0 #14458a;
+    }
+    .m-btn.adrevive:disabled {
+      opacity: 0.55; filter: grayscale(0.5);
+      background: #b8c4cf; border-color: #8a97a2; box-shadow: 0 3px 0 #6c7a86; color: #4a545c;
+    }
+    .ad-revive-note {
+      margin-top: 6px; font-size: 11px; font-weight: 700; line-height: 1.4;
+      color: #7a5c42; text-align: center;
+    }
+    .ad-revive-note:empty { display: none; }
     .ach-card { max-width: 356px; max-height: 90dvh; padding: 15px 11px 11px; }
     .ach-list {
       display: flex; flex-direction: column; gap: 6px;
@@ -960,6 +975,8 @@
       <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
       <p id="modalDesc" class="modal-desc"></p>
       <button id="modalReviveBtn" class="m-btn revive" style="display:none;"></button>
+      <button id="modalAdReviveBtn" class="m-btn adrevive" style="display:none;"></button>
+      <div id="modalAdReviveNote" class="ad-revive-note"></div>
       <div class="modal-actions">
         <button id="modalSubBtn" class="m-btn">닫기</button>
         <button id="modalMainBtn" class="m-btn primary">확인</button>
@@ -1057,7 +1074,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.3";
+    const GAME_VERSION = "v8.4";
     // v8.1: 20관문마다 1종씩 해금(1~19: 5종 … 140~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     const UNLOCK_STEP = 20;
     const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
@@ -1470,13 +1487,20 @@
       return chosen;
     }
 
-    // ===== v8.2: 목표 점수 곡선 =====
-    // 종 수 구간(5종 1~39 · 6종 40~99 · 7종 100~300)마다 완만하게 오르는 기본 곡선 [시작, 끝, 시작점수, 끝점수].
-    // 5→6종(40) · 6→7종(100) 전환에서 목표가 급락하지 않도록 구간 시작값을 완만하게 이어 붙였다.
+    // ===== v8.2: 목표 점수 곡선 → v8.4: 약 2배 상향 + 구간마다 꾸준한 상승 =====
+    // 종 수 구간(5종 1~39 · 6종 40~99 · 7종 100~300)마다 선형으로 오르는 기본 곡선 [시작, 끝, 시작점수, 끝점수].
+    // v8.4: 1관문 일반 25,000점(v8.3 13,000의 약 1.92배)을 시작으로, 구간마다 매 관문 조금씩 상승한다.
+    //   - 5종 1~39관문: 25,000 → 28,000 (+12%, 관문당 약 +79점)
+    //   - 6종 40~99관문: 25,000 → 26,500 (+6%, 관문당 약 +25점)  ※ 일반 관문은 41관문 25,050부터
+    //   - 7종 100~300관문: 22,600 → 25,000 (+10.6%, 관문당 약 +12점)
+    //   복리(예: +12%/관문)는 300관문에서 수십억 점으로 폭발해 불가능하므로, 이동 수·피버·스킬 기대 점수를
+    //   Python 시뮬레이션(pang-sim/sim_v84.py)으로 맞춰 선형 상승으로 설계했다.
+    // 6→7종(100) 전환에서는 보드 종이 늘어 매치가 줄어드는 만큼 기본값을 완만하게 낮춰 이어 붙이고(41관문은 40관문과 이어짐),
+    // 어려움·극악은 직전 일반 +100 하한으로 역전(직전 일반보다 낮아짐)을 막는다.
     const TARGET_CURVE = [
-      [1, 39, 13000, 13300],
-      [40, 99, 11500, 11700],
-      [100, 300, 9950, 10150]
+      [1, 39, 25000, 28000],
+      [40, 99, 25000, 26500],
+      [100, 300, 22600, 25000]
     ];
     const HARD_MULT = 1.08;     // 어려움 승수
     const EXTREME_MULT = 1.18;  // 극악 승수
@@ -1502,10 +1526,11 @@
       const typeCount = activeTypes.length;
       // v8.2: 이동 수 — 6·7종이 될수록 매치·연쇄가 줄어드는 만큼 +2/+4 보정,
       //       극악도 목표가 직전 일반 이상으로 오르므로 감소폭을 −3으로 줄여 클리어 가능성을 확보한다.
+      // v8.4: 목표를 2배로 올린 만큼 6·7종 보정을 ×2 → ×4(6종 +4 · 7종 +8)로 늘려 300관문까지 클리어 가능하게 유지.
       let moves = 26 - Math.floor((stage % 30) / 8);
       if (isHard) moves -= 2;
       if (isExtreme) moves -= 3;
-      moves += (typeCount - 5) * 2;
+      moves += (typeCount - 5) * 4;
       moves = Math.max(14, moves);
       // v8.2: 목표 점수 = 구간 기본 곡선 × 난이도 승수(일반 1.00 · 어려움 1.08 · 극악 1.18).
       //       어려움·극악은 직전 일반 관문보다 최소 +100점 높게 하한을 걸어 목표 역전을 원천 차단한다.
@@ -1569,6 +1594,9 @@
     let lastFusion = null;       // 마지막 합체 기록(검증용)
     let lastHammer = null;       // 마지막 떡메 기록(검증용)
     let lastRevive = null;       // 마지막 부활 기록(검증용)
+    let adReviveUsed = false;    // v8.4: 이번 판 광고 부활 사용 여부 (관문당 1회 제한)
+    let adReviveBusy = false;    // v8.4: 보상형 광고 재생 중
+    let adReviveToken = 0;       // v8.4: 진행 중인 광고 요청 무효화 토큰
 
     // v8: 12지신 고유 5매치 스킬 상태
     let zodiacQueue = [];          // 같은 웨이브에서 발동 대기 중인 5매치 스킬 타일 {r,c,type}
@@ -3785,8 +3813,13 @@
     }
 
     function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
+      adReviveToken++; adReviveBusy = false;
       const rv = document.getElementById("modalReviveBtn");
       if (rv) { rv.style.display = "none"; rv.onclick = null; rv.disabled = false; }
+      const adv = document.getElementById("modalAdReviveBtn");
+      if (adv) { adv.style.display = "none"; adv.onclick = null; adv.disabled = false; }
+      const adNote = document.getElementById("modalAdReviveNote");
+      if (adNote) adNote.textContent = "";
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalStars").textContent = stars;
       document.getElementById("modalDesc").textContent = desc;
@@ -3797,40 +3830,116 @@
       document.getElementById("modal").classList.add("open");
     }
     // v8.3: 이동 횟수 소진 실패 모달에 부활권 버튼을 붙인다 (보유 > 0일 때만 활성)
+    // v8.4: 부활권이 있으면 부활권 버튼을 우선 표시하고, 없으면 대신 '광고 보고 부활하기 (+3수)' 버튼을 노출한다.
+    //       광고 부활은 한 판(관문)당 1회만 사용할 수 있다.
     function showReviveOption() {
       const rv = document.getElementById("modalReviveBtn");
+      const adv = document.getElementById("modalAdReviveBtn");
+      const note = document.getElementById("modalAdReviveNote");
       if (!rv) return;
       const n = save.items.revive || 0;
-      rv.style.display = "block";
+      if (note) note.textContent = "";
       if (n > 0) {
+        rv.style.display = "block";
         rv.disabled = false;
         rv.textContent = `💖 부활하기 (이동 +3) · 보유 ${n}개`;
         rv.onclick = () => reviveContinue();
+        if (adv) { adv.style.display = "none"; adv.disabled = false; adv.textContent = ""; adv.onclick = null; }
       } else {
-        rv.disabled = true;
-        rv.textContent = "💖 부활권 없음 · 별 복주머니에서 획득";
+        rv.style.display = "none";
         rv.onclick = null;
+        if (adv) {
+          adv.style.display = "block";
+          if (adReviveUsed) {
+            adv.disabled = true;
+            adv.textContent = "📺 이번 판 광고 부활 사용됨";
+            adv.onclick = null;
+          } else {
+            adv.disabled = false;
+            adv.textContent = "📺 광고 보고 부활하기 (+3수)";
+            adv.onclick = () => requestAdRevive();
+          }
+        }
       }
     }
-    // 부활권 사용: 모달을 닫고 즉시 moves = 3 으로 게임 계속
-    function reviveContinue() {
-      if ((save.items.revive || 0) <= 0) return false;
+    // v8.4: 보상형 광고 부활 훅 (추후 AdMob 등 네이티브/웹 광고 SDK가 꽂히는 자리)
+    //   window.__ZP_SHOW_REWARDED_AD({ placement: "revive", reward: "moves_plus_3", moves: 3, stage }, done)
+    //   - done(completed: boolean) 콜백 또는 Promise<boolean> 반환 모두 지원. completed===true 일 때만 부활.
+    //   - 훅이 없으면(웹 프로토타입) "광고 SDK 연결 전 · 테스트 모드" 3초 카운트다운 뒤 부활 처리.
+    function requestAdRevive() {
+      if (adReviveUsed || adReviveBusy) return false;
       const modal = document.getElementById("modal");
       if (!modal.classList.contains("open")) return false;
-      save.items.revive--; persist();
+      const adv = document.getElementById("modalAdReviveBtn");
+      const note = document.getElementById("modalAdReviveNote");
+      const token = ++adReviveToken;
+      adReviveBusy = true;
+      const finish = (completed) => {
+        if (token !== adReviveToken) return;
+        adReviveBusy = false;
+        if (completed) {
+          adReviveUsed = true;
+          applyRevive("ad");
+        } else {
+          showReviveOption();
+          if (note) note.textContent = "광고를 끝까지 보지 않아 부활하지 못했어요.";
+        }
+      };
+      if (typeof window.__ZP_SHOW_REWARDED_AD === "function") {
+        if (adv) { adv.disabled = true; adv.textContent = "📺 광고 불러오는 중..."; }
+        if (note) note.textContent = "보상형 광고 연결됨";
+        try {
+          const ret = window.__ZP_SHOW_REWARDED_AD({ placement: "revive", reward: "moves_plus_3", moves: 3, stage: currentStage }, (completed) => finish(!!completed));
+          if (ret && typeof ret.then === "function") ret.then((ok) => finish(!!ok)).catch(() => finish(false));
+        } catch (err) { finish(false); }
+        return true;
+      }
+      // 웹 프로토타입 모드: 광고 SDK 연결 전 — 3초 테스트 광고 재생 후 부활
+      let left = 3;
+      if (adv) { adv.disabled = true; adv.textContent = `📺 테스트 광고 재생 중... ${left}`; }
+      if (note) note.textContent = "광고 SDK 연결 전 · 테스트 모드 (3초 후 부활)";
+      const tick = () => {
+        if (token !== adReviveToken) return;
+        left--;
+        if (left > 0) {
+          if (adv) adv.textContent = `📺 테스트 광고 재생 중... ${left}`;
+          setTimeout(tick, 1000);
+        } else {
+          finish(true);
+        }
+      };
+      setTimeout(tick, 1000);
+      return true;
+    }
+    // v8.4: 부활 공통 처리 (부활권 · 광고 공용): 모달을 닫고 즉시 moves = 3으로 게임 계속
+    function applyRevive(source = "item") {
+      const modal = document.getElementById("modal");
+      if (!modal.classList.contains("open")) return false;
       modal.classList.remove("open");
       const rv = document.getElementById("modalReviveBtn");
       if (rv) { rv.style.display = "none"; rv.onclick = null; }
+      const adv = document.getElementById("modalAdReviveBtn");
+      if (adv) { adv.style.display = "none"; adv.onclick = null; adv.disabled = false; }
+      const note = document.getElementById("modalAdReviveNote");
+      if (note) note.textContent = "";
+      adReviveBusy = false; adReviveToken++;
       stageResolved = false; active = true; busy = false; moves = 3;
       hammerMode = false;
       if (!findHint()) ensurePlayableBoard(true);
-      spawnFloat(4, 3.5, "💖 부활!", true, "#d9342b");
-      showToast("💖 부활! 남은 이동 +3");
+      spawnFloat(4, 3.5, source === "ad" ? "📺 광고 부활!" : "💖 부활!", true, "#d9342b");
+      showToast(source === "ad" ? "📺 광고 부활! 남은 이동 +3" : "💖 부활! 남은 이동 +3");
       sfxWin(); haptic(30);
       resetCombo();
-      lastRevive = { stage: currentStage, moves, score, target: config.target };
+      lastRevive = { stage: currentStage, moves, score, target: config.target, source };
       renderItemUI(); updateHUD();
       return true;
+    }
+    // 부활권 사용: 아이템 1개를 소모하고 부활
+    function reviveContinue() {
+      if ((save.items.revive || 0) <= 0) return false;
+      if (!document.getElementById("modal").classList.contains("open")) return false;
+      save.items.revive--; persist();
+      return applyRevive("item");
     }
 
     function openStagePicker() {
@@ -3869,6 +3978,7 @@
       config = getStageConfig(currentStage);
       score = 0; moves = config.moves;
       invalidSwaps = 0; lastFeverBonus = null;
+      adReviveUsed = false; adReviveBusy = false; adReviveToken++;  // v8.4: 관문마다 광고 부활 1회 제한 초기화
       selected = null; hintPair = null; dragState = null;
       particles = []; floatTexts = [];
       busy = false; active = true;
@@ -4011,7 +4121,7 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
@@ -4220,6 +4330,7 @@
         activeTypes: (config.activeTypes || []).slice(),
         fever: feverActive, feverGauge, feverTurns, combo,
         invalidSwaps, feverBonus: lastFeverBonus ? { ...lastFeverBonus } : null,
+        adReviveUsed, adReviveBusy,
         stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
         fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
         hammerMode, items: Object.assign({}, save.items), bags: availableBags(), chestClaimedStars: save.chestClaimedStars || 0,
@@ -4256,6 +4367,7 @@
         stageResolved = false; active = true; busy = false; paradeActive = false; suppressZodiacSkill = false;
         score = 0; combo = 0; feverActive = false; feverTurns = 0; feverGauge = 0;
         invalidSwaps = 0; lastFeverBonus = null;
+        adReviveUsed = false; adReviveBusy = false; adReviveToken++;
         const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
         renderFeverUI();
         // v8.1: 검증용으로 activeTypes를 직접 지정할 수 있고, 아니면 0..typeCount-1 사용
@@ -4344,6 +4456,7 @@
       hammerMode: () => hammerMode,
       toggleHammer: () => { document.getElementById("hammerBtn").click(); return hammerMode; },
       revive: () => reviveContinue(),
+      adRevive: () => requestAdRevive(),
       lastRevive: () => (lastRevive ? Object.assign({}, lastRevive) : null),
       fusionBuff: () => fusionBuff,
       banner: () => (fusionBanner ? { text: fusionBanner.text, sub: fusionBanner.sub } : null)
