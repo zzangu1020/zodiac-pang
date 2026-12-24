@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.1" />
-  <!-- 십이지팡 v8.1: 20관문마다 새 동물 해금 + 한 판 5~7종 랜덤 출현 -->
+  <meta name="game-version" content="v8.3" />
+  <!-- 십이지팡 v8.3: 스킬 합체 시너지(각성·전설의 궁합) + 별 복주머니·부활권·떡메·무료 섞기 + 12지신 도장판(업적·칭호) -->
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
@@ -728,6 +728,124 @@
       display: block;
       filter: drop-shadow(0 1px 1px rgba(60, 38, 16, 0.3));
     }
+
+    /* ========== v8.3: 합체 시너지 · 도장판 · 복주머니 · 보조 아이템 ========== */
+    .pill-btn { position: relative; }
+    .pill-dot {
+      position: absolute; top: -4px; right: -4px;
+      width: 12px; height: 12px; border-radius: 50%;
+      background: #ee3b33; border: 2px solid #fff6e0;
+      box-shadow: 0 0 8px rgba(238, 59, 51, 0.85);
+      animation: dotPulse 0.8s ease-in-out infinite alternate;
+    }
+    @keyframes dotPulse { from { transform: scale(0.88); } to { transform: scale(1.12); } }
+    .pill-badge {
+      position: absolute; top: -7px; right: -7px;
+      min-width: 19px; height: 19px; padding: 0 4px;
+      border-radius: 999px; background: #ee3b33; color: #fff;
+      font-size: 10px; font-weight: 900; line-height: 1;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff6e0; box-shadow: 0 2px 6px rgba(160, 30, 24, 0.4);
+    }
+    .title-equip {
+      margin-top: 8px; padding: 4px 13px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff3c4 0%, #ffd45e 100%);
+      border: 2px solid #c98a12;
+      color: #6b3c14; font-size: 12.5px; font-weight: 900;
+      box-shadow: 0 3px 0 #a56a0a, 0 6px 14px rgba(60, 38, 16, 0.22);
+      letter-spacing: 0.3px;
+    }
+    .fusion-guide {
+      margin: 5px 0 0; padding: 5px 8px; border-radius: 10px;
+      background: #fff3d6; border: 1.5px dashed #e2a83c;
+      color: #7a4a12; font-size: 9.5px; font-weight: 800; line-height: 1.42;
+      text-align: left; word-break: keep-all;
+    }
+    .fusion-guide b { color: #b3266b; }
+    .tool-dock { grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .dock-btn {
+      position: relative; padding: 7px 2px; font-size: 10.5px; gap: 1px;
+      white-space: nowrap;
+    }
+    .dock-btn span.ico { font-size: 16px; }
+    .dock-btn.active {
+      background: linear-gradient(180deg, #b8ffd9 0%, #2bd08f 100%);
+      border-color: #0e8a62; color: #0b3f2f;
+      box-shadow: 0 0 0 3px rgba(43, 208, 143, 0.45), 0 4px 0 #0b6b4d;
+    }
+    .dock-btn.empty { opacity: 0.55; }
+    .dock-badge {
+      position: absolute; top: -6px; right: -4px;
+      min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; background: #e2367a; color: #fff;
+      font-size: 10px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff6e0; box-shadow: 0 2px 5px rgba(120, 20, 60, 0.35);
+    }
+    .m-btn.revive {
+      display: block; width: 100%; margin-top: 12px;
+      color: #fff;
+      background: linear-gradient(180deg, #ff8fb4 0%, #e2367a 100%);
+      border-color: #a91a52; box-shadow: 0 3px 0 #82103c;
+    }
+    .m-btn.revive:disabled {
+      opacity: 0.55; filter: grayscale(0.5);
+      background: #c9b8bf; border-color: #9a8a90; box-shadow: 0 3px 0 #7c6c72; color: #5c4d52;
+    }
+    .ach-card { max-width: 356px; max-height: 90dvh; padding: 15px 11px 11px; }
+    .ach-list {
+      display: flex; flex-direction: column; gap: 6px;
+      overflow-y: auto; flex: 1 1 auto; min-height: 0;
+      margin-top: 8px; padding: 2px; text-align: left;
+    }
+    .ach-row {
+      display: flex; align-items: center; gap: 7px;
+      padding: 6px 7px; border-radius: 14px;
+      background: #fffaf0; border: 2px solid #d8bd94;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.12);
+    }
+    .ach-row.done { border-color: #eaa52e; background: #fff6dd; }
+    .ach-row.stamped { border-color: #d6336c; background: #fff0f5; }
+    .ach-stamp {
+      flex: none; width: 36px; height: 36px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px; border: 2.5px dashed #c2a77c; background: #fff;
+      color: #7a5c42;
+    }
+    .ach-row.done .ach-stamp { border-color: #e2991e; }
+    .ach-row.stamped .ach-stamp {
+      border-style: solid; border-color: #d6336c; background: #ffe0ec;
+      color: #c2185b; font-size: 19px; font-weight: 900;
+      transform: rotate(-9deg);
+    }
+    .ach-info { flex: 1 1 auto; min-width: 0; }
+    .ach-info b { display: block; font-size: 11.5px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+    .ach-info b .ach-cond { font-size: 9.5px; font-weight: 700; color: var(--ink-soft); }
+    .ach-bar { height: 5px; border-radius: 999px; background: #e8d8bc; overflow: hidden; margin: 3px 0 2px; }
+    .ach-bar i { display: block; height: 100%; border-radius: 999px; background: linear-gradient(90deg, #25c29d 0%, #ffbe3d 100%); }
+    .ach-row.stamped .ach-bar i { background: linear-gradient(90deg, #f06292 0%, #d6336c 100%); }
+    .ach-info small { display: block; font-size: 9px; font-weight: 800; color: var(--ink-soft); line-height: 1.25; }
+    .ach-btn {
+      flex: none; padding: 7px 8px; min-width: 58px;
+      border-radius: 10px; font-size: 10.5px; font-weight: 900;
+      border: 2px solid #b98b55; background: #fff9ee; color: var(--ink);
+      box-shadow: 0 2px 0 #8a6235; cursor: pointer; white-space: nowrap;
+    }
+    .ach-btn:active { transform: translateY(2px); box-shadow: none; }
+    .ach-btn.disabled { opacity: 0.5; cursor: default; }
+    .ach-btn.stamp { background: linear-gradient(180deg, #ffe285 0%, #f5b332 100%); border-color: #c27c10; box-shadow: 0 2px 0 #9e5f04; color: #5a3400; }
+    .ach-btn.equip { background: #fffaf0; border-color: #9db8c9; color: #37576b; box-shadow: 0 2px 0 #7d99ab; }
+    .ach-btn.equip.on { background: linear-gradient(180deg, #62e0bd 0%, #19a98c 100%); border-color: #0e7c59; color: #fff; box-shadow: 0 2px 0 #0a5e43; }
+    .chest-result {
+      margin-top: 10px; padding: 10px 8px; border-radius: 14px;
+      background: linear-gradient(180deg, #fff7d6 0%, #ffe7a6 100%);
+      border: 2px solid #e2a83c; color: #6b3c14;
+      font-size: 13.5px; font-weight: 900;
+      animation: chestPop 0.35s cubic-bezier(0.22, 1.4, 0.36, 1);
+    }
+    .chest-gift { font-size: 22px; margin-right: 4px; }
+    @keyframes chestPop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   </style>
 </head>
 <body>
@@ -740,6 +858,7 @@
       <div class="title-badge">十二支神 · 퍼즐</div>
       <h1 class="title-logo">십이지팡</h1>
       <div class="title-sub">총 300관문 · 20관문마다 새 동물 해금</div>
+      <div id="titleEquipBadge" class="title-equip" style="display:none;"></div>
     </div>
 
     <div class="mascot-group">
@@ -758,6 +877,8 @@
         <button id="introStageBtn" class="pill-btn">1관문 · ⭐ 0</button>
         <button id="ruleBtn" class="pill-btn">게임 규칙</button>
         <button id="introSkillBtn" class="pill-btn">📖 스킬 도감</button>
+        <button id="achBtn" class="pill-btn">🏆 도장판<span id="achDot" class="pill-dot" style="display:none;"></span></button>
+        <button id="chestBtn" class="pill-btn">🎁 복주머니<span id="chestBadge" class="pill-badge" style="display:none;">0</span></button>
       </div>
     </div>
   </section>
@@ -823,7 +944,8 @@
 
     <div class="tool-dock">
       <button id="hintBtn" class="dock-btn accent"><span class="ico">💡</span>힌트</button>
-      <button id="shuffleBtn" class="dock-btn"><span class="ico">🔀</span>섞기 -1</button>
+      <button id="shuffleBtn" class="dock-btn"><span class="ico">🔀</span><span id="shuffleLabel">섞기 -1</span><span id="shuffleBadge" class="dock-badge" style="display:none;">1</span></button>
+      <button id="hammerBtn" class="dock-btn"><span class="ico">🔨</span>떡메<span id="hammerBadge" class="dock-badge" style="display:none;">1</span></button>
       <button id="restartBtn" class="dock-btn"><span class="ico">↻</span>재도전</button>
       <button id="stagesBtn" class="dock-btn"><span class="ico">🗺️</span>관문</button>
     </div>
@@ -835,6 +957,7 @@
       <h2 id="modalTitle">안내</h2>
       <div id="modalStars" class="modal-stars">⭐⭐⭐</div>
       <p id="modalDesc" class="modal-desc"></p>
+      <button id="modalReviveBtn" class="m-btn revive" style="display:none;"></button>
       <div class="modal-actions">
         <button id="modalSubBtn" class="m-btn">닫기</button>
         <button id="modalMainBtn" class="m-btn primary">확인</button>
@@ -860,9 +983,36 @@
       <h2>📖 12지신 스킬 도감</h2>
       <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 · T/L 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />피버 타임에 들어갈 때도 보너스 스킬 타일 1개가 깜짝 등장!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.</p>
       <p id="skillProgress" class="skill-progress"></p>
+      <p id="fusionGuide" class="fusion-guide"></p>
       <div id="skillGrid" class="skill-grid"></div>
       <div class="modal-actions">
         <button id="skillCloseBtn" class="m-btn primary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v8.3: 12지신 도장판 (업적 & 칭호) -->
+  <div id="achModal" class="modal">
+    <div class="modal-card ach-card">
+      <h2>🏆 12지신 도장판</h2>
+      <p id="achSummary" class="skill-progress"></p>
+      <div id="achList" class="ach-list"></div>
+      <div class="modal-actions">
+        <button id="achCloseBtn" class="m-btn primary">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v8.3: 별 누적 복주머니 -->
+  <div id="chestModal" class="modal">
+    <div class="modal-card">
+      <h2>🎁 별 복주머니</h2>
+      <div id="chestStars" class="modal-stars">⭐ 0</div>
+      <p id="chestDesc" class="modal-desc"></p>
+      <div id="chestResult" class="chest-result" style="display:none;"></div>
+      <div class="modal-actions">
+        <button id="chestCloseBtn" class="m-btn">닫기</button>
+        <button id="chestOpenBtn" class="m-btn primary">열기</button>
       </div>
     </div>
   </div>
@@ -905,7 +1055,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.2";
+    const GAME_VERSION = "v8.3";
     // v8.1: 20관문마다 1종씩 해금(1~19: 5종 … 140~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     const UNLOCK_STEP = 20;
     const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
@@ -923,6 +1073,23 @@
       { animal: "개", name: "보물 파기", glyph: "⛏", desc: "가로·세로·회오리 중 2개를 무작위로 뽑아 동시 발동!" },
       { animal: "돼지", name: "황금 복돼지", glyph: "💰", desc: "남은 이동 +2! 주변 십자 5칸을 황금 점수 2배로 폭발!" }
     ];
+
+    // ===== v8.3: 동물 고유 스킬 합체 시너지 =====
+    // 5매치 스킬 타일 두 개를 서로 스왑하면 '합체'! 같은 동물끼리는 '각성'(2배 강화), 아래 5쌍은 '전설의 궁합'.
+    const LEGENDARY_FUSIONS = {
+      "2-4": { name: "용호상박", sub: "십자 3줄 + 중앙 3×3 대폭발!" },
+      "0-1": { name: "성실 콤비", sub: "방해칸 우선 10칸 갉아먹기 + 2줄 밀기!" },
+      "3-6": { name: "폭풍 질주", sub: "가로·세로 십자 통일 후 동시 폭발!" },
+      "10-11": { name: "복덩이 발굴", sub: "남은 이동 +3 + 가로·세로·회오리 3종 동시 발동!" },
+      "5-9": { name: "새벽 휘감기", sub: "최다 동물 2종 전체 삭제 + 얼음 최대 6칸 약화!" }
+    };
+    function fusionComboOf(t1, t2) {
+      if (t1 === t2) return { kind: "awaken", a: t1, b: t2, name: skillsOf(t1).animal + " 각성", banner: skillsOf(t1).animal + " 각성!", sub: "같은 스킬 2배 강화!" };
+      const key = Math.min(t1, t2) + "-" + Math.max(t1, t2);
+      const L = LEGENDARY_FUSIONS[key];
+      if (L) return { kind: "legendary", a: t1, b: t2, name: L.name, banner: L.name + "!", sub: L.sub };
+      return { kind: "synergy", a: t1, b: t2, name: "합체", banner: `${skillsOf(t1).animal} × ${skillsOf(t2).animal} 합체!`, sub: "합체 점수 ×1.5 · 피버 +25" };
+    }
 
     // ===== 사운드 엔진 (효과음 + 전통 5음계 절차적 BGM) =====
     let soundOn = localStorage.getItem("zodiac_pang_sound") !== "0";
@@ -1171,17 +1338,39 @@
     }
 
     // 저장 데이터
+    function defaultStats() {
+      return { byType: new Array(12).fill(0), fusions: 0, legendary: 0, awakenings: 0, iceBroken: 0, maxCombo: 0 };
+    }
+    function defaultItems() { return { revive: 1, hammer: 1, freeShuffle: 1 }; }
     function loadSave() {
       try {
         const d = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("zodiac_pang_canvas_v2") || localStorage.getItem("zodiac_pang_canvas_v1") || "{}");
+        const ds = d.stats && typeof d.stats === "object" ? d.stats : {};
+        const stats = defaultStats();
+        stats.byType = Array.from({ length: 12 }, (_, i) => Math.max(0, Math.floor(Number(ds.byType && ds.byType[i]) || 0)));
+        stats.fusions = Math.max(0, Math.floor(Number(ds.fusions) || 0));
+        stats.legendary = Math.max(0, Math.floor(Number(ds.legendary) || 0));
+        stats.awakenings = Math.max(0, Math.floor(Number(ds.awakenings) || 0));
+        stats.iceBroken = Math.max(0, Math.floor(Number(ds.iceBroken) || 0));
+        stats.maxCombo = Math.max(0, Math.floor(Number(ds.maxCombo) || 0));
+        const di = d.items && typeof d.items === "object" ? d.items : null;
+        const items = di ? {
+          revive: Math.max(0, Math.floor(Number(di.revive) || 0)),
+          hammer: Math.max(0, Math.floor(Number(di.hammer) || 0)),
+          freeShuffle: Math.max(0, Math.floor(Number(di.freeShuffle) || 0))
+        } : defaultItems();
+        const da = d.ach && typeof d.ach === "object" ? d.ach : {};
         return {
           unlocked: Math.max(1, Math.min(MAX_STAGE, d.unlocked || 1)),
           stars: d.stars && typeof d.stars === "object" ? d.stars : {},
           hearts: typeof d.hearts === "number" ? Math.max(0, Math.min(MAX_HEARTS, d.hearts)) : MAX_HEARTS,
-          lastHeartAt: d.lastHeartAt || Date.now()
+          lastHeartAt: d.lastHeartAt || Date.now(),
+          items, chestClaimedStars: Math.max(0, Math.floor(Number(d.chestClaimedStars) || 0)),
+          stats,
+          ach: { claimed: (da.claimed && typeof da.claimed === "object") ? da.claimed : {}, title: typeof da.title === "string" ? da.title : null }
         };
       } catch {
-        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now() };
+        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), ach: { claimed: {}, title: null } };
       }
     }
     let save = loadSave();
@@ -1371,6 +1560,13 @@
     let stageResolved = false;
     let paradeActive = false;
     let paradeSkip = false;
+    // v8.3: 합체 시너지 · 도장판 · 보조 아이템 상태
+    let hammerMode = false;
+    let fusionBuff = 1;          // 합체 중 점수 배율(×1.5)
+    let fusionBanner = null;     // 합체 배너 {text, sub, t0, dur}
+    let lastFusion = null;       // 마지막 합체 기록(검증용)
+    let lastHammer = null;       // 마지막 떡메 기록(검증용)
+    let lastRevive = null;       // 마지막 부활 기록(검증용)
 
     // v8: 12지신 고유 5매치 스킬 상태
     let zodiacQueue = [];          // 같은 웨이브에서 발동 대기 중인 5매치 스킬 타일 {r,c,type}
@@ -1428,6 +1624,40 @@
 
     function updateProgressUI() {
       document.getElementById("introStageBtn").textContent = `${save.unlocked}관문 · ⭐ ${getTotalStars()}`;
+      renderMetaUI();
+    }
+
+    // v8.3: 보조 아이템 UI (떡메 · 무료 섞기 배지) + 타이틀 알림 점(복주머니 · 도장판 · 칭호)
+    function renderItemUI() {
+      const hb = document.getElementById("hammerBadge");
+      if (hb) { hb.textContent = String(save.items.hammer || 0); hb.style.display = (save.items.hammer || 0) > 0 ? "flex" : "none"; }
+      const hammerBtn = document.getElementById("hammerBtn");
+      if (hammerBtn) {
+        hammerBtn.classList.toggle("active", hammerMode);
+        hammerBtn.classList.toggle("empty", (save.items.hammer || 0) <= 0);
+        hammerBtn.setAttribute("aria-pressed", hammerMode ? "true" : "false");
+      }
+      const sl = document.getElementById("shuffleLabel"), sb = document.getElementById("shuffleBadge");
+      if (sl) sl.textContent = (save.items.freeShuffle || 0) > 0 ? "무료 섞기" : "섞기 -1";
+      if (sb) { sb.textContent = String(save.items.freeShuffle || 0); sb.style.display = (save.items.freeShuffle || 0) > 0 ? "flex" : "none"; }
+    }
+    function availableBags() {
+      const earned = Math.floor(getTotalStars() / 15);
+      const claimed = Math.floor((save.chestClaimedStars || 0) / 15);
+      return Math.max(0, earned - claimed);
+    }
+    function renderMetaUI() {
+      renderItemUI();
+      const cb = document.getElementById("chestBadge");
+      if (cb) { const n = availableBags(); cb.textContent = String(n); cb.style.display = n > 0 ? "flex" : "none"; }
+      const dot = document.getElementById("achDot");
+      if (dot) dot.style.display = unclaimedCount() > 0 ? "block" : "none";
+      const tb = document.getElementById("titleEquipBadge");
+      if (tb) {
+        const a = save.ach && save.ach.title ? ACHIEVEMENTS.find(x => x.id === save.ach.title) : null;
+        if (a) { tb.style.display = "inline-block"; tb.textContent = `🏅 칭호 · ${a.title}`; }
+        else tb.style.display = "none";
+      }
     }
 
     // v8.1: 인게임 서브 정보 — 이번 판에 실제로 등장하는 동물 미니 아이콘
@@ -1600,6 +1830,7 @@
     // 한 수가 성공적으로 점수를 냈을 때: 콤보 증가, 3콤보 이상 팝업·미세 흔들림, 피버 게이지 충전/지속
     function onMoveScored(chainCount = 1) {
       combo++;
+      if (combo > (save.stats.maxCombo || 0)) { save.stats.maxCombo = combo; persist(); }
       if (combo >= 3) {
         spawnFloat(2.0, 3.5, comboPraise(combo), true, "#e8560f");
         shakeBoard();
@@ -1799,6 +2030,8 @@
 
       // v8: 스킬명 팝업 배너
       drawSkillPopup(now);
+      // v8.3: 합체 배너
+      drawFusionBanner(now);
 
       rafId = requestAnimationFrame(renderFrame);
     }
@@ -1825,7 +2058,7 @@
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!dragState || dragState.triggered || busy || !active) return;
+      if (!dragState || dragState.triggered || busy || !active || hammerMode) return;
       const rect = canvas.getBoundingClientRect();
       const dx = (e.clientX - rect.left) - dragState.startX;
       const dy = (e.clientY - rect.top) - dragState.startY;
@@ -1843,6 +2076,12 @@
 
     canvas.addEventListener("pointerup", () => {
       if (!dragState) return;
+      if (hammerMode) {
+        const up = { r: dragState.r, c: dragState.c };
+        dragState = null;
+        if (!busy && active) useHammer(up.r, up.c);
+        return;
+      }
       if (!dragState.triggered && !busy && active) {
         const up = { r: dragState.r, c: dragState.c };
         const tappedTile = grid[up.r] && grid[up.r][up.c];
@@ -1902,6 +2141,57 @@
       } finally {
         busy = false;
       }
+    }
+
+    // v8.3: 떡메 — 선택한 1칸을 이동 소모 없이 깨는다 (얼음 2겹이면 1겹 감소)
+    async function useHammer(r, c) {
+      if (busy || !active || paradeActive || stageResolved) return false;
+      if ((save.items.hammer || 0) <= 0) { showToast("🔨 떡메가 없어요! 복주머니에서 획득"); hammerMode = false; renderItemUI(); return false; }
+      const cell = grid[r] && grid[r][c];
+      if (!cell) return false;
+      busy = true; hintPair = null; selected = null; hammerMode = false;
+      try {
+        save.items.hammer--; persist(); renderItemUI();
+        haptic(26); sfxSpecial();
+        pushSkillFx({ kind: "hammer", dur: 480, r, c });
+        if (cell.ice > 0) {
+          cell.ice--; addIceBroken(1);
+          cell.scale = 1.24;
+          spawnParticles(r, c, "#7fd4ff", 10);
+          spawnFloat(r, c, "🔨 얼음 격파!", false, "#0d6291");
+          showToast("🔨 떡메! 얼음 1겹 격파 (이동 소모 0)");
+          await wait(220);
+          lastHammer = { r, c, mode: "ice", iceLeft: cell.ice, iceBroken: save.stats.iceBroken };
+          updateHUD();
+          persist();
+        } else {
+          spawnParticles(r, c, ZODIAC_COLORS[cell.type] || "#ffbe3d", 12);
+          cell.scale = 1.3; cell.alpha = 0.25;
+          await wait(90);
+          grid[r][c] = null;
+          applyGravityAndRefill();
+          updateHUD();
+          await wait(160);
+          // 떡메로 무너진 뒤 연쇄 매치 처리 (이동 소모 없음)
+          let chain = 1, guard = 0;
+          while (guard++ < 15) {
+            const next = findMatches();
+            if (!next.horiz.length && !next.vert.length && !next.squares.length) break;
+            await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain, next.squares);
+            chain++;
+          }
+          ensurePlayableBoard(true);
+          lastHammer = { r, c, mode: "remove", chain: chain - 1, movesAfter: moves };
+          showToast("🔨 떡메! 칸 격파 (이동 소모 0)");
+          updateHUD();
+          persist();
+          await checkEnd();
+        }
+      } finally {
+        busy = false;
+        renderItemUI();
+      }
+      return true;
     }
 
     // 매치3 로직
@@ -2086,12 +2376,13 @@
     }
 
     // 12종 고유 스킬 실행. triggerSpecial이 퀸에 넣은 {r,c,type}을 받아 발동한다.
-    async function executeZodiacSkill(ev, chain) {
+    async function executeZodiacSkill(ev, chain, inFusion = false) {
       const type = ev.type, ar = ev.r, ac = ev.c;
       const sk = skillsOf(type);
       const cs = cellPx();
       skillStats.activated++;
       skillStats.byType[type] = (skillStats.byType[type] || 0) + 1;
+      if (!inFusion) { bumpSkillStat(type); persist(); }
       lastSkill = { type, animal: sk.animal, name: sk.name, anchor: { r: ar, c: ac }, targets: [], meta: {} };
       showSkillPopup(type, "");
       sfxSkill(type);
@@ -2320,7 +2611,7 @@
         pushSkillFx({ kind: "rooster", dur: 640, r: ar, c: ac });
         spawnFloat(ar, ac, "꼬끼오!", true, "#c0261c");
         await swait(240);
-        for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; t.scale = 1.22; } }
+        for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; addIceBroken(1); t.scale = 1.22; } }
         for (const p of targets) addHit(p.r, p.c);
         updateHUD();
         await resolveHits(hits, [], chain);
@@ -2615,9 +2906,96 @@
             ctx.arc(x + Math.cos(a) * d2, y + Math.sin(a) * d2, Math.max(2, cs0 * 0.065), 0, Math.PI * 2);
             ctx.fill();
           }
+        } else if (fx.kind === "fusion") {
+          // v8.3: 합체 번쩍 링 + 별 반짝이
+          const x = PAD + (fx.c + 0.5) * cs, y = PAD + (fx.r + 0.5) * cs;
+          const q = Math.min(1, p * 1.15);
+          ctx.strokeStyle = `rgba(255, 214, 92, ${0.95 * (1 - q)})`;
+          ctx.lineWidth = Math.max(3, cs * 0.12 * (1 - q) + 1.5);
+          ctx.beginPath(); ctx.arc(x, y, cs * (0.3 + q * 2.9), 0, Math.PI * 2); ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 110, 190, ${0.85 * (1 - q)})`;
+          ctx.lineWidth = Math.max(2, cs * 0.07 * (1 - q) + 1);
+          ctx.beginPath(); ctx.arc(x, y, cs * (0.2 + q * 2.1), 0, Math.PI * 2); ctx.stroke();
+          const seed = fx.seed || 0;
+          for (let k = 0; k < 10; k++) {
+            const a = (Math.PI * 2 * k) / 10 + seed;
+            const d = cs * (0.35 + q * (1.5 + (k % 3) * 0.5));
+            ctx.fillStyle = `rgba(255, 246, 190, ${0.95 * (1 - q)})`;
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, Math.max(2, cs * 0.085 * (1 - q * 0.5)), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (fx.kind === "hammer") {
+          // v8.3: 떡메 한 방 — 짧은 충격 별 모양
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          const q = Math.min(1, p * 1.1);
+          ctx.strokeStyle = `rgba(255, 140, 60, ${0.95 * (1 - q)})`;
+          ctx.lineWidth = Math.max(2.5, cs0 * 0.09);
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8 + 0.2;
+            const r1 = cs0 * (0.18 + q * 0.55), r2 = cs0 * (0.34 + q * 0.95);
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * r1, y + Math.sin(a) * r1);
+            ctx.lineTo(x + Math.cos(a) * r2, y + Math.sin(a) * r2);
+            ctx.stroke();
+          }
+          ctx.strokeStyle = `rgba(255, 232, 150, ${0.9 * (1 - q)})`;
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, cs0 * (0.2 + q * 0.85), 0, Math.PI * 2); ctx.stroke();
         }
         ctx.restore();
       }
+    }
+
+    // v8.3: 합체 배너 — 굵은 한글 배너(용호상박! · 호랑이 각성! · 시너지!)
+    function drawFusionBanner(now) {
+      if (!fusionBanner) return;
+      const el = now - fusionBanner.t0;
+      if (el < 0) return;
+      if (el > fusionBanner.dur) { fusionBanner = null; return; }
+      const p = el / fusionBanner.dur;
+      const inP = Math.min(1, el / 180);
+      const outP = p > 0.82 ? (p - 0.82) / 0.18 : 0;
+      const alpha = inP * (1 - outP);
+      const scale = 0.7 + 0.3 * Math.min(1, el / 190) + outP * 0.1;
+      const text = fusionBanner.text, sub = fusionBanner.sub || "";
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(boardSizePx / 2, boardSizePx * 0.44);
+      ctx.scale(scale, scale);
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      const fontTitle = "900 30px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      ctx.font = fontTitle;
+      const w = Math.min(boardSizePx - 20, ctx.measureText(text).width + 70);
+      const grd = ctx.createLinearGradient(-w / 2, 0, w / 2, 0);
+      grd.addColorStop(0, "rgba(70, 18, 96, 0)");
+      grd.addColorStop(0.5, "rgba(70, 18, 96, 0.88)");
+      grd.addColorStop(1, "rgba(70, 18, 96, 0)");
+      ctx.fillStyle = grd;
+      ctx.fillRect(-w / 2, -34, w, sub ? 74 : 62);
+      ctx.strokeStyle = "#4a164f";
+      ctx.lineWidth = 11;
+      ctx.strokeText(text, 0, -4);
+      ctx.strokeStyle = "#ffe48a";
+      ctx.lineWidth = 4;
+      ctx.strokeText(text, 0, -4);
+      const tg = ctx.createLinearGradient(0, -22, 0, 16);
+      tg.addColorStop(0, "#fffbe6");
+      tg.addColorStop(0.55, "#ffd95e");
+      tg.addColorStop(1, "#ffa62e");
+      ctx.fillStyle = tg;
+      ctx.fillText(text, 0, -4);
+      if (sub) {
+        ctx.font = "800 12px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+        ctx.strokeStyle = "#4a164f";
+        ctx.lineWidth = 5;
+        ctx.strokeText(sub, 0, 25);
+        ctx.fillStyle = "#fff4c2";
+        ctx.fillText(sub, 0, 25);
+      }
+      ctx.restore();
     }
 
     function drawSkillPopup(now) {
@@ -2718,6 +3096,484 @@
       ctx.restore();
     }
 
+    // ===== v8.3: 스킬 합체 시너지 엔진 =====
+    function bumpSkillStat(type) {
+      if (!save.stats.byType) save.stats.byType = new Array(12).fill(0);
+      save.stats.byType[type] = (save.stats.byType[type] || 0) + 1;
+    }
+    function addIceBroken(n = 1) {
+      save.stats.iceBroken = (save.stats.iceBroken || 0) + n;
+      persist();
+    }
+    function countSessionSkill(type, n = 1) {
+      skillStats.activated += n;
+      skillStats.byType[type] = (skillStats.byType[type] || 0) + n;
+    }
+    function lineCellsOf(kind) {
+      const arr = [];
+      if (kind < SIZE) for (let c = 0; c < SIZE; c++) arr.push({ r: kind, c });
+      else if (kind < SIZE * 2) { const cc0 = kind - SIZE; for (let r = 0; r < SIZE; r++) arr.push({ r, c: cc0 }); }
+      else if (kind === SIZE * 2) for (let i = 0; i < SIZE; i++) arr.push({ r: i, c: i });
+      else for (let i = 0; i < SIZE; i++) arr.push({ r: i, c: SIZE - 1 - i });
+      return arr;
+    }
+    // 행/열 하나를 밀 때 가장 매치가 많이 생기는 방향·칸 수를 고른다 (소 스킬 공용)
+    function bestShiftFor(axis, idx) {
+      const base = typeMatrix();
+      const baseMatched = matchCellsOnTypes(base);
+      const opts = [];
+      for (const amt of [1, 2]) for (const dir of [1, -1]) opts.push({ axis, idx, dir, amt });
+      for (const o of opts) {
+        const T = base.map(row => row.slice());
+        const sh = ((o.dir * o.amt) % SIZE + SIZE) % SIZE;
+        if (o.axis === "row") { const row = T[o.idx].slice(); for (let i = 0; i < SIZE; i++) T[o.idx][(i + sh) % SIZE] = row[i]; }
+        else { const col = []; for (let r = 0; r < SIZE; r++) col.push(T[r][o.idx]); for (let i = 0; i < SIZE; i++) T[(i + sh) % SIZE][o.idx] = col[i]; }
+        const mm = matchCellsOnTypes(T);
+        let gained = 0;
+        for (const k of mm) if (!baseMatched.has(k)) gained++;
+        o.gained = gained;
+      }
+      const good = opts.filter(o => o.gained > 0);
+      return good.length ? good[Math.floor(Math.random() * good.length)] : opts[Math.floor(Math.random() * opts.length)];
+    }
+    function collectCrossUnified(ar, ac) {
+      const cells = [];
+      for (let c = 0; c < SIZE; c++) if (grid[ar][c]) cells.push({ r: ar, c });
+      for (let r = 0; r < SIZE; r++) if (r !== ar && grid[r][ac]) cells.push({ r, c: ac });
+      return cells;
+    }
+    // 가로·세로 십자를 가장 많은 동물 1종으로 통일 (말 스킬 공용)
+    function unifyCross(ar, ac) {
+      const cells = collectCrossUnified(ar, ac);
+      const counts = new Map();
+      for (const p of cells) {
+        const t = grid[p.r][p.c];
+        if (!t || t.special) continue;
+        counts.set(t.type, (counts.get(t.type) || 0) + 1);
+      }
+      let unified = randType(), best = -1;
+      for (const [k, v] of counts) if (v > best) { best = v; unified = k; }
+      let changed = 0, unifiedCount = 0, skipped = 0;
+      for (const p of cells) {
+        const t = grid[p.r][p.c];
+        if (!t) continue;
+        if (t.special) { skipped++; continue; }
+        if (t.type !== unified) changed++;
+        t.type = unified; t.scale = 1.26;
+        unifiedCount++;
+      }
+      return { unified, changed, skipped, unifiedCount, total: cells.length };
+    }
+    // 최다 동물 2종 전체 삭제 + 얼음 최대 6칸 약화 (닭 각성 · 새벽 휘감기 공용)
+    async function roosterDoubleEffect(meta, snap, addHit, addBase, ar, ac) {
+      const counts = new Array(12).fill(0);
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c]) counts[grid[r][c].type]++;
+      const pool = (activeTypeList() || Array.from({ length: Math.max(1, config.typeCount) }, (_, i) => i)).slice();
+      pool.sort((a, b) => (counts[b] - counts[a]) || (a - b));
+      const top = pool.slice(0, Math.min(2, pool.length));
+      const iceCells = [];
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        const t = grid[r][c];
+        if (t && t.ice > 0 && top.indexOf(t.type) < 0) iceCells.push({ r, c });
+      }
+      iceCells.sort((a, b) => grid[b.r][b.c].ice - grid[a.r][a.c].ice);
+      const weak = iceCells.slice(0, 6);
+      const targets = [];
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && top.indexOf(grid[r][c].type) >= 0) targets.push({ r, c });
+      meta.bestTypes = top.slice(); meta.bestCounts = top.map(t => counts[t]); meta.bestCount = targets.length;
+      meta.iceWeak = weak.map(p => ({ r: p.r, c: p.c, ice: grid[p.r][p.c].ice })); meta.iceBefore = countRemainingIce();
+      pushSkillFx({ kind: "rooster", dur: 700, r: ar, c: ac });
+      spawnFloat(ar, ac, "꼬끼오!", true, "#c0261c");
+      await swait(260);
+      for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; addIceBroken(1); t.scale = 1.22; } }
+      addBase();
+      for (const p of targets) addHit(p.r, p.c);
+      updateHUD();
+      return snap(targets);
+    }
+
+    // 5매치 스킬 타일 2개를 서로 스왑했을 때의 합체 실행 (한 번의 스왑으로 둘 다 예외 0으로 실행)
+    async function executeFusion(pa, pb, chain = 1) {
+      const tileA = grid[pa.r] && grid[pa.r][pa.c];
+      const tileB = grid[pb.r] && grid[pb.r][pb.c];
+      if (!tileA || !tileB) return;
+      const ta = tileA.type, tb = tileB.type;
+      tileA.special = null; tileB.special = null; // 합체 타일 2개는 소모
+      const info = fusionComboOf(ta, tb);
+      const midR = (pa.r + pb.r) / 2, midC = (pa.c + pb.c) / 2;
+      const ar = pa.r, ac = pa.c;
+      // 통계(도장판)
+      save.stats.fusions = (save.stats.fusions || 0) + 1;
+      if (info.kind === "awaken") save.stats.awakenings = (save.stats.awakenings || 0) + 1;
+      if (info.kind === "legendary") save.stats.legendary = (save.stats.legendary || 0) + 1;
+      bumpSkillStat(ta); bumpSkillStat(tb);
+      if (info.kind !== "synergy") { countSessionSkill(ta, 1); countSessionSkill(tb, 1); }
+      persist();
+      lastFusion = {
+        kind: info.kind, a: ta, b: tb, aAnimal: skillsOf(ta).animal, bAnimal: skillsOf(tb).animal,
+        name: info.name || null, banner: info.banner, sub: info.sub || "",
+        mid: { r: midR, c: midC }, anchor: { r: ar, c: ac },
+        targets: [], meta: {}, scoreBefore: score, movesBefore: moves, feverBefore: feverGauge, feverActiveBefore: feverActive
+      };
+      const meta = lastFusion.meta;
+      const snap = (list) => list.map(p => { const t = grid[p.r] && grid[p.r][p.c]; return { r: p.r, c: p.c, type: t ? t.type : -1, ice: t ? t.ice : -1, special: t ? (t.special || "") : "" }; });
+      const visited = new Set();
+      let hits = [];
+      const addHit = (rr, cc) => { hits.push(...triggerSpecial(rr, cc, visited)); };
+      const baseCells = [{ r: pa.r, c: pa.c }, { r: pb.r, c: pb.c }];
+      const addBase = () => { for (const p of baseCells) addHit(p.r, p.c); };
+
+      // 공통 시너지: 합체 점수 ×1.5 · 피버 게이지 +25 · 합체 광채 링 + 굵은 배너
+      fusionBuff = 1.5;
+      addFeverGauge(25);
+      pushSkillFx({ kind: "fusion", dur: 780, r: midR, c: midC, seed: Math.random() * 6.28 });
+      fusionBanner = { text: info.banner, sub: info.sub || "", t0: performance.now(), dur: 1400 * skillTimingMult };
+      spawnFloat(midR, Math.max(0.4, midR - 0.9), info.banner, true, "#c2185b");
+      sfxSpecial(); sfxFever(); haptic(34);
+      showToast(info.banner + (info.kind === "synergy" ? " 점수 ×1.5 · 피버 +25" : " 시너지! 점수 ×1.5 · 피버 +25"));
+      await swait(220);
+
+      try {
+        if (info.kind === "synergy") {
+          // 기본 합체: 두 동물의 고유 스킬을 모두 발동
+          meta.effect = "두 스킬 모두 발동";
+          await executeZodiacSkill({ r: pa.r, c: pa.c, type: ta }, chain, true);
+          await executeZodiacSkill({ r: pb.r, c: pb.c, type: tb }, chain, true);
+          hits = [];
+          addBase();
+          await resolveHits(hits, [], chain);
+        } else if (info.kind === "awaken") {
+          // ===== 같은 동물 각성: 스킬 2배 강화 =====
+          const T = ta;
+          if (T === 0) {
+            // 쥐 각성: 방해칸 우선 12칸 갉아먹기
+            const prio = [], norm = [];
+            for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+              const t = grid[r][c];
+              if (!t || (r === pa.r && c === pa.c) || (r === pb.r && c === pb.c)) continue;
+              if (t.ice > 0 || t.special) prio.push({ r, c }); else norm.push({ r, c });
+            }
+            shuffleArr(prio); shuffleArr(norm);
+            const targets = [...prio, ...norm].slice(0, 12);
+            meta.priorityCount = prio.length; meta.picked = targets.length;
+            lastFusion.targets = snap(targets);
+            const start = cellCenter(ar, ac);
+            pushSkillFx({ kind: "nibble", dur: 620, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
+            await swait(260);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 1) {
+            // 소 각성: 2줄 밀기 (가로 1줄 + 세로 1줄)
+            const rShift = bestShiftFor("row", ar), cShift = bestShiftFor("col", ac);
+            meta.shifts = [Object.assign({}, rShift), Object.assign({}, cShift)];
+            hits = []; addBase();
+            await resolveHits(hits, [], chain);
+            pushSkillFx({ kind: "shift", dur: 640, axis: "row", idx: rShift.idx, dir: rShift.dir, amt: rShift.amt });
+            await swait(140);
+            applyCyclicShift(rShift);
+            await swait(260);
+            pushSkillFx({ kind: "shift", dur: 640, axis: "col", idx: cShift.idx, dir: cShift.dir, amt: cShift.amt });
+            await swait(140);
+            applyCyclicShift(cShift);
+            await swait(420);
+          } else if (T === 2) {
+            // 호랑이 각성: X자 대각선 양방향 총 6줄
+            const d0 = ar - ac, s0 = ar + ac;
+            const seen = new Set(), targets = [];
+            for (const d of [d0 - 1, d0, d0 + 1]) for (let r = 0; r < SIZE; r++) { const c = r - d; if (c >= 0 && c < SIZE && grid[r][c] && !seen.has(r + "," + c)) { seen.add(r + "," + c); targets.push({ r, c }); } }
+            for (const s of [s0 - 1, s0, s0 + 1]) for (let r = 0; r < SIZE; r++) { const c = s - r; if (c >= 0 && c < SIZE && grid[r][c] && !seen.has(r + "," + c)) { seen.add(r + "," + c); targets.push({ r, c }); } }
+            meta.diagMain = [d0 - 1, d0, d0 + 1]; meta.diagAnti = [s0 - 1, s0, s0 + 1]; meta.lines = 6;
+            lastFusion.targets = snap(targets);
+            const lines = [];
+            for (const d of [d0 - 1, d0, d0 + 1]) { const r0 = Math.max(0, d), c0 = r0 - d, r1 = Math.min(SIZE - 1, SIZE - 1 + d), c1 = r1 - d; lines.push({ x1: cellCenter(r0, c0).x, y1: cellCenter(r0, c0).y, x2: cellCenter(r1, c1).x, y2: cellCenter(r1, c1).y }); }
+            for (const s of [s0 - 1, s0, s0 + 1]) { const r0 = Math.max(0, s - (SIZE - 1)), c0 = s - r0, r1 = Math.min(SIZE - 1, s), c1 = s - r1; lines.push({ x1: cellCenter(r0, c0).x, y1: cellCenter(r0, c0).y, x2: cellCenter(r1, c1).x, y2: cellCenter(r1, c1).y }); }
+            pushSkillFx({ kind: "claw", dur: 680, lines });
+            spawnFloat(ar, ac, "X자 6줄!", true, "#e0410f");
+            await swait(280);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 3) {
+            // 토끼 각성: 십자 두 겹(폭 확장) — 인접 행·열까지 4줄
+            const r2 = ar + 1 < SIZE ? ar + 1 : ar - 1;
+            const c2 = ac + 1 < SIZE ? ac + 1 : ac - 1;
+            const seen = new Set(), targets = [];
+            const pushC = (r, c) => { if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return; const k = r + "," + c; if (seen.has(k) || !grid[r][c]) return; seen.add(k); targets.push({ r, c }); };
+            for (let c = 0; c < SIZE; c++) { pushC(ar, c); pushC(r2, c); }
+            for (let r = 0; r < SIZE; r++) { pushC(r, ac); pushC(r, c2); }
+            meta.rows = [ar, r2]; meta.cols = [ac, c2];
+            lastFusion.targets = snap(targets);
+            pushSkillFx({ kind: "cross", dur: 600, r: ar, c: ac });
+            pushSkillFx({ kind: "cross", dur: 600, r: r2, c: c2 });
+            spawnFloat(ar, ac, "쌍십자!", true, "#d9468a");
+            await swait(240);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 4) {
+            // 용 각성: 3×3 두 곳 동시 폭발
+            const c1 = { r: 1 + Math.floor(Math.random() * (SIZE - 2)), c: 1 + Math.floor(Math.random() * (SIZE - 2)) };
+            let c2 = { r: 1 + Math.floor(Math.random() * (SIZE - 2)), c: 1 + Math.floor(Math.random() * (SIZE - 2)) };
+            let tries = 0;
+            while (tries++ < 30 && Math.abs(c2.r - c1.r) <= 1 && Math.abs(c2.c - c1.c) <= 1) { c2 = { r: 1 + Math.floor(Math.random() * (SIZE - 2)), c: 1 + Math.floor(Math.random() * (SIZE - 2)) }; }
+            const seen = new Set(), targets = [];
+            for (const center of [c1, c2]) for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+              const rr = center.r + dr, cc = center.c + dc, k = rr + "," + cc;
+              if (grid[rr] && grid[rr][cc] && !seen.has(k)) { seen.add(k); targets.push({ r: rr, c: cc }); }
+            }
+            meta.centers = [c1, c2];
+            lastFusion.targets = snap(targets);
+            pushSkillFx({ kind: "dragon", dur: 720, r: c1.r, c: c1.c });
+            pushSkillFx({ kind: "dragon", dur: 720, r: c2.r, c: c2.c });
+            await swait(330);
+            shakeBoard(); haptic(40);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 5) {
+            // 뱀 각성: 2줄 휘감기
+            const k1 = Math.floor(Math.random() * (SIZE * 2 + 2));
+            let k2 = Math.floor(Math.random() * (SIZE * 2 + 2));
+            let tries = 0;
+            while (tries++ < 30 && k2 === k1) k2 = Math.floor(Math.random() * (SIZE * 2 + 2));
+            const seen = new Set(), targets = [];
+            for (const k of [k1, k2]) for (const p of lineCellsOf(k)) {
+              const key = p.r + "," + p.c;
+              if (grid[p.r][p.c] && !seen.has(key)) { seen.add(key); targets.push(p); }
+            }
+            meta.lines = [k1, k2];
+            lastFusion.targets = snap(targets);
+            for (const k of [k1, k2]) {
+              const pts = lineCellsOf(k).filter(p => grid[p.r][p.c]).map(p => cellCenter(p.r, p.c));
+              if (pts.length) pushSkillFx({ kind: "snake", dur: 680, pts });
+            }
+            await swait(260);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 6) {
+            // 말 각성: 가로+세로 동시 통일
+            hits = []; addBase();
+            await resolveHits(hits, [], chain);
+            pushSkillFx({ kind: "horse", dur: 640, useRow: true, r: ar, c: ac });
+            pushSkillFx({ kind: "horse", dur: 640, useRow: false, r: ar, c: ac });
+            await swait(170);
+            const u = unifyCross(ar, ac);
+            meta.unified = u.unified; meta.changed = u.changed; meta.skipped = u.skipped; meta.unifiedCount = u.unifiedCount; meta.lineLen = u.total;
+            lastFusion.targets = snap(collectCrossUnified(ar, ac));
+            await swait(380);
+          } else if (T === 7) {
+            // 양 각성: 무작위 14칸 삭제 + 피버 게이지 +60
+            const all = [];
+            for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && !((r === pa.r && c === pa.c) || (r === pb.r && c === pb.c))) all.push({ r, c });
+            shuffleArr(all);
+            const targets = all.slice(0, 14);
+            lastFusion.targets = snap(targets);
+            pushSkillFx({ kind: "sheep", dur: 680, pts: targets.map(p => cellCenter(p.r, p.c)) });
+            const gBefore = feverGauge, fBefore = feverActive;
+            addFeverGauge(60);
+            meta.gaugeBefore = gBefore; meta.gaugeAfter = feverGauge; meta.feverBefore = fBefore; meta.feverAfter = feverActive; meta.added = 60; meta.picked = targets.length;
+            spawnFloat(ar, ac, "피버 +60!", true, "#e0410f");
+            await swait(260);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 8) {
+            // 원숭이 각성: 5×5 테두리(최대 16칸) 스마트 섞기 — 테두리가 좁으면 전체 12칸 스마트 섞기
+            hits = []; addBase();
+            await resolveHits(hits, [], chain);
+            const zone = [];
+            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) {
+              const rr = ar + dr, cc = ac + dc;
+              if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE && grid[rr][cc]) zone.push({ r: rr, c: cc });
+            }
+            const zoneKeys = new Set(zone.map(p => p.r + "," + p.c));
+            const ring = zone.filter(p => Math.max(Math.abs(p.r - ar), Math.abs(p.c - ac)) === 2);
+            let elig = ring.filter(p => { const t = grid[p.r][p.c]; return t && !t.special && t.ice === 0; });
+            let usedFallback = false;
+            if (elig.length < 6) {
+              usedFallback = true;
+              const all = [];
+              for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+                const t = grid[r][c];
+                if (t && !t.special && t.ice === 0) all.push({ r, c });
+              }
+              shuffleArr(all);
+              elig = all.slice(0, Math.min(12, all.length));
+            }
+            const eligKeys = new Set(elig.map(p => p.r + "," + p.c));
+            const checkKeys = usedFallback ? eligKeys : zoneKeys;
+            lastFusion.targets = snap(usedFallback ? elig : ring);
+            pushSkillFx({ kind: "monkey", dur: 680, r: ar, c: ac });
+            await swait(200);
+            const shuffleZone = () => {
+              const types = elig.map(p => grid[p.r][p.c].type);
+              shuffleArr(types);
+              elig.forEach((p, i) => { const t = grid[p.r][p.c]; t.type = types[i]; t.scale = 1.26; });
+            };
+            const zoneMatch = () => {
+              const mm = matchCellsOnTypes(typeMatrix());
+              for (const k of mm) if (checkKeys.has(k)) return true;
+              return false;
+            };
+            let ok = false, usedTries = 0, forced = false;
+            if (elig.length >= 3) {
+              for (; usedTries < 140; usedTries++) { shuffleZone(); if (zoneMatch()) { ok = true; break; } }
+              if (!ok) {
+                // 결정적 보정: 영역 안 가로/세로 3칸을 같은 동물로 맞춘다
+                const triples = [];
+                const rLo = Math.max(0, ar - 2), rHi = Math.min(SIZE - 1, ar + 2);
+                const cLo = Math.max(0, ac - 2), cHi = Math.min(SIZE - 1, ac + 2);
+                const inCheck = (p) => checkKeys.has(p.r + "," + p.c);
+                for (let r = rLo; r <= rHi; r++) for (let c = cLo; c <= cHi - 2; c++) {
+                  const a = grid[r][c], b2 = grid[r][c + 1], d = grid[r][c + 2];
+                  if (a && b2 && d && !a.special && !b2.special && !d.special && [{ r, c }, { r, c: c + 1 }, { r, c: c + 2 }].every(inCheck)) triples.push([{ r, c }, { r, c: c + 1 }, { r, c: c + 2 }]);
+                }
+                for (let c = cLo; c <= cHi; c++) for (let r = rLo; r <= rHi - 2; r++) {
+                  const a = grid[r][c], b2 = grid[r + 1][c], d = grid[r + 2][c];
+                  if (a && b2 && d && !a.special && !b2.special && !d.special && [{ r, c }, { r: r + 1, c }, { r: r + 2, c }].every(inCheck)) triples.push([{ r, c }, { r: r + 1, c }, { r: r + 2, c }]);
+                }
+                if (!triples.length && elig.length >= 3) {
+                  // 제한 영역 안에 3칸 줄이 없으면 elig 중 3칸을 한 줄로 맞춘다
+                  const p0 = elig[0];
+                  const horiz = [{ r: p0.r, c: p0.c }, { r: p0.r, c: p0.c + 1 }, { r: p0.r, c: p0.c + 2 }].every(p => p.c < SIZE && grid[p.r][p.c] && !grid[p.r][p.c].special);
+                  triples.push(horiz ? [{ r: p0.r, c: p0.c }, { r: p0.r, c: p0.c + 1 }, { r: p0.r, c: p0.c + 2 }] : [elig[0], elig[1], elig[2]]);
+                }
+                if (triples.length) {
+                  const t3 = triples[Math.floor(Math.random() * triples.length)];
+                  const tt = randType();
+                  for (const p of t3) { const t = grid[p.r][p.c]; if (t) { t.type = tt; t.scale = 1.26; } }
+                  ok = zoneMatch();
+                }
+                forced = true;
+              }
+            }
+            meta.eligible = elig.length; meta.usedFallback = usedFallback; meta.tries = usedTries; meta.forced = forced; meta.zoneMatch = ok;
+            await swait(400);
+            // 섞인 매치는 trySwap의 연쇄 루프가 처리한다
+          } else if (T === 9) {
+            // 닭 각성: 최다 동물 2종 전체 삭제 + 얼음 최대 6칸 약화
+            lastFusion.targets = await roosterDoubleEffect(meta, snap, addHit, addBase, ar, ac);
+            await resolveHits(hits, [], chain);
+          } else if (T === 10) {
+            // 개 각성: 가로·세로·회오리 3종 전부
+            const raw = [];
+            const pushT = (r, c) => { if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && grid[r][c]) raw.push({ r, c }); };
+            for (let i = 0; i < SIZE; i++) pushT(ar, i);
+            for (let i = 0; i < SIZE; i++) pushT(i, ac);
+            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (Math.abs(dr) + Math.abs(dc) <= 2) pushT(ar + dr, ac + dc);
+            const seen = new Set(), targets = [];
+            for (const p of raw) { const k = p.r + "," + p.c; if (!seen.has(k)) { seen.add(k); targets.push(p); } }
+            meta.picks = ["row", "col", "box"]; meta.total = targets.length;
+            lastFusion.targets = snap(targets);
+            pushSkillFx({ kind: "dog", dur: 680, r: ar, c: ac });
+            await swait(240);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (T === 11) {
+            // 돼지 각성: 이동 +4 + 황금 3배
+            moves += 4;
+            updateHUD();
+            const gold = [{ r: ar, c: ac }, { r: ar - 1, c: ac }, { r: ar + 1, c: ac }, { r: ar, c: ac - 1 }, { r: ar, c: ac + 1 }]
+              .filter(p => p.r >= 0 && p.r < SIZE && p.c >= 0 && p.c < SIZE && grid[p.r][p.c]);
+            lastFusion.targets = snap(gold);
+            const goldenMult = (feverActive ? 2 : 1) * 3;
+            meta.movesAdded = 4; meta.goldenMult = goldenMult;
+            pushSkillFx({ kind: "pig", dur: 700, r: ar, c: ac });
+            spawnFloat(ar, ac, "이동 +4!", true, "#b8860b");
+            for (const p of gold) spawnParticles(p.r, p.c, "#ffd23c", 9);
+            await swait(260);
+            addBase(); for (const p of gold) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain, goldenMult);
+          }
+        } else {
+          // ===== 전설의 궁합 5종 =====
+          const key = Math.min(ta, tb) + "-" + Math.max(ta, tb);
+          if (key === "2-4") {
+            // 용호상박: 십자 3줄(가로·세로·대각선) + 중앙 3×3 대폭발
+            const d0 = ar - ac;
+            const center = { r: Math.max(1, Math.min(SIZE - 2, Math.round(midR))), c: Math.max(1, Math.min(SIZE - 2, Math.round(midC))) };
+            const seen = new Set(), targets = [];
+            const pushC = (r, c) => { if (r < 0 || r >= SIZE || c < 0 || c >= SIZE || !grid[r][c]) return; const k = r + "," + c; if (seen.has(k)) return; seen.add(k); targets.push({ r, c }); };
+            for (let c = 0; c < SIZE; c++) pushC(ar, c);
+            for (let r = 0; r < SIZE; r++) pushC(r, ac);
+            for (let r = 0; r < SIZE; r++) { const c = r - d0; if (c >= 0 && c < SIZE) pushC(r, c); }
+            for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) pushC(center.r + dr, center.c + dc);
+            meta.lines = ["row" + ar, "col" + ac, "diag\\" + d0]; meta.center = center; meta.total = targets.length;
+            lastFusion.targets = snap(targets);
+            const r0 = Math.max(0, d0), c0 = r0 - d0, r1 = Math.min(SIZE - 1, SIZE - 1 + d0), c1 = r1 - d0;
+            pushSkillFx({ kind: "claw", dur: 700, lines: [{ x1: cellCenter(r0, c0).x, y1: cellCenter(r0, c0).y, x2: cellCenter(r1, c1).x, y2: cellCenter(r1, c1).y }] });
+            pushSkillFx({ kind: "cross", dur: 600, r: ar, c: ac });
+            pushSkillFx({ kind: "dragon", dur: 760, r: center.r, c: center.c });
+            await swait(340);
+            shakeBoard(); haptic(44);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (key === "0-1") {
+            // 성실 콤비: 방해칸 우선 10칸 갉아먹기 + 2줄 밀기
+            const prio = [], norm = [];
+            for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+              const t = grid[r][c];
+              if (!t || (r === pa.r && c === pa.c) || (r === pb.r && c === pb.c)) continue;
+              if (t.ice > 0 || t.special) prio.push({ r, c }); else norm.push({ r, c });
+            }
+            shuffleArr(prio); shuffleArr(norm);
+            const targets = [...prio, ...norm].slice(0, 10);
+            meta.priorityCount = prio.length; meta.picked = targets.length;
+            lastFusion.targets = snap(targets);
+            const start = cellCenter(ar, ac);
+            pushSkillFx({ kind: "nibble", dur: 600, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
+            await swait(240);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+            const rShift = bestShiftFor("row", ar), cShift = bestShiftFor("col", ac);
+            meta.shifts = [Object.assign({}, rShift), Object.assign({}, cShift)];
+            pushSkillFx({ kind: "shift", dur: 640, axis: "row", idx: rShift.idx, dir: rShift.dir, amt: rShift.amt });
+            await swait(140);
+            applyCyclicShift(rShift);
+            await swait(240);
+            pushSkillFx({ kind: "shift", dur: 640, axis: "col", idx: cShift.idx, dir: cShift.dir, amt: cShift.amt });
+            await swait(140);
+            applyCyclicShift(cShift);
+            await swait(420);
+          } else if (key === "3-6") {
+            // 폭풍 질주: 가로·세로 십자 통일 후 동시 폭발
+            hits = []; addBase();
+            await resolveHits(hits, [], chain);
+            pushSkillFx({ kind: "horse", dur: 640, useRow: true, r: ar, c: ac });
+            pushSkillFx({ kind: "horse", dur: 640, useRow: false, r: ar, c: ac });
+            await swait(170);
+            const u = unifyCross(ar, ac);
+            meta.unified = u.unified; meta.changed = u.changed; meta.skipped = u.skipped; meta.unifiedCount = u.unifiedCount; meta.lineLen = u.total;
+            const crossCells = collectCrossUnified(ar, ac);
+            lastFusion.targets = snap(crossCells);
+            spawnFloat(ar, ac, "폭풍 질주!", true, "#c2185b");
+            await swait(360);
+            hits = [];
+            for (const p of crossCells) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (key === "10-11") {
+            // 복덩이 발굴: 남은 이동 +3 + 가로·세로·회오리 3종 동시 발동
+            moves += 3; updateHUD();
+            const seen = new Set(), targets = [];
+            const pushT = (r, c) => { if (r < 0 || r >= SIZE || c < 0 || c >= SIZE || !grid[r][c]) return; const k = r + "," + c; if (!seen.has(k)) { seen.add(k); targets.push({ r, c }); } };
+            for (let i = 0; i < SIZE; i++) pushT(ar, i);
+            for (let i = 0; i < SIZE; i++) pushT(i, ac);
+            for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (Math.abs(dr) + Math.abs(dc) <= 2) pushT(ar + dr, ac + dc);
+            meta.movesAdded = 3; meta.picks = ["row", "col", "box"]; meta.total = targets.length;
+            lastFusion.targets = snap(targets);
+            pushSkillFx({ kind: "dog", dur: 680, r: ar, c: ac });
+            pushSkillFx({ kind: "pig", dur: 680, r: ar, c: ac });
+            spawnFloat(ar, ac, "이동 +3!", true, "#b8860b");
+            await swait(260);
+            addBase(); for (const p of targets) addHit(p.r, p.c);
+            await resolveHits(hits, [], chain);
+          } else if (key === "5-9") {
+            // 새벽 휘감기: 최다 동물 2종 전체 삭제 + 얼음 최대 6칸 약화
+            lastFusion.targets = await roosterDoubleEffect(meta, snap, addHit, addBase, ar, ac);
+            await resolveHits(hits, [], chain);
+          }
+        }
+      } finally {
+        fusionBuff = 1;
+      }
+    }
+
     async function trySwap(a, b) {
       if (b.r < 0 || b.r >= SIZE || b.c < 0 || b.c >= SIZE || moves <= 0) return;
       busy = true; hintPair = null; sfxSwap();
@@ -2728,8 +3584,13 @@
         await wait(110);
 
         const ca = grid[a.r][a.c], cb = grid[b.r][b.c];
+        const bothZodiac = ca.special === "zodiac" && cb.special === "zodiac";
         const hasZodiac = ca.special === "zodiac" || cb.special === "zodiac";
-        if (hasZodiac) {
+        if (bothZodiac) {
+          // v8.3: 5매치 스킬 타일 두 개를 서로 스왑 = 합체! (기본 합체 · 같은 동물 각성 · 전설의 궁합)
+          moves--; haptic(30);
+          await executeFusion({ r: a.r, c: a.c }, { r: b.r, c: b.c }, 1);
+        } else if (hasZodiac) {
           // v8: 5매치 스킬 타일은 스왑 즉시 해당 동물의 고유 스킬이 발동한다. 스페셜과 섞여도 에러 없이 둘 다 발동!
           const bothSpecial = !!(ca.special && cb.special);
           const visited = new Set(), hits = [];
@@ -2889,14 +3750,16 @@
         tile.scale = 1.24; tile.alpha = 0.25;
       }
       baseGain += creations.length * 150;
-      // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용)
-      const m = mult === null ? (feverActive ? 2 : 1) : mult;
+      // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용) · v8.3 합체 중에는 ×1.5 추가
+      const baseMult = mult === null ? (feverActive ? 2 : 1) : mult;
+      const m = baseMult * fusionBuff;
       const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35) * m);
-      const gainLabel = m === 2 ? `x2 +${gained}` : `+${gained}`;
+      const multLabel = m === 1 ? "" : `x${Number.isInteger(m) ? m : Number(m.toFixed(2))} `;
+      const gainLabel = `${multLabel}+${gained}`;
       spawnFloat(
         sumR / uniqueHits.length, sumC / uniqueHits.length,
         chain >= 2 ? `${chain}연쇄! ${gainLabel}` : gainLabel,
-        chain >= 2 || parade, m === 2 ? "#d9342b" : (parade ? "#e8560f" : null)
+        chain >= 2 || parade, m > 1 ? "#d9342b" : (parade ? "#e8560f" : null)
       );
       if (chain >= 2) showToast(`🔥 ${chain}연쇄 콤보!`);
 
@@ -2906,7 +3769,7 @@
         const k = `${r},${c}`, cell = grid[r][c];
         if (!cell) continue;
         const cr = creationKeys.get(k);
-        if (cell.ice > 0) { cell.ice--; cell.scale = 1; cell.alpha = 1; if (cr) { cell.special = cr.special; cell.type = cr.type; } }
+        if (cell.ice > 0) { cell.ice--; addIceBroken(1); cell.scale = 1; cell.alpha = 1; if (cr) { cell.special = cr.special; cell.type = cr.type; } }
         else if (cr) { cell.special = cr.special; cell.type = cr.type; cell.scale = 1.25; cell.alpha = 1; }
         else grid[r][c] = null;
       }
@@ -2920,6 +3783,8 @@
     }
 
     function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
+      const rv = document.getElementById("modalReviveBtn");
+      if (rv) { rv.style.display = "none"; rv.onclick = null; rv.disabled = false; }
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalStars").textContent = stars;
       document.getElementById("modalDesc").textContent = desc;
@@ -2928,6 +3793,42 @@
       sub.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onSub) onSub(); };
       main.onclick = () => { document.getElementById("modal").classList.remove("open"); if (onMain) onMain(); };
       document.getElementById("modal").classList.add("open");
+    }
+    // v8.3: 이동 횟수 소진 실패 모달에 부활권 버튼을 붙인다 (보유 > 0일 때만 활성)
+    function showReviveOption() {
+      const rv = document.getElementById("modalReviveBtn");
+      if (!rv) return;
+      const n = save.items.revive || 0;
+      rv.style.display = "block";
+      if (n > 0) {
+        rv.disabled = false;
+        rv.textContent = `💖 부활하기 (이동 +3) · 보유 ${n}개`;
+        rv.onclick = () => reviveContinue();
+      } else {
+        rv.disabled = true;
+        rv.textContent = "💖 부활권 없음 · 별 복주머니에서 획득";
+        rv.onclick = null;
+      }
+    }
+    // 부활권 사용: 모달을 닫고 즉시 moves = 3 으로 게임 계속
+    function reviveContinue() {
+      if ((save.items.revive || 0) <= 0) return false;
+      const modal = document.getElementById("modal");
+      if (!modal.classList.contains("open")) return false;
+      save.items.revive--; persist();
+      modal.classList.remove("open");
+      const rv = document.getElementById("modalReviveBtn");
+      if (rv) { rv.style.display = "none"; rv.onclick = null; }
+      stageResolved = false; active = true; busy = false; moves = 3;
+      hammerMode = false;
+      if (!findHint()) ensurePlayableBoard(true);
+      spawnFloat(4, 3.5, "💖 부활!", true, "#d9342b");
+      showToast("💖 부활! 남은 이동 +3");
+      sfxWin(); haptic(30);
+      resetCombo();
+      lastRevive = { stage: currentStage, moves, score, target: config.target };
+      renderItemUI(); updateHUD();
+      return true;
     }
 
     function openStagePicker() {
@@ -2970,6 +3871,7 @@
       particles = []; floatTexts = [];
       busy = false; active = true;
       stageResolved = false; paradeActive = false; paradeSkip = false;
+      hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
       resetFeverAll();
       bgmSetTense(false);
 
@@ -3059,10 +3961,12 @@
           save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
           if (currentStage >= save.unlocked && currentStage < MAX_STAGE) save.unlocked = currentStage + 1;
           refundHeart(); persist(); updateProgressUI();
+          const bags = availableBags();
+          const bagNote = bags > 0 ? `\n🎁 별 복주머니 ${bags}개가 열렸어요! 타이틀의 🎁 복주머니에서 확인하세요.` : "";
           showModal(
             `${currentStage}관문 클리어!`,
             "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
-            `점수 ${score.toLocaleString()}점\n클리어 퍼레이드 보너스 +${bonus.toLocaleString()}점!\n클리어 보상으로 하트 1개가 돌아왔어요!`,
+            `점수 ${score.toLocaleString()}점\n클리어 퍼레이드 보너스 +${bonus.toLocaleString()}점!\n클리어 보상으로 하트 1개가 돌아왔어요!${bagNote}`,
             "재도전", () => startStage(currentStage),
             currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
           );
@@ -3070,6 +3974,7 @@
       } else if (moves <= 0) {
         stageResolved = true;
         active = false; sfxBad(); bgmSetTense(false); resetFeverAll();
+        hammerMode = false; renderItemUI();
         showModal(
           "이동 횟수 소진", "💔",
           `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.`,
@@ -3080,6 +3985,7 @@
           },
           "다시 도전", () => startStage(currentStage)
         );
+        showReviveOption();
       }
     }
 
@@ -3103,7 +4009,7 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
@@ -3122,9 +4028,24 @@
       sfxSwap();
     };
     document.getElementById("shuffleBtn").onclick = () => {
-      if (busy || !active || moves <= 1 || paradeActive) return;
+      if (busy || !active || paradeActive) return;
+      // v8.3: 무료 섞기 보유 시 이동 소모 0으로 우선 사용
+      if ((save.items.freeShuffle || 0) > 0) {
+        save.items.freeShuffle--; persist();
+        shuffleBoardCells(); ensurePlayableBoard(false);
+        showToast("🔀 무료 섞기! (이동 소모 0)"); sfxSwap(); renderItemUI(); updateHUD();
+        return;
+      }
+      if (moves <= 1) return;
       moves--; shuffleBoardCells(); ensurePlayableBoard(false);
       showToast("보드를 섞었어요 (-1)"); sfxSwap(); updateHUD();
+    };
+    document.getElementById("hammerBtn").onclick = () => {
+      if (busy || !active || paradeActive || stageResolved) return;
+      if ((save.items.hammer || 0) <= 0) { showToast("🔨 떡메가 없어요! 복주머니에서 획득"); return; }
+      hammerMode = !hammerMode;
+      if (hammerMode) { selected = null; hintPair = null; showToast("🔨 깰 칸을 탭하세요! (이동 소모 0)"); sfxSwap(); }
+      renderItemUI();
     };
     document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; startStage(currentStage); };
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
@@ -3153,6 +4074,13 @@
           ? `현재 ${reached}관문 · 해금 ${unlockedCount}/12종 · 다음 해금: ${unlockStageOf(unlockedCount)}관문 ${ZODIAC_SKILLS[unlockedCount].animal}`
           : `현재 ${reached}관문 · 12지신 전원 해금! 🎉`;
       }
+      const fg = document.getElementById("fusionGuide");
+      if (fg) {
+        fg.innerHTML = `<b>💞 스킬 합체</b> — 5매치 스킬 타일 2개를 서로 스왑하면 합체!<br />` +
+          `• 기본 합체: 두 스킬 모두 발동 + 점수 ×1.5 · 피버 +25<br />` +
+          `• 같은 동물: <b>각성!</b> 스킬 2배 강화<br />` +
+          `• 전설의 궁합: <b>용+호랑이 용호상박</b> · <b>쥐+소 성실 콤비</b> · <b>토끼+말 폭풍 질주</b> · <b>개+돼지 복덩이 발굴</b> · <b>뱀+닭 새벽 휘감기</b>`;
+      }
     }
     function openSkillBook() { buildSkillBook(); document.getElementById("skillModal").classList.add("open"); }
     function closeSkillBook() { document.getElementById("skillModal").classList.remove("open"); }
@@ -3160,6 +4088,123 @@
     document.getElementById("introSkillBtn").onclick = openSkillBook;
     document.getElementById("skillCloseBtn").onclick = closeSkillBook;
     document.getElementById("skillModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) closeSkillBook(); });
+
+    // ===== v8.3: 12지신 도장판 (업적 & 칭호) =====
+    const ACHIEVEMENTS = [
+      { id: "first_skill", title: "초보 도사", icon: "🦷", desc: "5매치 스킬 첫 발동", goal: 1, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => totalSkillActivations() },
+      { id: "tiger_friend", title: "산군의 벗", icon: "🐯", desc: "호랑이 스킬 3회 발동", goal: 3, reward: "freeShuffle", rewardName: "무료 섞기", rewardN: 1, cur: () => (save.stats.byType[2] || 0) },
+      { id: "fusion_first", title: "궁합 명인", icon: "💞", desc: "스킬 합체 1회", goal: 1, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => (save.stats.fusions || 0) },
+      { id: "fusion_master", title: "십이지 마스터", icon: "👑", desc: "전설의 궁합 또는 각성 1회", goal: 1, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => ((save.stats.legendary || 0) + (save.stats.awakenings || 0)) },
+      { id: "combo8", title: "연쇄의 달인", icon: "🔗", desc: "한 판에서 8콤보 달성", goal: 8, reward: "freeShuffle", rewardName: "무료 섞기", rewardN: 1, cur: () => (save.stats.maxCombo || 0) },
+      { id: "ice30", title: "빙판 파쇄자", icon: "❄️", desc: "얼음 누적 30개 깨기", goal: 30, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => (save.stats.iceBroken || 0) },
+      { id: "stage20", title: "뱀을 깨운 자", icon: "🐍", desc: "20관문 도달", goal: 20, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => Math.max(save.unlocked || 1, currentStage || 1) },
+      { id: "stars30", title: "별빛 수집가", icon: "🌟", desc: "누적 별 30개 모으기", goal: 30, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => getTotalStars() }
+    ];
+    function totalSkillActivations() {
+      return (save.stats.byType || []).reduce((a, b) => a + (Number(b) || 0), 0);
+    }
+    function achCur(a) { try { return Math.max(0, Math.floor(Number(a.cur()) || 0)); } catch { return 0; } }
+    function achDone(a) { return achCur(a) >= a.goal; }
+    function achClaimed(a) { return !!(save.ach.claimed && save.ach.claimed[a.id]); }
+    function unclaimedCount() { return ACHIEVEMENTS.filter(a => achDone(a) && !achClaimed(a)).length; }
+    function claimAchievement(id) {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (!a || !achDone(a) || achClaimed(a)) return false;
+      save.ach.claimed[id] = true;
+      save.items[a.reward] = (save.items[a.reward] || 0) + a.rewardN;
+      persist(); sfxSpecial(); haptic(22);
+      renderItemUI(); renderMetaUI();
+      if (document.getElementById("achModal").classList.contains("open")) buildAchList();
+      return true;
+    }
+    function equipTitle(id) {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (!a || !achClaimed(a)) return false;
+      save.ach.title = save.ach.title === id ? null : id;
+      persist(); sfxSwap();
+      renderMetaUI();
+      if (document.getElementById("achModal").classList.contains("open")) buildAchList();
+      return save.ach.title;
+    }
+    function buildAchList() {
+      const list = document.getElementById("achList");
+      if (!list) return;
+      list.innerHTML = "";
+      ACHIEVEMENTS.forEach(a => {
+        const raw = achCur(a), cur = Math.min(raw, a.goal), done = raw >= a.goal, claimed = achClaimed(a), equipped = save.ach.title === a.id;
+        const pct = Math.round(Math.min(1, cur / a.goal) * 100);
+        const row = document.createElement("div");
+        row.className = "ach-row" + (done ? " done" : "") + (claimed ? " stamped" : "") + (equipped ? " equipped" : "");
+        row.dataset.ach = a.id;
+        row.dataset.done = done ? "1" : "0";
+        row.dataset.claimed = claimed ? "1" : "0";
+        row.dataset.equipped = equipped ? "1" : "0";
+        row.innerHTML = `<div class="ach-stamp">${claimed ? "✔" : a.icon}</div>` +
+          `<div class="ach-info"><b>${a.title}<span class="ach-cond"> · ${a.desc}</span></b>` +
+          `<div class="ach-bar"><i style="width:${pct}%"></i></div>` +
+          `<small>${cur}/${a.goal} · 보상 ${a.rewardName} ${a.rewardN}개${claimed ? " · 도장 찍힘" : ""}</small></div>`;
+        const act = document.createElement("button");
+        act.dataset.achId = a.id;
+        if (!done) { act.className = "ach-btn disabled"; act.textContent = "도전 중"; act.disabled = true; }
+        else if (!claimed) { act.className = "ach-btn stamp"; act.dataset.action = "stamp"; act.textContent = "보상 받기"; act.onclick = () => claimAchievement(a.id); }
+        else if (equipped) { act.className = "ach-btn equip on"; act.dataset.action = "equip"; act.textContent = "장착 중"; act.onclick = () => equipTitle(a.id); }
+        else { act.className = "ach-btn equip"; act.dataset.action = "equip"; act.textContent = "칭호 장착"; act.onclick = () => equipTitle(a.id); }
+        row.appendChild(act);
+        list.appendChild(row);
+      });
+      const stamped = ACHIEVEMENTS.filter(a => achClaimed(a)).length;
+      const eqA = save.ach.title ? ACHIEVEMENTS.find(x => x.id === save.ach.title) : null;
+      const sum = document.getElementById("achSummary");
+      if (sum) sum.textContent = `도장 ${stamped}/${ACHIEVEMENTS.length} · 받을 보상 ${unclaimedCount()}개` + (eqA ? ` · 칭호 「${eqA.title}」` : " · 장착 칭호 없음");
+    }
+    function openAchBoard() { buildAchList(); document.getElementById("achModal").classList.add("open"); }
+    function closeAchBoard() { document.getElementById("achModal").classList.remove("open"); }
+    document.getElementById("achBtn").onclick = () => { ensureAudio(); openAchBoard(); };
+    document.getElementById("achCloseBtn").onclick = closeAchBoard;
+    document.getElementById("achModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) closeAchBoard(); });
+
+    // ===== v8.3: 별 누적 복주머니 =====
+    const ITEM_META = {
+      revive: { name: "💖 이동 +3 부활권", short: "부활권" },
+      hammer: { name: "🔨 떡메", short: "떡메" },
+      freeShuffle: { name: "🔀 무료 섞기", short: "무료 섞기" }
+    };
+    function renderChestModal() {
+      const total = getTotalStars();
+      const bags = availableBags();
+      const nextNeed = 15 - (total % 15);
+      const st = document.getElementById("chestStars");
+      if (st) st.textContent = `⭐ ${total}`;
+      const desc = document.getElementById("chestDesc");
+      if (desc) desc.textContent = bags > 0
+        ? `별 ${total}개를 모았어요!\n복주머니 ${bags}개를 열 수 있어요.\n복주머니에서는 이동 +3 부활권 · 떡메 · 무료 섞기 중 1개가 나와요!`
+        : `별 ${total}개를 모았어요.\n별 15개마다 복주머니 1개가 열려요!\n다음 복주머니까지 ⭐ ${nextNeed}개 남았어요.`;
+      const btn = document.getElementById("chestOpenBtn");
+      if (btn) { btn.disabled = bags <= 0; btn.textContent = bags > 0 ? `복주머니 열기 (${bags}개)` : "아직 없음"; }
+    }
+    function openChestModal() {
+      const res = document.getElementById("chestResult");
+      if (res) { res.style.display = "none"; res.innerHTML = ""; }
+      renderChestModal();
+      document.getElementById("chestModal").classList.add("open");
+    }
+    function openLuckyBag() {
+      const bags = availableBags();
+      if (bags <= 0) return null;
+      save.chestClaimedStars = (Math.floor((save.chestClaimedStars || 0) / 15) + 1) * 15;
+      const pool = ["revive", "hammer", "freeShuffle"];
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      save.items[pick] = (save.items[pick] || 0) + 1;
+      persist(); sfxWin(); haptic(24);
+      const res = document.getElementById("chestResult");
+      if (res) { res.style.display = "block"; res.innerHTML = `<span class="chest-gift">🎁</span><b>${ITEM_META[pick].name}</b> 1개 획득!`; }
+      renderChestModal(); renderItemUI(); renderMetaUI();
+      return pick;
+    }
+    document.getElementById("chestBtn").onclick = () => { ensureAudio(); openChestModal(); };
+    document.getElementById("chestCloseBtn").onclick = () => document.getElementById("chestModal").classList.remove("open");
+    document.getElementById("chestOpenBtn").onclick = () => { openLuckyBag(); };
+    document.getElementById("chestModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) document.getElementById("chestModal").classList.remove("open"); });
 
     // ===== v8: 검증·디버그용 훅 (게임 진행에는 영향 없음) =====
     window.__zp = {
@@ -3175,6 +4220,8 @@
         invalidSwaps, feverBonus: lastFeverBonus ? { ...lastFeverBonus } : null,
         stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
         fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
+        hammerMode, items: Object.assign({}, save.items), bags: availableBags(), chestClaimedStars: save.chestClaimedStars || 0,
+        achUnclaimed: unclaimedCount(), fusionKind: lastFusion ? lastFusion.kind : null,
         stats: { activated: skillStats.activated, byType: skillStats.byType.slice() }
       }),
       plan: (stage = 1) => {
@@ -3233,8 +4280,10 @@
         }
         selected = null; hintPair = null; dragState = null;
         particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue = []; lastSkill = null;
+        hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
         renderActiveTypesUI();
         updateHUD();
+        renderItemUI();
         const mm = findMatches();
         return { typeCount: config.typeCount, activeTypes: (config.activeTypes || []).slice(), ice: countRemainingIce(), moves, hint: !!findHint(), matches: mm.horiz.length + mm.vert.length + mm.squares.length };
       },
@@ -3260,12 +4309,48 @@
       setSpecial: (r, c, sp) => { if (grid[r] && grid[r][c]) grid[r][c].special = sp; },
       setMoves: (n) => { moves = n; updateHUD(); },
       setScore: (n) => { score = n; updateHUD(); },
-      setFeverGauge: (n) => { feverGauge = Math.max(0, Math.min(FEVER_MAX, n)); renderFeverUI(); return feverGauge; }
+      setFeverGauge: (n) => { feverGauge = Math.max(0, Math.min(FEVER_MAX, n)); renderFeverUI(); return feverGauge; },
+      // ===== v8.3 검증용 훅 =====
+      items: () => Object.assign({}, save.items),
+      addItem: (name, n = 1) => {
+        if (!(name in save.items)) return null;
+        save.items[name] = Math.max(0, (save.items[name] || 0) + (n | 0));
+        persist(); renderItemUI(); renderMetaUI();
+        return save.items[name];
+      },
+      stats: () => JSON.parse(JSON.stringify(save.stats)),
+      ach: () => ({
+        list: ACHIEVEMENTS.map(a => ({ id: a.id, title: a.title, goal: a.goal, cur: achCur(a), done: achDone(a), claimed: achClaimed(a), reward: a.reward, rewardN: a.rewardN })),
+        unclaimed: unclaimedCount(), title: save.ach.title || null
+      }),
+      claim: (id) => claimAchievement(id),
+      equip: (id) => equipTitle(id),
+      achBoard: (open = true) => { if (open) openAchBoard(); else closeAchBoard(); return document.getElementById("achModal").classList.contains("open"); },
+      bags: () => availableBags(),
+      chestModal: (open = true) => { if (open) openChestModal(); else document.getElementById("chestModal").classList.remove("open"); return document.getElementById("chestModal").classList.contains("open"); },
+      openBag: () => openLuckyBag(),
+      setTotalStars: (n = 0) => {
+        save.stars = {};
+        let left = Math.max(0, n | 0), s = 1;
+        while (left > 0 && s <= MAX_STAGE) { const k = Math.min(3, left); save.stars[s++] = k; left -= k; }
+        persist(); updateProgressUI(); renderMetaUI();
+        return getTotalStars();
+      },
+      fusionOf: (t1, t2) => fusionComboOf(t1, t2),
+      fusion: () => (lastFusion ? JSON.parse(JSON.stringify(lastFusion)) : null),
+      hammer: () => (lastHammer ? JSON.parse(JSON.stringify(lastHammer)) : null),
+      hammerMode: () => hammerMode,
+      toggleHammer: () => { document.getElementById("hammerBtn").click(); return hammerMode; },
+      revive: () => reviveContinue(),
+      lastRevive: () => (lastRevive ? Object.assign({}, lastRevive) : null),
+      fusionBuff: () => fusionBuff,
+      banner: () => (fusionBanner ? { text: fusionBanner.text, sub: fusionBanner.sub } : null)
     };
 
     renderHeartUI();
     renderFeverUI();
     updateProgressUI();
+    renderItemUI();
   </script>
 </body>
 </html>
