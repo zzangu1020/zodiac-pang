@@ -542,6 +542,7 @@
       width: 100%;
       max-width: 340px;
       max-height: 82dvh;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       background: linear-gradient(180deg, #fffdf8 0%, #f7ebd7 100%);
@@ -765,10 +766,11 @@
     .fusion-guide b { color: #b3266b; }
     .tool-dock { grid-template-columns: repeat(5, 1fr); gap: 6px; }
     .dock-btn {
-      position: relative; padding: 7px 2px; font-size: 10.5px; gap: 1px;
+      position: relative; padding: 7px 2px; font-size: 10px; gap: 1px;
       white-space: nowrap;
     }
-    .dock-btn span.ico { font-size: 16px; }
+    .dock-btn span.ico { font-size: 15px; }
+    #shuffleLabel { letter-spacing: -0.35px; }
     .dock-btn.active {
       background: linear-gradient(180deg, #b8ffd9 0%, #2bd08f 100%);
       border-color: #0e8a62; color: #0b3f2f;
