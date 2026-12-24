@@ -3073,6 +3073,12 @@
       iceCount: () => countRemainingIce(),
       matches: () => { const m = findMatches(); return { horiz: m.horiz.length, vert: m.vert.length, squares: m.squares.length }; },
       slowmo: (m = 1) => { skillTimingMult = Math.max(0.2, Math.min(8, m)); return skillTimingMult; },
+      setUnlocked: (n = 1) => {
+        save.unlocked = Math.max(1, Math.min(MAX_STAGE, n | 0)); persist(); updateProgressUI();
+        if (document.getElementById("skillModal").classList.contains("open")) buildSkillBook();
+        return save.unlocked;
+      },
+      skillBook: (open = true) => { if (open) openSkillBook(); else closeSkillBook(); return document.getElementById("skillModal").classList.contains("open"); },
       begin: (stage = 1) => {
         if (!document.getElementById("playScreen").classList.contains("active")) openPlayScreen();
         save.unlocked = Math.max(save.unlocked, stage);
