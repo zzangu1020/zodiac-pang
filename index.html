@@ -234,6 +234,15 @@
       padding: 0;
     }
     .circle-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6235; }
+    .top-toggles {
+      display: flex;
+      gap: 6px;
+    }
+    .circle-btn.off {
+      opacity: 0.42;
+      filter: grayscale(1);
+      background: #efe6d6;
+    }
 
     .heart-pill {
       display: flex;
@@ -346,6 +355,57 @@
     }
     .moves-shield.low span { color: #ffe7ec; }
     .moves-shield.low strong { text-shadow: 0 2px 0 #7a0a29; }
+    .moves-shield.low { animation: lowPulse 0.75s ease-in-out infinite alternate; }
+    @keyframes lowPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.06); }
+    }
+
+    /* ========== 피버 · 콤보 스트립 ========== */
+    .fever-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 5px;
+      height: 18px;
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--ink-soft);
+    }
+    .fever-label { white-space: nowrap; letter-spacing: -0.2px; }
+    .fever-strip.active .fever-label { color: #d93a12; animation: feverBlink 0.45s ease-in-out infinite alternate; }
+    @keyframes feverBlink { from { opacity: 0.7; } to { opacity: 1; } }
+    .fever-track {
+      flex: 1;
+      height: 9px;
+      border-radius: 999px;
+      background: #e1ceb2;
+      border: 1px solid rgba(110, 74, 34, 0.22);
+      overflow: hidden;
+    }
+    .fever-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #ffb13d 0%, #ff5a3c 60%, #e62e6b 100%);
+      transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .fever-strip.active .fever-fill {
+      background: linear-gradient(90deg, #ffd34d 0%, #ff7a1a 50%, #ff2f6d 100%);
+      box-shadow: 0 0 8px rgba(255, 130, 40, 0.75);
+    }
+    .combo-chip {
+      display: none;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ffe7c2;
+      border: 1.5px solid #f09e24;
+      color: #b5560a;
+      font-size: 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+    .fever-strip.active .combo-chip { background: #ffe0d0; border-color: #ee5c54; color: #c0261c; }
 
     .ice-chip {
       display: inline-flex;
@@ -379,6 +439,27 @@
         0 8px 0 var(--wood-edge),
         0 18px 34px rgba(35, 20, 6, 0.34),
         inset 0 3px 0 rgba(255, 232, 196, 0.55);
+    }
+    .board-tray.fever, .board-tray.parade {
+      border-color: #ffd044;
+      animation: feverGlow 0.6s ease-in-out infinite alternate;
+    }
+    @keyframes feverGlow {
+      from {
+        box-shadow: 0 8px 0 #b86c0c, 0 0 0 3px rgba(255, 226, 130, 0.75), 0 0 20px 5px rgba(255, 186, 60, 0.55), inset 0 3px 0 rgba(255, 244, 200, 0.8);
+      }
+      to {
+        box-shadow: 0 8px 0 #b86c0c, 0 0 0 4px rgba(255, 238, 160, 0.95), 0 0 42px 14px rgba(255, 186, 60, 0.9), inset 0 3px 0 rgba(255, 244, 200, 0.8);
+      }
+    }
+    .board-tray.shake { animation: boardShake 0.34s ease; }
+    @keyframes boardShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(-3px, 1px) rotate(-0.4deg); }
+      40% { transform: translate(3px, -1px) rotate(0.4deg); }
+      60% { transform: translate(-2px, -1px); }
+      80% { transform: translate(2px, 1px); }
+      100% { transform: translate(0, 0); }
     }
     #gameCanvas {
       display: block;
@@ -578,7 +659,10 @@
         <span id="heartIcons">❤️❤️❤️❤️❤️</span>
         <span id="heartTimer" class="heart-timer">MAX</span>
       </div>
-      <button id="soundBtn" class="circle-btn" aria-label="소리">🔊</button>
+      <div class="top-toggles">
+        <button id="bgmBtn" class="circle-btn" aria-label="배경음악" aria-pressed="true" title="BGM">🎵</button>
+        <button id="soundBtn" class="circle-btn" aria-label="효과음" aria-pressed="true" title="효과음">🔊</button>
+      </div>
     </div>
 
     <div class="hud-banner">
@@ -604,6 +688,12 @@
           <span id="liveStarEl">☆☆☆</span>
         </div>
       </div>
+    </div>
+
+    <div id="feverStrip" class="fever-strip">
+      <span id="feverLabel" class="fever-label">🔥 피버</span>
+      <div class="fever-track"><div id="feverFill" class="fever-fill"></div></div>
+      <span id="comboChip" class="combo-chip">2콤보</span>
     </div>
 
     <div class="board-wrap">
@@ -681,11 +771,13 @@
       sprites.push(img);
     }
 
-    // 효과음 (Web Audio)
+    // ===== 사운드 엔진 (효과음 + 전통 5음계 절차적 BGM) =====
     let soundOn = localStorage.getItem("zodiac_pang_sound") !== "0";
+    let bgmOn = localStorage.getItem("zodiac_pang_bgm") !== "0";
     let audioCtx = null;
-    function ensureAudio() {
-      if (!soundOn) return null;
+    let feverActive = false;
+
+    function getAudioCtx() {
       if (!audioCtx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (AC) audioCtx = new AC();
@@ -693,8 +785,23 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
+    function ensureAudio() {
+      const ac = getAudioCtx();
+      if (ac && bgmOn) startBgm();
+      return ac;
+    }
+    function unlockAudio() {
+      const ac = getAudioCtx();
+      if (!ac) return;
+      if (ac.state === "running") { if (bgmOn) startBgm(); }
+      else ac.resume().then(() => { if (bgmOn) startBgm(); }).catch(() => {});
+    }
+    window.addEventListener("pointerdown", unlockAudio, { capture: true });
+    window.addEventListener("keydown", unlockAudio);
+
     function playTone(freq, dur = 0.08, type = "triangle", gainPeak = 0.08, slideTo = null) {
-      const ac = ensureAudio();
+      if (!soundOn) return;
+      const ac = getAudioCtx();
       if (!ac) return;
       const now = ac.currentTime;
       const osc = ac.createOscillator();
@@ -710,26 +817,199 @@
       osc.start(now);
       osc.stop(now + dur + 0.01);
     }
-    function sfxSwap() { playTone(360, 0.06, "sine", 0.06, 510); }
+    function sfxSwap() { const m = feverActive ? 1.2 : 1; playTone(360 * m, 0.06, "sine", 0.06, 510 * m); }
     function sfxBad() { playTone(210, 0.12, "triangle", 0.07, 145); }
     function sfxPop(chain) {
-      const base = 440 + Math.min(chain - 1, 6) * 85;
+      const base = (440 + Math.min(chain - 1, 6) * 85) * (feverActive ? 1.24 : 1);
       playTone(base, 0.09, "triangle", 0.09, base * 1.4);
     }
     function sfxSpecial() {
-      playTone(540, 0.13, "sine", 0.1, 900);
-      setTimeout(() => playTone(780, 0.16, "triangle", 0.09, 1120), 45);
+      const m = feverActive ? 1.22 : 1;
+      playTone(540 * m, 0.13, "sine", 0.1, 900 * m);
+      setTimeout(() => playTone(780 * m, 0.16, "triangle", 0.09, 1120 * m), 45);
+    }
+    function sfxFever() {
+      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 0.17, "triangle", 0.1), i * 70));
     }
     function sfxWin() {
       [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.1), i * 85));
     }
+
+    // 전통 5음계(평조: 궁-상-각-치-우) 가야금·실로폰 풍 절차적 BGM
+    const PYEONGJO = [0, 2, 4, 7, 9];
+    function pentaFreq(idx, base = 261.63) {
+      const oct = Math.floor(idx / 5), deg = ((idx % 5) + 5) % 5;
+      return base * Math.pow(2, oct + PYEONGJO[deg] / 12);
+    }
+    // 8마디 세마치(3/4) 멜로디: 마디마다 8분음표 6칸, -1은 쉼
+    const BGM_MELODY = [
+      [5, -1, 7, 8, 7, 5],
+      [6, -1, 7, 5, -1, -1],
+      [4, 5, 6, 7, 8, 9],
+      [8, 7, 6, 5, -1, -1],
+      [7, 8, 10, 9, 8, 7],
+      [6, -1, 5, 4, 5, 6],
+      [7, 5, 4, 5, 6, 8],
+      [8, 7, 5, 4, 5, -1]
+    ];
+    const BGM_STEPS = BGM_MELODY.length * 6;
+    const BGM_NORMAL_BPM = 100;
+    const BGM_TENSE_BPM = 132;
+    const BGM = { timer: null, nextTime: 0, step: 0, tense: false, noise: null, master: null };
+
+    function bgmNoise(ac) {
+      if (BGM.noise) return BGM.noise;
+      const len = Math.floor(ac.sampleRate * 0.4);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      BGM.noise = buf;
+      return buf;
+    }
+
+    // 가야금(농현 살짝 휘어 올라가는 굴절) / 실로폰(옥타브 배음) 풍 플럭
+    function bgmPluck(ac, t, freq, gainPeak = 0.05, dur = 0.62, kind = "gayageum") {
+      const out = BGM.master || ac.destination;
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(gainPeak, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      g.connect(out);
+      const o = ac.createOscillator();
+      o.type = kind === "gayageum" ? "triangle" : "sine";
+      if (kind === "gayageum") {
+        o.frequency.setValueAtTime(freq * 0.982, t);
+        o.frequency.exponentialRampToValueAtTime(freq, t + 0.07);
+      } else {
+        o.frequency.setValueAtTime(freq, t);
+      }
+      o.connect(g);
+      o.start(t); o.stop(t + dur + 0.05);
+      const o2 = ac.createOscillator();
+      o2.type = "sine";
+      o2.frequency.setValueAtTime(freq * 2, t);
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(gainPeak * 0.28, t + 0.006);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.45);
+      o2.connect(g2); g2.connect(out);
+      o2.start(t); o2.stop(t + dur + 0.05);
+    }
+
+    // 장구: low=true 쿵(북편) / false 덕(채편)
+    function bgmDrum(ac, t, low = true, gainPeak = 0.05) {
+      const out = BGM.master || ac.destination;
+      if (low) {
+        const o = ac.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(150, t);
+        o.frequency.exponentialRampToValueAtTime(62, t + 0.14);
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gainPeak, t + 0.008);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.2);
+        o.connect(g); g.connect(out);
+        o.start(t); o.stop(t + 0.22);
+      } else {
+        const src = ac.createBufferSource(); src.buffer = bgmNoise(ac);
+        const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1900; bp.Q.value = 1.4;
+        const g = ac.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(gainPeak, t + 0.004);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
+        src.connect(bp); bp.connect(g); g.connect(out);
+        src.start(t); src.stop(t + 0.09);
+      }
+    }
+
+    function bgmPad(ac, t, freq, dur) {
+      const out = BGM.master || ac.destination;
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(0.022, t + 0.4);
+      g.gain.linearRampToValueAtTime(0.016, t + dur * 0.7);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out);
+      o.start(t); o.stop(t + dur + 0.05);
+    }
+
+    function scheduleBgm() {
+      const ac = audioCtx;
+      if (!ac || !bgmOn) return;
+      const slotDur = 60 / (BGM.tense ? BGM_TENSE_BPM : BGM_NORMAL_BPM) / 2;
+      const horizon = ac.currentTime + 0.28;
+      let guard = 0;
+      while (BGM.nextTime < horizon && guard++ < 16) {
+        const step = BGM.step;
+        const bar = Math.floor(step / 6), s = step % 6;
+        const t = Math.max(BGM.nextTime, ac.currentTime + 0.01);
+        const m = BGM_MELODY[bar][s];
+        if (m >= 0) bgmPluck(ac, t, pentaFreq(m), 0.05, 0.62, s % 2 === 0 ? "gayageum" : "silo");
+        if (s === 0) bgmPad(ac, t, pentaFreq(0, 130.81), slotDur * 6 * 0.95);
+        if (!BGM.tense) {
+          if (s === 0) bgmDrum(ac, t, true, 0.055);
+          else if (s === 3) bgmDrum(ac, t, true, 0.04);
+          else bgmDrum(ac, t, false, (s === 1 || s === 4) ? 0.026 : 0.018);
+        } else {
+          // 막판 긴박 모드: 빠른 템포 + 촘촘한 장구 + 16분 채
+          if (s === 0 || s === 3) bgmDrum(ac, t, true, 0.06);
+          else if (s === 2 || s === 5) bgmDrum(ac, t, true, 0.042);
+          bgmDrum(ac, t, false, s % 2 === 0 ? 0.034 : 0.022);
+          bgmDrum(ac, t + slotDur * 0.5, false, 0.014);
+        }
+        BGM.nextTime += slotDur;
+        BGM.step = (step + 1) % BGM_STEPS;
+      }
+    }
+
+    function startBgm() {
+      if (!bgmOn || BGM.timer) return;
+      const ac = getAudioCtx();
+      if (!ac) return;
+      if (!BGM.master) {
+        BGM.master = ac.createGain();
+        BGM.master.gain.value = 0.85;
+        BGM.master.connect(ac.destination);
+      }
+      if (BGM.nextTime < ac.currentTime) BGM.nextTime = ac.currentTime + 0.08;
+      BGM.timer = setInterval(scheduleBgm, 60);
+    }
+    function stopBgm() {
+      if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
+      BGM.step = 0;
+      BGM.nextTime = 0;
+    }
+    function bgmSetTense(on) {
+      const next = !!on;
+      if (BGM.tense === next) return;
+      BGM.tense = next;
+      if (next) showToast("⚡ 막판! 남은 수 5개 이하");
+    }
+
     const soundBtn = document.getElementById("soundBtn");
-    function renderSoundBtn() { soundBtn.textContent = soundOn ? "🔊" : "🔇"; }
+    const bgmBtn = document.getElementById("bgmBtn");
+    function renderSoundBtn() {
+      soundBtn.textContent = soundOn ? "🔊" : "🔇";
+      soundBtn.classList.toggle("off", !soundOn);
+      soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+      soundBtn.title = soundOn ? "효과음 켜짐" : "효과음 꺼짐";
+      bgmBtn.textContent = "🎵";
+      bgmBtn.classList.toggle("off", !bgmOn);
+      bgmBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
+      bgmBtn.title = bgmOn ? "BGM 켜짐" : "BGM 꺼짐";
+    }
     soundBtn.onclick = () => {
       soundOn = !soundOn;
       try { localStorage.setItem("zodiac_pang_sound", soundOn ? "1" : "0"); } catch {}
       renderSoundBtn();
       if (soundOn) sfxSwap();
+    };
+    bgmBtn.onclick = () => {
+      bgmOn = !bgmOn;
+      try { localStorage.setItem("zodiac_pang_bgm", bgmOn ? "1" : "0"); } catch {}
+      renderSoundBtn();
+      if (bgmOn) { ensureAudio(); startBgm(); } else stopBgm();
     };
     renderSoundBtn();
 
@@ -850,6 +1130,15 @@
     let particles = [];
     let floatTexts = [];
     let rafId = null;
+    // 피버 · 콤보 · 클리어 퍼레이드 상태
+    const FEVER_MAX = 100;
+    const FEVER_TURNS = 5;
+    let combo = 0;
+    let feverGauge = 0;
+    let feverTurns = 0;
+    let stageResolved = false;
+    let paradeActive = false;
+    let paradeSkip = false;
 
     function cellPx() { return (boardSizePx - PAD * 2) / SIZE; }
     function makeTile(type, r, c, spawnY = r) {
@@ -912,6 +1201,8 @@
       const iceLeft = countRemainingIce();
       if (iceLeft > 0) { iceEl.style.display = "inline-flex"; iceEl.textContent = `❄️ ${iceLeft}`; }
       else iceEl.style.display = "none";
+      // 막판 긴박 모드: 남은 수 5개 이하일 때 BGM 템포·리듬 전환
+      bgmSetTense(active && !stageResolved && moves > 0 && moves <= 5);
       updateProgressUI();
     }
 
@@ -951,13 +1242,79 @@
       }
     }
 
-    function spawnFloat(r, c, text, big = false) {
+    function spawnFloat(r, c, text, big = false, color = null) {
       const cs = cellPx();
       floatTexts.push({
         x: Math.max(46, Math.min(boardSizePx - 46, PAD + (c + 0.5) * cs)),
         y: Math.max(24, PAD + (r + 0.5) * cs),
-        text, big, life: 1
+        text, big, color, life: 1
       });
+    }
+
+    // ===== 피버 · 콤보 시스템 =====
+    function boardTrayEl() { return document.querySelector(".board-tray"); }
+    function comboPraise(n) { return n >= 5 ? "신났다!" : n === 4 ? "대박!" : "좋아!"; }
+    function shakeBoard() {
+      const tray = boardTrayEl();
+      if (!tray) return;
+      tray.classList.remove("shake");
+      void tray.offsetWidth;
+      tray.classList.add("shake");
+      setTimeout(() => tray.classList.remove("shake"), 380);
+    }
+    function renderFeverUI() {
+      const strip = document.getElementById("feverStrip");
+      const fill = document.getElementById("feverFill");
+      const label = document.getElementById("feverLabel");
+      const chip = document.getElementById("comboChip");
+      if (!strip) return;
+      fill.style.width = (feverActive ? 100 : Math.max(0, Math.min(100, (feverGauge / FEVER_MAX) * 100))) + "%";
+      strip.classList.toggle("active", feverActive);
+      label.textContent = feverActive ? `🔥 피버 x2 · ${feverTurns}수` : "🔥 피버";
+      if (combo >= 2) { chip.style.display = "inline-block"; chip.textContent = `${combo}콤보`; }
+      else chip.style.display = "none";
+    }
+    function startFever() {
+      feverActive = true;
+      feverTurns = FEVER_TURNS;
+      feverGauge = FEVER_MAX;
+      boardTrayEl().classList.add("fever");
+      showToast("🔥 피버 타임! 5수 동안 점수 2배!");
+      spawnFloat(4.4, 3.5, "피버 타임!", true, "#e0410f");
+      sfxFever(); haptic(30);
+      renderFeverUI();
+    }
+    function endFever() {
+      feverActive = false;
+      feverTurns = 0;
+      feverGauge = 0;
+      const tray = boardTrayEl(); if (tray) tray.classList.remove("fever");
+      renderFeverUI();
+    }
+    function resetCombo() {
+      if (combo !== 0) { combo = 0; renderFeverUI(); }
+    }
+    function resetFeverAll() {
+      feverActive = false; feverTurns = 0; feverGauge = 0; combo = 0;
+      const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
+      renderFeverUI();
+    }
+    // 한 수가 성공적으로 점수를 냈을 때: 콤보 증가, 3콤보 이상 팝업·미세 흔들림, 피버 게이지 충전/지속
+    function onMoveScored(chainCount = 1) {
+      combo++;
+      if (combo >= 3) {
+        spawnFloat(2.0, 3.5, comboPraise(combo), true, "#e8560f");
+        shakeBoard();
+        showToast(`🔥 ${combo}콤보!`);
+      }
+      if (feverTurns > 0) {
+        feverTurns--;
+        if (feverTurns <= 0) endFever();
+      } else {
+        feverGauge = Math.min(FEVER_MAX, feverGauge + 18 + Math.min(combo, 6) * 3 + Math.max(0, chainCount - 1) * 8);
+        if (feverGauge >= FEVER_MAX) startFever();
+      }
+      renderFeverUI();
     }
 
     // 메인 60fps 렌더링 루프
@@ -1117,7 +1474,7 @@
         ctx.strokeStyle = "#fffaf0";
         ctx.lineWidth = 4;
         ctx.strokeText(ft.text, ft.x, ft.y);
-        ctx.fillStyle = ft.big ? "#d9342b" : "#3a220e";
+        ctx.fillStyle = ft.color || (ft.big ? "#d9342b" : "#3a220e");
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
@@ -1216,9 +1573,10 @@
           await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain, next.squares);
           chain++;
         }
+        onMoveScored(chain - 1);
         ensurePlayableBoard(true);
         updateHUD();
-        checkEnd();
+        await checkEnd();
       } finally {
         busy = false;
       }
@@ -1358,6 +1716,7 @@
           const { horiz, vert, squares } = findMatches();
           if (!horiz.length && !vert.length && !squares.length) {
             sfxBad(); haptic(10);
+            resetCombo();
             grid[b.r][b.c] = grid[a.r][a.c];
             grid[a.r][a.c] = tmp;
             await wait(115);
@@ -1374,9 +1733,10 @@
           await resolveMatches(next.horiz, next.vert, { r: -1, c: -1 }, chain, next.squares);
           chain++;
         }
+        onMoveScored(chain - 1);
         ensurePlayableBoard(true);
         updateHUD();
-        checkEnd();
+        await checkEnd();
       } finally { busy = false; }
     }
 
@@ -1439,7 +1799,7 @@
       await resolveHits(hits, Array.from(creationsMap.values()), chain);
     }
 
-    async function resolveHits(hits, creations = [], chain = 1) {
+    async function resolveHits(hits, creations = [], chain = 1, mult = null, parade = false) {
       const uniqueHits = [], seen = new Set();
       for (const p of hits) {
         const k = `${p.r},${p.c}`;
@@ -1447,7 +1807,7 @@
           seen.add(k); uniqueHits.push(p);
         }
       }
-      if (!uniqueHits.length) return;
+      if (!uniqueHits.length) return 0;
       const creationKeys = new Map(creations.map(cr => [`${cr.r},${cr.c}`, cr]));
       let baseGain = 0, sumR = 0, sumC = 0;
 
@@ -1457,12 +1817,19 @@
         const tile = grid[r][c];
         sumR += r; sumC += c;
         baseGain += tile.ice > 0 ? 90 : 60;
-        spawnParticles(r, c, ZODIAC_COLORS[tile.type] || "#ffbe3d", 7);
+        spawnParticles(r, c, ZODIAC_COLORS[tile.type] || "#ffbe3d", parade ? 9 : 7);
         tile.scale = 1.24; tile.alpha = 0.25;
       }
       baseGain += creations.length * 150;
-      const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35));
-      spawnFloat(sumR / uniqueHits.length, sumC / uniqueHits.length, chain >= 2 ? `${chain}연쇄! +${gained}` : `+${gained}`, chain >= 2);
+      // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용)
+      const m = mult === null ? (feverActive ? 2 : 1) : mult;
+      const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35) * m);
+      const gainLabel = m === 2 ? `x2 +${gained}` : `+${gained}`;
+      spawnFloat(
+        sumR / uniqueHits.length, sumC / uniqueHits.length,
+        chain >= 2 ? `${chain}연쇄! ${gainLabel}` : gainLabel,
+        chain >= 2 || parade, m === 2 ? "#d9342b" : (parade ? "#e8560f" : null)
+      );
       if (chain >= 2) showToast(`🔥 ${chain}연쇄 콤보!`);
 
       await wait(115);
@@ -1478,7 +1845,8 @@
       score += gained;
       applyGravityAndRefill();
       updateHUD();
-      await wait(175);
+      await wait(parade ? 150 : 175);
+      return gained;
     }
 
     function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
@@ -1530,6 +1898,9 @@
       selected = null; hintPair = null; dragState = null;
       particles = []; floatTexts = [];
       busy = false; active = true;
+      stageResolved = false; paradeActive = false; paradeSkip = false;
+      resetFeverAll();
+      bgmSetTense(false);
 
       grid = buildInitialGrid();
       ensurePlayableBoard(false);
@@ -1542,23 +1913,88 @@
       updateHUD();
     }
 
+    // 클리어 보너스 퍼레이드: 남은 이동 횟수만큼 타일이 스페셜·폭죽으로 바뀌며 팡팡 터짐 (탭하면 스킵)
+    async function runClearParade() {
+      paradeActive = true;
+      paradeSkip = false;
+      let bonus = 0;
+      const totalTiles = Math.max(4, Math.min(24, Math.max(1, moves) * 2));
+      const steps = Math.min(6, totalTiles);
+      const perStep = Math.ceil(totalTiles / steps);
+      const tray = boardTrayEl();
+      tray.classList.add("parade");
+      showToast("🎉 클리어 보너스 퍼레이드! (탭하면 건너뛰기)");
+      await wait(140);
+      const spKinds = ["bomb", "box", "row", "col", "zodiac"];
+      for (let s = 0; s < steps; s++) {
+        if (paradeSkip) {
+          const remainTiles = (steps - s) * perStep;
+          const quick = remainTiles * 90;
+          bonus += quick;
+          score += quick;
+          updateHUD();
+          break;
+        }
+        const picks = [], used = new Set();
+        let guard = 0;
+        while (picks.length < perStep && guard++ < 80) {
+          const r = Math.floor(Math.random() * SIZE), c = Math.floor(Math.random() * SIZE);
+          const k = r + "," + c;
+          if (grid[r] && grid[r][c] && !used.has(k)) { used.add(k); picks.push({ r, c }); }
+        }
+        if (!picks.length) break;
+        const visited = new Set(), hits = [];
+        for (const p of picks) {
+          const t = grid[p.r][p.c];
+          if (!t) continue;
+          let kind = spKinds[Math.floor(Math.random() * spKinds.length)];
+          if (kind === "zodiac" && Math.random() < 0.5) kind = "box";
+          t.special = kind;
+          t.ice = 0;
+          t.scale = 1.3;
+        }
+        for (const p of picks) hits.push(...triggerSpecial(p.r, p.c, visited));
+        const gained = await resolveHits(hits, [], 1, 1.5, true);
+        bonus += gained || 0;
+        await wait(40);
+      }
+      await wait(paradeSkip ? 20 : 240);
+      tray.classList.remove("parade");
+      paradeActive = false;
+      return bonus;
+    }
+    // 퍼레이드 중 탭하면 남은 폭죽을 즉시 정산하고 결과 모달로
+    window.addEventListener("pointerdown", (e) => {
+      if (!paradeActive) return;
+      const t = e.target;
+      if (t && t.closest && t.closest("button")) return;
+      paradeSkip = true;
+    }, true);
+
     function checkEnd() {
-      const earned = calcStars(score, config);
+      if (stageResolved) return;
       if (score >= config.target) {
-        active = false; sfxWin();
-        const finalStars = Math.max(1, earned);
-        save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
-        if (currentStage >= save.unlocked && currentStage < MAX_STAGE) save.unlocked = currentStage + 1;
-        refundHeart(); persist(); updateProgressUI();
-        showModal(
-          `${currentStage}관문 클리어!`,
-          "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
-          `점수 ${score.toLocaleString()}점\n클리어 보상으로 하트 1개가 돌아왔어요!`,
-          "재도전", () => startStage(currentStage),
-          currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
-        );
+        stageResolved = true;
+        active = false;
+        bgmSetTense(false);
+        resetFeverAll();
+        sfxWin();
+        return runClearParade().then((bonus) => {
+          const finalStars = Math.max(1, calcStars(score, config));
+          save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
+          if (currentStage >= save.unlocked && currentStage < MAX_STAGE) save.unlocked = currentStage + 1;
+          refundHeart(); persist(); updateProgressUI();
+          showModal(
+            `${currentStage}관문 클리어!`,
+            "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
+            `점수 ${score.toLocaleString()}점\n클리어 퍼레이드 보너스 +${bonus.toLocaleString()}점!\n클리어 보상으로 하트 1개가 돌아왔어요!`,
+            "재도전", () => startStage(currentStage),
+            currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
+          );
+        });
       } else if (moves <= 0) {
-        active = false; sfxBad();
+        stageResolved = true;
+        active = false; sfxBad(); bgmSetTense(false); resetFeverAll();
         showModal(
           "이동 횟수 소진", "💔",
           `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.`,
@@ -1592,31 +2028,34 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨💣🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
     document.getElementById("homeBtn").onclick = () => {
+      if (paradeActive) return;
       active = false;
+      bgmSetTense(false);
       document.getElementById("playScreen").classList.remove("active");
       document.getElementById("introScreen").classList.add("active");
       updateProgressUI();
     };
     document.getElementById("hintBtn").onclick = () => {
-      if (!active || busy) return;
+      if (!active || busy || paradeActive) return;
       hintPair = findHint();
       if (!hintPair) { ensurePlayableBoard(true); hintPair = findHint(); }
       sfxSwap();
     };
     document.getElementById("shuffleBtn").onclick = () => {
-      if (busy || !active || moves <= 1) return;
+      if (busy || !active || moves <= 1 || paradeActive) return;
       moves--; shuffleBoardCells(); ensurePlayableBoard(false);
       showToast("보드를 섞었어요 (-1)"); sfxSwap(); updateHUD();
     };
-    document.getElementById("restartBtn").onclick = () => startStage(currentStage);
-    document.getElementById("stagesBtn").onclick = () => openStagePicker();
+    document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; startStage(currentStage); };
+    document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
 
     renderHeartUI();
+    renderFeverUI();
     updateProgressUI();
   </script>
 </body>
