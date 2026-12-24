@@ -4,6 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
+  <meta name="game-version" content="v8" />
+  <!-- 십이지팡 v8: 12지신 고유 5매치 스킬 대규모 업데이트 -->
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
@@ -164,7 +166,7 @@
 
     .title-actions {
       width: 100%;
-      max-width: 280px;
+      max-width: 336px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -191,6 +193,7 @@
     .title-sub-row {
       display: flex;
       justify-content: center;
+      flex-wrap: wrap;
       gap: 8px;
     }
     .pill-btn {
@@ -618,6 +621,54 @@
     .st-cell.current { border-color: #15a67a; background: #def7ee; }
     .st-cell:disabled { opacity: 0.4; cursor: not-allowed; }
     .st-cell small { font-size: 9px; color: #d98212; letter-spacing: -1px; }
+
+    /* ========== v8: 12지신 스킬 도감 ========== */
+    .skill-card {
+      max-width: 352px;
+      padding: 18px 14px 14px;
+    }
+    .skill-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: 10px;
+      padding: 2px;
+      text-align: left;
+    }
+    .sk-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 7px;
+      border-radius: 12px;
+      background: #fffaf0;
+      border: 2px solid #c9a679;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.18);
+    }
+    .sk-cell img {
+      width: 34px;
+      height: 34px;
+      flex: none;
+      filter: drop-shadow(0 2px 2px rgba(60, 38, 16, 0.22));
+    }
+    .sk-cell b {
+      display: block;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+    .sk-cell small {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.32;
+      word-break: keep-all;
+    }
   </style>
 </head>
 <body>
@@ -629,7 +680,7 @@
     <div class="title-top">
       <div class="title-badge">十二支神 · 퍼즐</div>
       <h1 class="title-logo">십이지팡</h1>
-      <div class="title-sub">총 300관문 · 12지신 매치3</div>
+      <div class="title-sub">총 300관문 · 12지신 고유 스킬</div>
     </div>
 
     <div class="mascot-group">
@@ -647,6 +698,7 @@
       <div class="title-sub-row">
         <button id="introStageBtn" class="pill-btn">1관문 · ⭐ 0</button>
         <button id="ruleBtn" class="pill-btn">게임 규칙</button>
+        <button id="introSkillBtn" class="pill-btn">📖 스킬 도감</button>
       </div>
     </div>
   </section>
@@ -660,6 +712,7 @@
         <span id="heartTimer" class="heart-timer">MAX</span>
       </div>
       <div class="top-toggles">
+        <button id="skillBookBtn" class="circle-btn" aria-label="스킬 도감" title="스킬 도감">📖</button>
         <button id="bgmBtn" class="circle-btn" aria-label="배경음악" aria-pressed="true" title="BGM">🎵</button>
         <button id="soundBtn" class="circle-btn" aria-label="효과음" aria-pressed="true" title="효과음">🔊</button>
       </div>
@@ -736,6 +789,18 @@
     </div>
   </div>
 
+  <!-- 12지신 스킬 도감 -->
+  <div id="skillModal" class="modal">
+    <div class="modal-card skill-card">
+      <h2>📖 12지신 스킬 도감</h2>
+      <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.</p>
+      <div id="skillGrid" class="skill-grid"></div>
+      <div class="modal-actions">
+        <button id="skillCloseBtn" class="m-btn primary">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SIZE = 8;
     const MAX_STAGE = 300;
@@ -770,6 +835,25 @@
       img.onload = () => { spriteReady[i] = true; };
       sprites.push(img);
     }
+
+    // ===== v8: 12지신 고유 5매치 스킬 정의 =====
+    // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
+    // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
+    const GAME_VERSION = "v8";
+    const ZODIAC_SKILLS = [
+      { animal: "쥐", name: "찍찍 갉아먹기", glyph: "🦷", desc: "얼음·특수 방해칸을 우선으로 6칸을 찍찍 갉아먹어요." },
+      { animal: "소", name: "황소 줄밀기", glyph: "⇄", desc: "행·열 한 줄을 1~2칸 밀어 줄을 바꿔요. 매치가 생기게 밀어요." },
+      { animal: "호랑이", name: "발톱 할퀴기", glyph: "🐾", desc: "대각선 3줄을 짝짝짝! 한 번에 할퀴어 지워요." },
+      { animal: "토끼", name: "깡충 십자", glyph: "✚", desc: "가로 1줄 + 세로 1줄, 십자 모양 전체를 터뜨려요." },
+      { animal: "용", name: "여의주 낙하", glyph: "☄", desc: "하늘에서 내려와 랜덤 3×3 지역을 강하게 폭파해요." },
+      { animal: "뱀", name: "휘감기", glyph: "➰", desc: "가로·세로·대각선 중 랜덤 1줄 전체를 휘감아 지워요." },
+      { animal: "말", name: "우다다 질주", glyph: "➤", desc: "가로·세로 1줄을 달리며 지나간 칸을 한 동물로 통일해요." },
+      { animal: "양", name: "폭신 점프", glyph: "☁", desc: "폴짝 뛰며 무작위 8칸 삭제 + 피버 게이지 +45!" },
+      { animal: "원숭이", name: "요술 뒤섞기", glyph: "🍌", desc: "주변 8칸을 뒤섞어 꼭 매치가 성립하게 만들어요." },
+      { animal: "닭", name: "새벽 울음", glyph: "📣", desc: "꼬끼오! 가장 많은 동물 1종 전체 삭제 + 얼음 약화(최대 4칸)." },
+      { animal: "개", name: "보물 파기", glyph: "⛏", desc: "가로·세로·회오리 중 2개를 무작위로 뽑아 동시 발동!" },
+      { animal: "돼지", name: "황금 복돼지", glyph: "💰", desc: "남은 이동 +2! 주변 십자 5칸을 황금 점수 2배로 폭발!" }
+    ];
 
     // ===== 사운드 엔진 (효과음 + 전통 5음계 절차적 BGM) =====
     let soundOn = localStorage.getItem("zodiac_pang_sound") !== "0";
@@ -1081,15 +1165,15 @@
       const isHard = !isExtreme && stage % 5 === 0;
       const diff = isExtreme ? "EXTREME" : isHard ? "HARD" : "NORMAL";
       const diffKo = isExtreme ? "극악" : isHard ? "어려움" : "일반";
-      // 1관문부터 바로 다채롭고 선명한 5~8종 동물 사용
-      const typeCount = Math.min(8, 5 + Math.floor(stage / 70) + (isExtreme ? 1 : 0));
+      // 1관문부터 바로 다채롭고 선명한 5종 동물에서 시작해 12지신 전부(12종)까지 점점 늘어난다
+      const typeCount = Math.min(12, 5 + Math.floor(stage / 40) + (isExtreme ? 1 : 0));
       let moves = 26 - Math.floor((stage % 30) / 8);
       if (isHard) moves -= 4;
       if (isExtreme) moves -= 7;
       moves = Math.max(14, moves);
       // 목표 점수: 한 수당 기대 점수(동물 종류가 많을수록 매치·연쇄가 줄어듦) × 남은 수 × 난이도 배율
       // 배율은 1관문 0.60에서 80관문 이후 0.74까지 서서히 오르고, 어려움 +0.04 · 극악 +0.06
-      const perMoveBase = [0, 0, 0, 0, 0, 800, 460, 340, 270][typeCount];
+      const perMoveBase = [0, 0, 0, 0, 0, 800, 460, 340, 270, 225, 195, 175, 160][typeCount];
       let diffMult = 0.60 + 0.14 * Math.min(1, stage / 80);
       if (isHard) diffMult += 0.04;
       if (isExtreme) diffMult += 0.06;
@@ -1139,6 +1223,18 @@
     let stageResolved = false;
     let paradeActive = false;
     let paradeSkip = false;
+
+    // v8: 12지신 고유 5매치 스킬 상태
+    let zodiacQueue = [];          // 같은 웨이브에서 발동 대기 중인 5매치 스킬 타일 {r,c,type}
+    let skillFx = [];              // 캔버스 전용 스킬 이펙트 목록
+    let skillPopup = null;         // 스킬명 팝업 배너
+    let lastSkill = null;          // 마지막 발동 스킬 기록(검증·디버그용)
+    let suppressZodiacSkill = false; // 클리어 퍼레이드 중에는 스킬 발동을 막는다
+    let skillTimingMult = 1;       // 스킬 연출 타이밍 배율(검증용 슬로모)
+    const skillStats = { activated: 0, byType: new Array(12).fill(0) };
+    window.__zpErrors = window.__zpErrors || [];
+    window.addEventListener("error", (e) => { window.__zpErrors.push(String((e && e.message) || e)); });
+    window.addEventListener("unhandledrejection", (e) => { window.__zpErrors.push("rejection:" + String(e && e.reason)); });
 
     function cellPx() { return (boardSizePx - PAD * 2) / SIZE; }
     function makeTile(type, r, c, spawnY = r) {
@@ -1374,14 +1470,14 @@
               ctx.stroke();
             }
 
-            // 스페셜 발광 오라
-            if (tile.special) {
+            // 스페셜 발광 오라 (v8: 5매치 스킬 타일은 회전하는 금부 오라)
+            if (tile.special === "zodiac") {
+              drawZodiacAura(cx, cy, cs, tile, now);
+            } else if (tile.special) {
               ctx.save();
               ctx.beginPath();
               ctx.arc(cx, cy, cs * 0.43, 0, Math.PI * 2);
-              ctx.fillStyle = tile.special === "zodiac"
-                ? `rgba(175, 105, 255, ${0.32 + pulse * 0.25})`
-                : tile.special === "box"
+              ctx.fillStyle = tile.special === "box"
                   ? `rgba(60, 186, 255, ${0.34 + pulse * 0.25})`
                   : `rgba(255, 198, 66, ${0.35 + pulse * 0.25})`;
               ctx.fill();
@@ -1395,7 +1491,8 @@
             ctx.fill();
 
             // 실제 12지신 일러스트 스프라이트 그리기 (100% 선명한 원색!)
-            const spSize = cs * 0.94 * tile.scale;
+            const zPulse = tile.special === "zodiac" ? 1 + 0.05 * Math.sin(now / 190 + tile.id * 1.3) : 1;
+            const spSize = cs * 0.94 * tile.scale * zPulse;
             if (spriteReady[tile.type]) {
               ctx.drawImage(sprites[tile.type], cx - spSize / 2, cy - spSize / 2, spSize, spSize);
             } else {
@@ -1425,11 +1522,27 @@
               }
             }
 
-            // 스페셜 배지
-            if (tile.special) {
-              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : tile.special === "box" ? "🌀" : "✨";
+            // 스페셜 배지 (v8: 5매치 스킬 타일은 스킬 타입 배지)
+            if (tile.special === "zodiac") {
+              const sk = skillsOf(tile.type);
+              const bx = cx + cs * 0.27, by = cy + cs * 0.26;
+              const br = Math.max(9.5, cs * 0.155);
+              ctx.beginPath();
+              ctx.arc(bx, by, br, 0, Math.PI * 2);
+              ctx.fillStyle = "#5a2a86";
+              ctx.fill();
+              ctx.strokeStyle = "#ffd76a";
+              ctx.lineWidth = Math.max(1.6, cs * 0.03);
+              ctx.stroke();
+              ctx.fillStyle = "#fff4bd";
+              ctx.font = `900 ${Math.round(br * 1.15)}px sans-serif`;
+              ctx.textAlign = "center";
+              ctx.textBaseline = "middle";
+              ctx.fillText(sk.glyph, bx, by + 0.5);
+            } else if (tile.special) {
+              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : "🌀";
               const bx = cx + cs * 0.25, by = cy + cs * 0.24;
-              ctx.fillStyle = tile.special === "zodiac" ? "#7b43c9" : tile.special === "box" ? "#14699f" : "#3a220e";
+              ctx.fillStyle = tile.special === "box" ? "#14699f" : "#3a220e";
               ctx.beginPath();
               ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
               ctx.fill();
@@ -1462,6 +1575,9 @@
         ctx.restore();
       }
 
+      // v8: 스킬 전용 이펙트
+      drawSkillFx(now);
+
       // 점수 팝업
       for (let i = floatTexts.length - 1; i >= 0; i--) {
         const ft = floatTexts[i];
@@ -1478,6 +1594,9 @@
         ctx.fillText(ft.text, ft.x, ft.y);
         ctx.restore();
       }
+
+      // v8: 스킬명 팝업 배너
+      drawSkillPopup(now);
 
       rafId = requestAnimationFrame(renderFrame);
     }
@@ -1561,7 +1680,8 @@
       try {
         moves--;
         haptic(24);
-        const label = cell.special === "row" ? "↔ 가로 한 줄!" : cell.special === "col" ? "↕ 세로 한 줄!" : cell.special === "bomb" ? "💣 3×3 폭발!" : cell.special === "box" ? "🌀 회오리 폭발!" : "✨ 같은 동물 전체!";
+        const zs = cell.special === "zodiac" ? skillsOf(cell.type) : null;
+        const label = cell.special === "row" ? "↔ 가로 한 줄!" : cell.special === "col" ? "↕ 세로 한 줄!" : cell.special === "bomb" ? "💣 3×3 폭발!" : cell.special === "box" ? "🌀 회오리 폭발!" : `${zs.animal} 스킬 발동!`;
         showToast(label);
         const hits = triggerSpecial(r, c, new Set(), cell.type);
         await resolveHits(hits, [], 1);
@@ -1631,10 +1751,8 @@
         }
       }
       else if (sp === "zodiac") {
-        const t = forceType !== null ? forceType : cell.type;
-        for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) {
-          if (grid[rr][cc] && grid[rr][cc].type === t) hits.push(...triggerSpecial(rr, cc, visited));
-        }
+        // v8: 5매치 타일은 동물(tile.type) 고유 스킬을 발동 대기열에 올린다 (타일 자체는 hits에 이미 포함되어 제거됨)
+        if (!suppressZodiacSkill) zodiacQueue.push({ r, c, type: cell.type });
       }
       return hits;
     }
@@ -1686,6 +1804,695 @@
 
     function wait(ms) { return new Promise(res => setTimeout(res, ms)); }
 
+    // ===== v8: 12지신 고유 5매치 스킬 엔진 =====
+    function swait(ms) { return wait(ms * skillTimingMult); }
+    function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+    function cellCenter(r, c) { const cs = cellPx(); return { x: PAD + (c + 0.5) * cs, y: PAD + (r + 0.5) * cs, cs }; }
+    function typeMatrix() {
+      const T = [];
+      for (let r = 0; r < SIZE; r++) {
+        const row = [];
+        for (let c = 0; c < SIZE; c++) row.push(grid[r] && grid[r][c] ? grid[r][c].type : -1);
+        T.push(row);
+      }
+      return T;
+    }
+    // 타입 행렬만 보고 3이상 직선·2×2 사각형에 속한 칸 키("r,c") 집합을 계산한다(소 줄밀기·원숭이 뒤섞기 판정용)
+    function matchCellsOnTypes(T) {
+      const S = new Set();
+      for (let r = 0; r < SIZE; r++) {
+        let run = 1;
+        for (let c = 1; c <= SIZE; c++) {
+          if (c < SIZE && T[r][c] >= 0 && T[r][c] === T[r][c - 1]) run++;
+          else { if (run >= 3) for (let k = c - run; k < c; k++) S.add(r + "," + k); run = 1; }
+        }
+      }
+      for (let c = 0; c < SIZE; c++) {
+        let run = 1;
+        for (let r = 1; r <= SIZE; r++) {
+          if (r < SIZE && T[r][c] >= 0 && T[r][c] === T[r - 1][c]) run++;
+          else { if (run >= 3) for (let k = r - run; k < r; k++) S.add(k + "," + c); run = 1; }
+        }
+      }
+      for (let r = 0; r < SIZE - 1; r++) for (let c = 0; c < SIZE - 1; c++) {
+        const a = T[r][c];
+        if (a >= 0 && a === T[r][c + 1] && a === T[r + 1][c] && a === T[r + 1][c + 1]) {
+          S.add(r + "," + c); S.add(r + "," + (c + 1)); S.add((r + 1) + "," + c); S.add((r + 1) + "," + (c + 1));
+        }
+      }
+      return S;
+    }
+    function applyCyclicShift(o) {
+      const sh = ((o.dir * o.amt) % SIZE + SIZE) % SIZE;
+      if (o.axis === "row") {
+        const row = grid[o.idx].slice();
+        for (let i = 0; i < SIZE; i++) grid[o.idx][(i + sh) % SIZE] = row[i];
+      } else {
+        const col = [];
+        for (let r = 0; r < SIZE; r++) col.push(grid[r][o.idx]);
+        for (let i = 0; i < SIZE; i++) grid[(i + sh) % SIZE][o.idx] = col[i];
+      }
+    }
+    function skillsOf(type) { return ZODIAC_SKILLS[type] || ZODIAC_SKILLS[0]; }
+    function showSkillPopup(type, sub = "") {
+      const sk = skillsOf(type);
+      skillPopup = { type, title: `${sk.animal} · ${sk.name}!`, sub, glyph: sk.glyph, t0: performance.now(), dur: 1150 * skillTimingMult };
+    }
+    function pushSkillFx(fx) { fx.t0 = performance.now(); fx.dur = (fx.dur || 520) * skillTimingMult; skillFx.push(fx); }
+    function addFeverGauge(n) {
+      if (feverActive) { renderFeverUI(); return; }
+      feverGauge = Math.min(FEVER_MAX, feverGauge + n);
+      if (feverGauge >= FEVER_MAX) startFever();
+      renderFeverUI();
+    }
+    function sfxSkill(type) {
+      const m = feverActive ? 1.15 : 1;
+      switch (type) {
+        case 0: [0, 55, 110].forEach((d, i) => setTimeout(() => playTone((920 - i * 90) * m, 0.05, "square", 0.045, 700 * m), d)); break;
+        case 1: [0, 95].forEach((d, i) => setTimeout(() => playTone(150 + i * 45, 0.15, "sawtooth", 0.05, 92), d)); break;
+        case 2: [0, 65, 130].forEach((d, i) => setTimeout(() => playTone((1250 - i * 70) * m, 0.07, "sawtooth", 0.05, 300 * m), d)); break;
+        case 3: playTone(520 * m, 0.08, "triangle", 0.08, 790 * m); setTimeout(() => playTone(680 * m, 0.1, "triangle", 0.08, 1020 * m), 105); break;
+        case 4: playTone(240, 0.28, "sawtooth", 0.06, 70); setTimeout(() => playTone(95, 0.24, "triangle", 0.1, 45), 310); break;
+        case 5: playTone(300, 0.25, "sine", 0.07, 175); setTimeout(() => playTone(430, 0.17, "sine", 0.06, 230), 130); break;
+        case 6: [0, 65, 130, 195].forEach((d, i) => setTimeout(() => playTone((330 + i * 95) * m, 0.05, "triangle", 0.06), d)); break;
+        case 7: playTone(620, 0.09, "sine", 0.08, 1040); setTimeout(() => playTone(980, 0.12, "sine", 0.07, 1320), 100); break;
+        case 8: [660, 550, 740, 600].forEach((f, i) => setTimeout(() => playTone(f * m, 0.07, "sine", 0.06), i * 60)); break;
+        case 9: playTone(720, 0.1, "square", 0.05, 1150); setTimeout(() => playTone(1150, 0.3, "square", 0.05, 1400), 125); break;
+        case 10: [0, 85].forEach((d, i) => setTimeout(() => playTone(190, 0.1, "triangle", 0.07, 92), d)); break;
+        case 11: [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.12, "triangle", 0.07), i * 55)); break;
+      }
+    }
+
+    // 12종 고유 스킬 실행. triggerSpecial이 퀸에 넣은 {r,c,type}을 받아 발동한다.
+    async function executeZodiacSkill(ev, chain) {
+      const type = ev.type, ar = ev.r, ac = ev.c;
+      const sk = skillsOf(type);
+      const cs = cellPx();
+      skillStats.activated++;
+      skillStats.byType[type] = (skillStats.byType[type] || 0) + 1;
+      lastSkill = { type, animal: sk.animal, name: sk.name, anchor: { r: ar, c: ac }, targets: [], meta: {} };
+      showSkillPopup(type, "");
+      sfxSkill(type);
+      haptic(28);
+      const visited = new Set();
+      const hits = [];
+      const addHit = (rr, cc) => { hits.push(...triggerSpecial(rr, cc, visited)); };
+      const snap = (list) => list.map(p => { const t = grid[p.r] && grid[p.r][p.c]; return { r: p.r, c: p.c, type: t ? t.type : -1, ice: t ? t.ice : -1, special: t ? (t.special || "") : "" }; });
+      const meta = lastSkill.meta;
+
+      if (type === 0) {
+        // 쥐 · 찍찍 갉아먹기: 얼음·특수 방해칸 우선 6칸
+        const prio = [], norm = [];
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+          const t = grid[r][c];
+          if (!t || (r === ar && c === ac)) continue;
+          if (t.ice > 0 || t.special) prio.push({ r, c }); else norm.push({ r, c });
+        }
+        shuffleArr(prio); shuffleArr(norm);
+        const targets = [...prio, ...norm].slice(0, 6);
+        lastSkill.targets = snap(targets);
+        meta.priorityCount = prio.length;
+        meta.picked = targets.length;
+        const start = cellCenter(ar, ac);
+        pushSkillFx({ kind: "nibble", dur: 560, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
+        await swait(200);
+        for (const p of targets) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 1) {
+        // 소 · 황소 줄밀기: 행/열을 1~2칸 순환 이동, 매치가 생기는 방향 우선
+        const base = typeMatrix();
+        const baseMatched = matchCellsOnTypes(base);
+        const opts = [];
+        for (const amt of [1, 2]) for (const dir of [1, -1]) {
+          opts.push({ axis: "row", idx: ar, dir, amt });
+          opts.push({ axis: "col", idx: ac, dir, amt });
+        }
+        for (const o of opts) {
+          const T = base.map(row => row.slice());
+          const sh = ((o.dir * o.amt) % SIZE + SIZE) % SIZE;
+          if (o.axis === "row") { const row = T[o.idx].slice(); for (let i = 0; i < SIZE; i++) T[o.idx][(i + sh) % SIZE] = row[i]; }
+          else { const col = []; for (let r = 0; r < SIZE; r++) col.push(T[r][o.idx]); for (let i = 0; i < SIZE; i++) T[(i + sh) % SIZE][o.idx] = col[i]; }
+          const mm = matchCellsOnTypes(T);
+          let gained = 0;
+          for (const k of mm) if (!baseMatched.has(k)) gained++;
+          o.gained = gained;
+        }
+        const good = opts.filter(o => o.gained > 0);
+        const pick = good.length ? good[Math.floor(Math.random() * good.length)] : opts[Math.floor(Math.random() * opts.length)];
+        meta.axis = pick.axis; meta.idx = pick.idx; meta.dir = pick.dir; meta.amt = pick.amt; meta.gained = pick.gained; meta.optionsWithMatch = good.length;
+        meta.lineBefore = (pick.axis === "row" ? grid[pick.idx].map(t => t ? t.type : -1) : grid.map(row => row[pick.idx] ? row[pick.idx].type : -1));
+        pushSkillFx({ kind: "shift", dur: 580, axis: pick.axis, idx: pick.idx, dir: pick.dir, amt: pick.amt });
+        await swait(150);
+        applyCyclicShift(pick);
+        meta.lineAfter = (pick.axis === "row" ? grid[pick.idx].map(t => t ? t.type : -1) : grid.map(row => row[pick.idx] ? row[pick.idx].type : -1));
+        await swait(430);
+      } else if (type === 2) {
+        // 호랑이 · 발톱 할퀴기: 좌상→우하 대각선 3줄
+        const d0 = Math.max(-(SIZE - 2), Math.min(SIZE - 2, ar - ac));
+        const diags = [d0 - 1, d0, d0 + 1];
+        const targets = [];
+        for (const d of diags) for (let r = 0; r < SIZE; r++) { const c = r - d; if (c >= 0 && c < SIZE && grid[r][c]) targets.push({ r, c }); }
+        lastSkill.targets = snap(targets);
+        meta.diagonals = diags;
+        const lines = diags.map(d => {
+          const r0 = Math.max(0, d), c0 = r0 - d, r1 = Math.min(SIZE - 1, SIZE - 1 + d), c1 = r1 - d;
+          const a = cellCenter(r0, c0), b = cellCenter(r1, c1);
+          return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
+        });
+        pushSkillFx({ kind: "claw", dur: 620, lines });
+        spawnFloat(ar, ac, "짝짝짝!", true, "#e0410f");
+        await swait(260);
+        for (const p of targets) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 3) {
+        // 토끼 · 깡충 십자: 가로 1줄 + 세로 1줄
+        const targets = [];
+        for (let c = 0; c < SIZE; c++) if (grid[ar][c]) targets.push({ r: ar, c });
+        for (let r = 0; r < SIZE; r++) if (r !== ar && grid[r][ac]) targets.push({ r, c: ac });
+        lastSkill.targets = snap(targets);
+        pushSkillFx({ kind: "cross", dur: 540, r: ar, c: ac });
+        await swait(200);
+        for (const p of targets) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 4) {
+        // 용 · 여의주 낙하: 랜덤 3×3 폭파 + 화면 흔들림
+        const cr = 1 + Math.floor(Math.random() * (SIZE - 2));
+        const cc = 1 + Math.floor(Math.random() * (SIZE - 2));
+        const targets = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (grid[cr + dr] && grid[cr + dr][cc + dc]) targets.push({ r: cr + dr, c: cc + dc });
+        lastSkill.targets = snap(targets);
+        meta.center = { r: cr, c: cc };
+        pushSkillFx({ kind: "dragon", dur: 700, r: cr, c: cc });
+        await swait(320);
+        shakeBoard(); haptic(40);
+        for (const p of targets) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 5) {
+        // 뱀 · 휘감기: 가로·세로·대각선 중 랜덤 1줄 전체
+        const kind = Math.floor(Math.random() * (SIZE * 2 + 2));
+        const targets = [];
+        if (kind < SIZE) { for (let c = 0; c < SIZE; c++) targets.push({ r: kind, c }); }
+        else if (kind < SIZE * 2) { const cc0 = kind - SIZE; for (let r = 0; r < SIZE; r++) targets.push({ r, c: cc0 }); }
+        else if (kind === SIZE * 2) { for (let i = 0; i < SIZE; i++) targets.push({ r: i, c: i }); }
+        else { for (let i = 0; i < SIZE; i++) targets.push({ r: i, c: SIZE - 1 - i }); }
+        const real = targets.filter(p => grid[p.r][p.c]);
+        lastSkill.targets = snap(real);
+        meta.line = kind < SIZE ? `row${kind}` : kind < SIZE * 2 ? `col${kind - SIZE}` : kind === SIZE * 2 ? "diag\\" : "diag/";
+        pushSkillFx({ kind: "snake", dur: 620, pts: real.map(p => cellCenter(p.r, p.c)) });
+        await swait(240);
+        for (const p of real) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 6) {
+        // 말 · 우다다 질주: 가로/세로 1줄을 한 종류 동물로 통일
+        const useRow = Math.random() < 0.5;
+        const cellsLine = [];
+        if (useRow) for (let c = 0; c < SIZE; c++) cellsLine.push({ r: ar, c });
+        else for (let r = 0; r < SIZE; r++) cellsLine.push({ r, c: ac });
+        const counts = new Map();
+        for (const p of cellsLine) {
+          const t = grid[p.r][p.c];
+          if (!t || t.special) continue;
+          counts.set(t.type, (counts.get(t.type) || 0) + 1);
+        }
+        let unified = randType(), best = -1;
+        for (const [k, v] of counts) if (v > best) { best = v; unified = k; }
+        pushSkillFx({ kind: "horse", dur: 600, useRow, r: ar, c: ac });
+        await swait(170);
+        let changed = 0, skipped = 0, unifiedCount = 0;
+        for (const p of cellsLine) {
+          const t = grid[p.r][p.c];
+          if (!t) continue;
+          if (t.special) { skipped++; continue; }
+          if (t.type !== unified) changed++;
+          t.type = unified; t.scale = 1.26;
+          unifiedCount++;
+        }
+        meta.useRow = useRow; meta.unified = unified; meta.changed = changed; meta.skipped = skipped; meta.unifiedCount = unifiedCount; meta.lineLen = cellsLine.length;
+        lastSkill.targets = snap(cellsLine);
+        await swait(380);
+      } else if (type === 7) {
+        // 양 · 폭신 점프: 무작위 8칸 삭제 + 피버 게이지 +45
+        const all = [];
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && !(r === ar && c === ac)) all.push({ r, c });
+        shuffleArr(all);
+        const targets = all.slice(0, 8);
+        lastSkill.targets = snap(targets);
+        pushSkillFx({ kind: "sheep", dur: 620, pts: targets.map(p => cellCenter(p.r, p.c)) });
+        const gBefore = feverGauge, fBefore = feverActive;
+        addFeverGauge(45);
+        meta.gaugeBefore = gBefore; meta.gaugeAfter = feverGauge; meta.feverBefore = fBefore; meta.feverAfter = feverActive; meta.added = 45;
+        spawnFloat(ar, ac, "피버 +45!", true, "#e0410f");
+        await swait(240);
+        for (const p of targets) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 8) {
+        // 원숭이 · 요술 뒤섞기: 주변 8칸(3×3 테두리)을 뒤섞어 매치 보장
+        const zone = [];
+        for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) {
+          if (!dr && !dc) continue;
+          const rr = ar + dr, cc = ac + dc;
+          if (rr >= 0 && rr < SIZE && cc >= 0 && cc < SIZE && grid[rr][cc]) zone.push({ r: rr, c: cc });
+        }
+        const zoneKeys = new Set(zone.map(p => `${p.r},${p.c}`));
+        const eligible = zone.filter(p => { const t = grid[p.r][p.c]; return t && !t.special && t.ice === 0; });
+        lastSkill.targets = snap(zone);
+        pushSkillFx({ kind: "monkey", dur: 600, r: ar, c: ac });
+        await swait(180);
+        const shuffleZone = () => {
+          const types = eligible.map(p => grid[p.r][p.c].type);
+          shuffleArr(types);
+          eligible.forEach((p, i) => { const t = grid[p.r][p.c]; t.type = types[i]; t.scale = 1.26; });
+        };
+        const zoneMatch = () => {
+          const mm = matchCellsOnTypes(typeMatrix());
+          for (const k of mm) if (zoneKeys.has(k)) return true;
+          return false;
+        };
+        let ok = false, usedTries = 0, forced = false;
+        if (eligible.length >= 2) {
+          for (; usedTries < 120; usedTries++) {
+            shuffleZone();
+            if (zoneMatch()) { ok = true; break; }
+          }
+          if (!ok) {
+            // 결정적 보정: 영역 안의 3칸 줄을 같은 동물로 맞춰 매치를 반드시 성립시킨다
+            const triples = [];
+            if (ac - 1 >= 0 && ac + 1 < SIZE) {
+              if (ar - 1 >= 0) triples.push([{ r: ar - 1, c: ac - 1 }, { r: ar - 1, c: ac }, { r: ar - 1, c: ac + 1 }]);
+              if (ar + 1 < SIZE) triples.push([{ r: ar + 1, c: ac - 1 }, { r: ar + 1, c: ac }, { r: ar + 1, c: ac + 1 }]);
+            }
+            if (ar - 1 >= 0 && ar + 1 < SIZE) {
+              if (ac - 1 >= 0) triples.push([{ r: ar - 1, c: ac - 1 }, { r: ar, c: ac - 1 }, { r: ar + 1, c: ac - 1 }]);
+              if (ac + 1 < SIZE) triples.push([{ r: ar - 1, c: ac + 1 }, { r: ar, c: ac + 1 }, { r: ar + 1, c: ac + 1 }]);
+            }
+            if (triples.length) {
+              const t3 = triples[Math.floor(Math.random() * triples.length)];
+              const tt = randType();
+              for (const p of t3) { const t = grid[p.r][p.c]; if (t) { t.type = tt; t.scale = 1.26; } }
+              ok = zoneMatch();
+            }
+            forced = true;
+          }
+        }
+        meta.eligible = eligible.length; meta.tries = usedTries; meta.forced = forced; meta.zoneMatch = ok;
+        await swait(380);
+      } else if (type === 9) {
+        // 닭 · 새벽 울음: 가장 많은 동물 1종 전체 삭제 + 얼음 약화(최대 4칸)
+        const counts = new Array(12).fill(0);
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c]) counts[grid[r][c].type]++;
+        let bestType = 0, bestN = -1;
+        for (let t = 0; t < config.typeCount; t++) if (counts[t] > bestN) { bestN = counts[t]; bestType = t; }
+        const iceCells = [];
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+          const t = grid[r][c];
+          if (t && t.ice > 0 && t.type !== bestType) iceCells.push({ r, c });
+        }
+        iceCells.sort((a, b) => grid[b.r][b.c].ice - grid[a.r][a.c].ice);
+        const weak = iceCells.slice(0, 4);
+        const targets = [];
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && grid[r][c].type === bestType) targets.push({ r, c });
+        lastSkill.targets = snap(targets);
+        meta.bestType = bestType; meta.bestCount = targets.length; meta.iceWeak = weak.map(p => ({ r: p.r, c: p.c, ice: grid[p.r][p.c].ice })); meta.iceBefore = countRemainingIce();
+        pushSkillFx({ kind: "rooster", dur: 640, r: ar, c: ac });
+        spawnFloat(ar, ac, "꼬끼오!", true, "#c0261c");
+        await swait(240);
+        for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; t.scale = 1.22; } }
+        for (const p of targets) addHit(p.r, p.c);
+        updateHUD();
+        await resolveHits(hits, [], chain);
+      } else if (type === 10) {
+        // 개 · 보물 파기: 가로/세로/회오리 중 2개 랜덤 동시 발동
+        const pool = shuffleArr(["row", "col", "box"]);
+        const picks = pool.slice(0, 2);
+        const label = { row: "↔ 가로 한 줄", col: "↕ 세로 한 줄", box: "🌀 회오리" };
+        skillPopup.sub = `${label[picks[0]]} + ${label[picks[1]]} 동시 발동!`;
+        const raw = [];
+        const pushT = (r, c) => { if (r >= 0 && r < SIZE && c >= 0 && c < SIZE && grid[r][c]) raw.push({ r, c }); };
+        for (const k of picks) {
+          if (k === "row") for (let i = 0; i < SIZE; i++) pushT(ar, i);
+          else if (k === "col") for (let i = 0; i < SIZE; i++) pushT(i, ac);
+          else for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (Math.abs(dr) + Math.abs(dc) <= 2) pushT(ar + dr, ac + dc);
+        }
+        const uniq = []; const seenT = new Set();
+        for (const p of raw) { const k = p.r + "," + p.c; if (!seenT.has(k)) { seenT.add(k); uniq.push(p); } }
+        lastSkill.targets = snap(uniq);
+        meta.picks = picks;
+        pushSkillFx({ kind: "dog", dur: 600, r: ar, c: ac });
+        await swait(220);
+        for (const p of uniq) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain);
+      } else if (type === 11) {
+        // 돼지 · 황금 복돼지: 이동 +2 + 주변 십자 5칸 황금 점수 2배 폭발
+        moves += 2;
+        updateHUD();
+        skillPopup.sub = "남은 이동 +2 · 십자 황금 2배!";
+        const gold = [{ r: ar, c: ac }, { r: ar - 1, c: ac }, { r: ar + 1, c: ac }, { r: ar, c: ac - 1 }, { r: ar, c: ac + 1 }]
+          .filter(p => p.r >= 0 && p.r < SIZE && p.c >= 0 && p.c < SIZE && grid[p.r][p.c]);
+        lastSkill.targets = snap(gold);
+        const goldenMult = (feverActive ? 2 : 1) * 2;
+        meta.movesAdded = 2; meta.goldenMult = goldenMult;
+        pushSkillFx({ kind: "pig", dur: 640, r: ar, c: ac });
+        spawnFloat(ar, ac, "이동 +2!", true, "#b8860b");
+        for (const p of gold) spawnParticles(p.r, p.c, "#ffd23c", 9);
+        await swait(240);
+        for (const p of gold) addHit(p.r, p.c);
+        await resolveHits(hits, [], chain, goldenMult);
+      }
+    }
+
+    // 발동 대기 중인 5매치 스킬들을 순차 실행한다. (스킬 도중 또 다른 5매치 타일을 건드리면 그 안에서 다시 퀸이 비워진다)
+    async function drainZodiacQueue(chain = 1) {
+      if (suppressZodiacSkill) { zodiacQueue.length = 0; return; }
+      let guard = 0;
+      while (zodiacQueue.length && guard++ < 12) {
+        const ev = zodiacQueue.shift();
+        try { await executeZodiacSkill(ev, chain); }
+        catch (err) { window.__zpErrors.push("skill:" + ev.type + ":" + String((err && err.stack) || err)); }
+      }
+      zodiacQueue.length = 0;
+    }
+
+    // ===== v8: 스킬 전용 캔버스 이펙트 & 스킬명 팝업 =====
+    function drawSkillFx(now) {
+      if (!skillFx.length) return;
+      const cs = cellPx();
+      for (let i = skillFx.length - 1; i >= 0; i--) {
+        const fx = skillFx[i];
+        const p = (now - fx.t0) / fx.dur;
+        if (p >= 1) { skillFx.splice(i, 1); continue; }
+        const fade = p < 0.7 ? 1 : Math.max(0, 1 - (p - 0.7) / 0.3);
+        const grow = Math.min(1, p / 0.4);
+        ctx.save();
+        ctx.globalAlpha = fade;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        if (fx.kind === "nibble" && fx.pts) {
+          const all = [fx.from, ...fx.pts];
+          const n = all.length - 1;
+          const seg = grow * n;
+          ctx.strokeStyle = "rgba(138, 90, 43, 0.9)";
+          ctx.lineWidth = 3;
+          ctx.setLineDash([5, 4]);
+          ctx.beginPath(); ctx.moveTo(all[0].x, all[0].y);
+          for (let k = 1; k <= Math.ceil(seg); k++) {
+            const a = all[k - 1], b = all[Math.min(k, n)];
+            const t = Math.min(1, seg - (k - 1));
+            const mx = (a.x + b.x) / 2 + (k % 2 ? 8 : -8), my = (a.y + b.y) / 2 + (k % 2 ? -8 : 8);
+            ctx.quadraticCurveTo(mx, my, a.x + (b.x - a.x) * t, a.y + (b.y - a.y) * t);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+          for (let k = 1; k <= Math.floor(seg); k++) {
+            const pt = all[k];
+            ctx.fillStyle = "#fff6dc"; ctx.strokeStyle = "#b07a3c"; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.arc(pt.x, pt.y, cs * 0.14, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          }
+        } else if (fx.kind === "shift") {
+          const x0 = PAD + cs * 0.25, x1 = PAD + cs * (SIZE - 0.25);
+          if (fx.axis === "row") {
+            const y = PAD + (fx.idx + 0.5) * cs;
+            ctx.strokeStyle = "rgba(201, 139, 85, 0.9)";
+            ctx.lineWidth = Math.max(3, cs * 0.09);
+            ctx.setLineDash([cs * 0.24, cs * 0.16]);
+            ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+            ctx.setLineDash([]);
+            for (let k = 0; k < 3; k++) {
+              const t = (p * 2 + k / 3) % 1;
+              const x = fx.dir > 0 ? x0 + (x1 - x0) * t : x1 - (x1 - x0) * t;
+              ctx.strokeStyle = "rgba(122, 74, 28, 0.95)";
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(x - 8 * fx.dir, y - 10); ctx.lineTo(x + 6 * fx.dir, y); ctx.lineTo(x - 8 * fx.dir, y + 10);
+              ctx.stroke();
+            }
+          } else {
+            const x = PAD + (fx.idx + 0.5) * cs;
+            ctx.strokeStyle = "rgba(201, 139, 85, 0.9)";
+            ctx.lineWidth = Math.max(3, cs * 0.09);
+            ctx.setLineDash([cs * 0.24, cs * 0.16]);
+            ctx.beginPath(); ctx.moveTo(x, x0); ctx.lineTo(x, x1); ctx.stroke();
+            ctx.setLineDash([]);
+            for (let k = 0; k < 3; k++) {
+              const t = (p * 2 + k / 3) % 1;
+              const y = fx.dir > 0 ? x0 + (x1 - x0) * t : x1 - (x1 - x0) * t;
+              ctx.strokeStyle = "rgba(122, 74, 28, 0.95)";
+              ctx.lineWidth = 3.5;
+              ctx.beginPath();
+              ctx.moveTo(x - 10, y - 8 * fx.dir); ctx.lineTo(x, y + 6 * fx.dir); ctx.lineTo(x + 10, y - 8 * fx.dir);
+              ctx.stroke();
+            }
+          }
+        } else if (fx.kind === "claw" && fx.lines) {
+          for (const ln of fx.lines) {
+            const x2 = ln.x1 + (ln.x2 - ln.x1) * grow, y2 = ln.y1 + (ln.y2 - ln.y1) * grow;
+            ctx.strokeStyle = "rgba(224, 65, 15, 0.55)";
+            ctx.lineWidth = Math.max(5, cs * 0.18);
+            ctx.beginPath(); ctx.moveTo(ln.x1, ln.y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.strokeStyle = "rgba(255, 246, 214, 0.98)";
+            ctx.lineWidth = Math.max(2, cs * 0.055);
+            ctx.beginPath(); ctx.moveTo(ln.x1, ln.y1); ctx.lineTo(x2, y2); ctx.stroke();
+            ctx.fillStyle = "rgba(255, 224, 125, 0.95)";
+            ctx.beginPath(); ctx.arc(x2, y2, Math.max(2.5, cs * 0.075), 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (fx.kind === "cross") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          const halfW = (cs0 * SIZE / 2) * grow;
+          ctx.strokeStyle = "rgba(240, 120, 160, 0.5)";
+          ctx.lineWidth = Math.max(7, cs0 * 0.34);
+          ctx.beginPath(); ctx.moveTo(x - halfW, y); ctx.lineTo(x + halfW, y); ctx.moveTo(x, y - halfW); ctx.lineTo(x, y + halfW); ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 248, 232, 0.96)";
+          ctx.lineWidth = Math.max(2.5, cs0 * 0.09);
+          ctx.beginPath(); ctx.moveTo(x - halfW, y); ctx.lineTo(x + halfW, y); ctx.moveTo(x, y - halfW); ctx.lineTo(x, y + halfW); ctx.stroke();
+        } else if (fx.kind === "dragon") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          if (p < 0.55) {
+            const fall = p / 0.55;
+            const yy = -20 + (y + 20) * fall * fall;
+            const g = ctx.createLinearGradient(x, yy - cs0 * 2.4, x, yy);
+            g.addColorStop(0, "rgba(120, 240, 190, 0)"); g.addColorStop(1, "rgba(255, 230, 120, 0.9)");
+            ctx.strokeStyle = g; ctx.lineWidth = Math.max(4, cs0 * 0.2);
+            ctx.beginPath(); ctx.moveTo(x, Math.max(0, yy - cs0 * 2.4)); ctx.lineTo(x, yy); ctx.stroke();
+            ctx.fillStyle = "#fff3b0"; ctx.beginPath(); ctx.arc(x, yy, cs0 * 0.26, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#36b88e"; ctx.lineWidth = 2.5; ctx.stroke();
+          }
+          if (p >= 0.5) {
+            const q = (p - 0.5) / 0.5;
+            for (let k = 0; k < 2; k++) {
+              const qq = Math.min(1, q * 1.4 - k * 0.25);
+              if (qq <= 0) continue;
+              ctx.strokeStyle = `rgba(70, 200, 150, ${0.85 * (1 - qq)})`;
+              ctx.lineWidth = Math.max(2, cs0 * 0.12 * (1 - qq) + 1);
+              ctx.beginPath(); ctx.arc(x, y, cs0 * (0.6 + qq * 2.6), 0, Math.PI * 2); ctx.stroke();
+            }
+            ctx.fillStyle = `rgba(255, 220, 90, ${0.28 * (1 - q)})`;
+            ctx.fillRect(x - cs0 * 1.5, y - cs0 * 1.5, cs0 * 3, cs0 * 3);
+          }
+        } else if (fx.kind === "snake" && fx.pts && fx.pts.length) {
+          const a = fx.pts[0], b = fx.pts[fx.pts.length - 1];
+          const dx = b.x - a.x, dy = b.y - a.y, L = Math.hypot(dx, dy) || 1;
+          const nx = -dy / L, ny = dx / L;
+          const steps = 26;
+          const lim = Math.max(2, Math.round(steps * grow));
+          ctx.strokeStyle = "rgba(86, 168, 46, 0.92)";
+          ctx.lineWidth = Math.max(4, cs * 0.16);
+          ctx.beginPath();
+          for (let k = 0; k <= lim; k++) {
+            const t = k / steps;
+            const wave = Math.sin(t * Math.PI * 6 + p * 14) * cs * 0.2 * Math.min(1, t / 0.12);
+            const x = a.x + dx * t + nx * wave, y = a.y + dy * t + ny * wave;
+            if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        } else if (fx.kind === "horse") {
+          const cellsLine = [];
+          if (fx.useRow) for (let c = 0; c < SIZE; c++) cellsLine.push(cellCenter(fx.r, c));
+          else for (let r = 0; r < SIZE; r++) cellsLine.push(cellCenter(r, fx.c));
+          for (let k = 0; k < 4; k++) {
+            const t = Math.min(1, p * 1.6 - k * 0.14);
+            if (t <= 0) continue;
+            const pt = cellsLine[Math.min(SIZE - 1, Math.floor(t * SIZE))];
+            ctx.fillStyle = `rgba(255, 238, 200, ${0.8 * (1 - t * 0.5)})`;
+            ctx.beginPath(); ctx.arc(pt.x - (fx.useRow ? cs * 0.2 : 0), pt.y - (fx.useRow ? 0 : cs * 0.2), cs * 0.16 * (0.6 + t * 0.6), 0, Math.PI * 2); ctx.fill();
+          }
+          for (let k = 0; k < 6; k++) {
+            const t = Math.max(0, Math.min(1, p * 1.8 - k * 0.12));
+            if (t <= 0 || t >= 1) continue;
+            const pt = cellsLine[Math.min(SIZE - 1, Math.floor(t * SIZE))];
+            ctx.fillStyle = `rgba(190, 150, 100, ${0.5 * (1 - t)})`;
+            ctx.beginPath(); ctx.arc(pt.x + Math.sin(k * 2.1) * cs * 0.22, pt.y + Math.cos(k * 1.7) * cs * 0.22, cs * 0.1 * (0.5 + t), 0, Math.PI * 2); ctx.fill();
+          }
+        } else if (fx.kind === "sheep") {
+          for (const pt of fx.pts) {
+            const rr = cs * 0.26 * (0.5 + grow * 0.7);
+            ctx.fillStyle = "rgba(255, 252, 240, 0.85)";
+            ctx.strokeStyle = "rgba(240, 154, 184, 0.85)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(pt.x - rr * 0.35, pt.y, rr * 0.75, 0, Math.PI * 2);
+            ctx.arc(pt.x + rr * 0.35, pt.y, rr * 0.75, 0, Math.PI * 2);
+            ctx.arc(pt.x, pt.y - rr * 0.3, rr * 0.8, 0, Math.PI * 2);
+            ctx.fill(); ctx.stroke();
+          }
+        } else if (fx.kind === "monkey") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          ctx.strokeStyle = "rgba(190, 120, 60, 0.9)";
+          ctx.lineWidth = 2.4;
+          for (let arm = 0; arm < 3; arm++) {
+            ctx.beginPath();
+            const baseA = p * 7 + arm * 2.094;
+            for (let k = 0; k <= 14; k++) {
+              const t = k / 14;
+              const ang = baseA + t * Math.PI * 1.6;
+              const rad = cs0 * 0.35 + cs0 * 1.05 * t;
+              const px = x + Math.cos(ang) * rad, py = y + Math.sin(ang) * rad;
+              if (k === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+            }
+            ctx.stroke();
+          }
+          ctx.fillStyle = "rgba(255, 224, 120, 0.9)";
+          for (let k = 0; k < 4; k++) { const a = p * 9 + k * 1.57; ctx.beginPath(); ctx.arc(x + Math.cos(a) * cs0 * 1.15, y + Math.sin(a) * cs0 * 1.15, 3, 0, Math.PI * 2); ctx.fill(); }
+        } else if (fx.kind === "rooster") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          for (let k = 0; k < 3; k++) {
+            const q = Math.min(1, p * 1.5 - k * 0.2);
+            if (q <= 0) continue;
+            ctx.strokeStyle = `rgba(232, 84, 78, ${0.8 * (1 - q)})`;
+            ctx.lineWidth = Math.max(2, cs0 * 0.08 * (1 - q) + 1);
+            ctx.beginPath(); ctx.arc(x, y, cs0 * (0.4 + q * 2.3), 0, Math.PI * 2); ctx.stroke();
+          }
+          ctx.fillStyle = "rgba(255, 230, 120, 0.45)";
+          const spread = 0.5 + p * 0.9;
+          ctx.beginPath(); ctx.moveTo(x, y);
+          ctx.arc(x, y, cs0 * 2.2, -0.5 - spread * 0.5, -0.5 + spread * 0.5); ctx.closePath(); ctx.fill();
+        } else if (fx.kind === "dog") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          for (let k = 0; k < 6; k++) {
+            const a = (Math.PI * 2 * k) / 6 + 0.4;
+            const d = cs0 * (0.35 + grow * 1.1);
+            ctx.fillStyle = "rgba(150, 100, 55, 0.6)";
+            ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7, cs0 * 0.09, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = "rgba(255, 214, 90, 0.9)";
+            ctx.beginPath(); ctx.arc(x + Math.cos(a + 1) * d * 0.8, y + Math.sin(a + 1) * d * 0.5, cs0 * 0.06, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.strokeStyle = "rgba(255, 207, 80, 0.85)";
+          ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.arc(x, y, cs0 * (0.3 + grow * 1.2), 0, Math.PI * 2); ctx.stroke();
+        } else if (fx.kind === "pig") {
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          ctx.strokeStyle = "rgba(255, 200, 50, 0.9)";
+          ctx.lineWidth = Math.max(3, cs0 * 0.09);
+          ctx.beginPath(); ctx.arc(x, y, cs0 * (0.4 + grow * 1.5), 0, Math.PI * 2); ctx.stroke();
+          for (let k = 0; k < 6; k++) {
+            const a = -Math.PI / 2 + (k - 2.5) * 0.5;
+            const d = cs0 * (0.4 + grow * 1.6);
+            const cxx = x + Math.cos(a) * d * 0.7, cyy = y + Math.sin(a) * d;
+            ctx.fillStyle = "rgba(255, 214, 70, 0.95)";
+            ctx.beginPath(); ctx.arc(cxx, cyy, cs0 * 0.11, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "rgba(180, 110, 10, 0.9)"; ctx.lineWidth = 1.5; ctx.stroke();
+          }
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawSkillPopup(now) {
+      if (!skillPopup) return;
+      const el = now - skillPopup.t0;
+      if (el < 0) return;
+      if (el > skillPopup.dur) { skillPopup = null; return; }
+      const p = el / skillPopup.dur;
+      const inP = Math.min(1, el / 150);
+      const outP = p > 0.82 ? (p - 0.82) / 0.18 : 0;
+      const alpha = inP * (1 - outP);
+      const title = skillPopup.title, sub = skillPopup.sub || "";
+      const fontTitle = "900 18px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      const fontSub = "800 11.5px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = fontTitle;
+      const tw = ctx.measureText(title).width;
+      let sw = 0;
+      if (sub) { ctx.font = fontSub; sw = ctx.measureText(sub).width; }
+      const glyphW = 22;
+      const w = Math.min(boardSizePx - 12, Math.max(tw + glyphW + 30, sw + 30));
+      const h = sub ? 48 : 32;
+      const x = (boardSizePx - w) / 2;
+      const y = 8 - (1 - inP) * 16 - outP * 12;
+      drawRoundRect(ctx, x, y, w, h, h / 2);
+      ctx.fillStyle = "rgba(52, 30, 10, 0.9)";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#ffd76a";
+      ctx.stroke();
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "left";
+      ctx.font = "900 16px sans-serif";
+      ctx.fillStyle = "#ffd76a";
+      ctx.fillText(skillPopup.glyph, x + 14, y + (sub ? 17 : h / 2 + 1));
+      ctx.font = fontTitle;
+      ctx.fillStyle = "#fff4c2";
+      ctx.fillText(title, x + 14 + glyphW, y + (sub ? 17 : h / 2 + 0.5));
+      if (sub) {
+        ctx.font = fontSub;
+        ctx.fillStyle = "#ffd76a";
+        ctx.fillText(sub, x + 15, y + 35);
+      }
+      ctx.restore();
+    }
+
+    // v8: 5매치 스킬 타일 전용 회전 금부 오라(금빛 링 + 궤도 반짝이)
+    function drawZodiacAura(cx, cy, cs, tile, now) {
+      const t = now / 1000;
+      ctx.save();
+      // 부드러운 금부 글로우
+      const glow = ctx.createRadialGradient(cx, cy, cs * 0.12, cx, cy, cs * 0.54);
+      glow.addColorStop(0, "rgba(255, 226, 120, 0.58)");
+      glow.addColorStop(0.62, "rgba(255, 178, 44, 0.34)");
+      glow.addColorStop(1, "rgba(255, 178, 44, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, cs * 0.54, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.translate(cx, cy);
+      // 회전하는 금부 점선 링 2겹
+      ctx.save();
+      ctx.rotate(t * 1.4 + tile.id * 0.7);
+      ctx.strokeStyle = "rgba(255, 196, 46, 0.95)";
+      ctx.lineWidth = Math.max(2, cs * 0.045);
+      ctx.setLineDash([cs * 0.16, cs * 0.1]);
+      ctx.beginPath();
+      ctx.arc(0, 0, cs * 0.45, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      ctx.save();
+      ctx.rotate(-t * 2.2 - tile.id * 0.5);
+      ctx.strokeStyle = `rgba(255, 238, 170, ${0.62 + 0.3 * Math.sin(t * 5 + tile.id)})`;
+      ctx.lineWidth = Math.max(1.5, cs * 0.028);
+      ctx.setLineDash([cs * 0.05, cs * 0.07]);
+      ctx.beginPath();
+      ctx.arc(0, 0, cs * 0.49, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+      // 궤도를 도는 반짝이 별 3개
+      for (let k = 0; k < 3; k++) {
+        const a = t * 2.1 + k * 2.094 + tile.id;
+        const ox = Math.cos(a) * cs * 0.42, oy = Math.sin(a) * cs * 0.42;
+        const tw = 0.6 + 0.4 * Math.sin(t * 9 + k * 2 + tile.id);
+        const r1 = cs * 0.075 * (0.7 + tw * 0.5), r2 = r1 * 0.38;
+        ctx.fillStyle = `rgba(255, 248, 196, ${tw})`;
+        ctx.beginPath();
+        for (let j = 0; j < 8; j++) {
+          const ang = (Math.PI / 4) * j;
+          const rr = j % 2 === 0 ? r1 : r2;
+          const px = ox + Math.cos(ang) * rr, py = oy + Math.sin(ang) * rr;
+          if (j === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
     async function trySwap(a, b) {
       if (b.r < 0 || b.r >= SIZE || b.c < 0 || b.c >= SIZE || moves <= 0) return;
       busy = true; hintPair = null; sfxSwap();
@@ -1696,17 +2503,14 @@
         await wait(110);
 
         const ca = grid[a.r][a.c], cb = grid[b.r][b.c];
-        if (ca.special === "zodiac" || cb.special === "zodiac") {
+        const hasZodiac = ca.special === "zodiac" || cb.special === "zodiac";
+        if (hasZodiac) {
+          // v8: 5매치 스킬 타일은 스왑 즉시 해당 동물의 고유 스킬이 발동한다. 스페셜과 섞여도 에러 없이 둘 다 발동!
+          const bothSpecial = !!(ca.special && cb.special);
           const visited = new Set(), hits = [];
-          if (ca.special === "zodiac" && cb.special === "zodiac") {
-            for (let rr = 0; rr < SIZE; rr++) for (let cc = 0; cc < SIZE; cc++) hits.push({ r: rr, c: cc });
-            showToast("✨ 전체 대폭발!");
-          } else if (ca.special === "zodiac") {
-            hits.push(...triggerSpecial(a.r, a.c, visited, cb.type), ...triggerSpecial(b.r, b.c, visited));
-          } else {
-            hits.push(...triggerSpecial(b.r, b.c, visited, ca.type), ...triggerSpecial(a.r, a.c, visited));
-          }
+          hits.push(...triggerSpecial(a.r, a.c, visited), ...triggerSpecial(b.r, b.c, visited));
           moves--; haptic(26);
+          if (bothSpecial) showToast("💥 스킬 콤보!");
           await resolveHits(hits, [], 1);
         } else if (ca.special && cb.special) {
           moves--; haptic(24); showToast("💥 스페셜 콤보!");
@@ -1846,6 +2650,8 @@
       applyGravityAndRefill();
       updateHUD();
       await wait(parade ? 150 : 175);
+      // v8: 이번 물결에서 5매치 스킬 타일이 발동했으면 고유 스킬을 이어서 실행
+      if (zodiacQueue.length && !suppressZodiacSkill) await drainZodiacQueue(chain);
       return gained;
     }
 
@@ -1917,6 +2723,8 @@
     async function runClearParade() {
       paradeActive = true;
       paradeSkip = false;
+      suppressZodiacSkill = true; // v8: 퍼레이드 중에는 5매치 스킬을 발동시키지 않고 폭죽으로만 터뜨린다
+      zodiacQueue.length = 0;
       let bonus = 0;
       const totalTiles = Math.max(4, Math.min(24, Math.max(1, moves) * 2));
       const steps = Math.min(6, totalTiles);
@@ -1925,7 +2733,7 @@
       tray.classList.add("parade");
       showToast("🎉 클리어 보너스 퍼레이드! (탭하면 건너뛰기)");
       await wait(140);
-      const spKinds = ["bomb", "box", "row", "col", "zodiac"];
+      const spKinds = ["bomb", "box", "row", "col"];
       for (let s = 0; s < steps; s++) {
         if (paradeSkip) {
           const remainTiles = (steps - s) * perStep;
@@ -1948,7 +2756,6 @@
           const t = grid[p.r][p.c];
           if (!t) continue;
           let kind = spKinds[Math.floor(Math.random() * spKinds.length)];
-          if (kind === "zodiac" && Math.random() < 0.5) kind = "box";
           t.special = kind;
           t.ice = 0;
           t.scale = 1.3;
@@ -1961,6 +2768,8 @@
       await wait(paradeSkip ? 20 : 240);
       tray.classList.remove("parade");
       paradeActive = false;
+      suppressZodiacSkill = false;
+      zodiacQueue.length = 0;
       return bonus;
     }
     // 퍼레이드 중 탭하면 남은 폭죽을 즉시 정산하고 결과 모달로
@@ -2028,7 +2837,7 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨💣🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = ✨ 같은 동물 전체 제거\n\n아이템은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n\n아이템과 5매치 스킬은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
@@ -2053,6 +2862,98 @@
     };
     document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; startStage(currentStage); };
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
+
+    // ===== v8: 12지신 스킬 도감 =====
+    function buildSkillBook() {
+      const gridEl = document.getElementById("skillGrid");
+      if (!gridEl || gridEl.childElementCount) return;
+      ZODIAC_SKILLS.forEach((sk, i) => {
+        const el = document.createElement("div");
+        el.className = "sk-cell";
+        el.innerHTML = `<img src="assets/z${i}.png" alt="${sk.animal}" /><div><b>${sk.animal} · ${sk.name}</b><small>${sk.desc}</small></div>`;
+        gridEl.appendChild(el);
+      });
+    }
+    function openSkillBook() { buildSkillBook(); document.getElementById("skillModal").classList.add("open"); }
+    function closeSkillBook() { document.getElementById("skillModal").classList.remove("open"); }
+    document.getElementById("skillBookBtn").onclick = openSkillBook;
+    document.getElementById("introSkillBtn").onclick = openSkillBook;
+    document.getElementById("skillCloseBtn").onclick = closeSkillBook;
+    document.getElementById("skillModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) closeSkillBook(); });
+
+    // ===== v8: 검증·디버그용 훅 (게임 진행에는 영향 없음) =====
+    window.__zp = {
+      version: GAME_VERSION,
+      errors: () => window.__zpErrors.slice(),
+      clearErrors: () => { window.__zpErrors.length = 0; },
+      skills: () => ZODIAC_SKILLS.map((sk, i) => ({ type: i, animal: sk.animal, name: sk.name, glyph: sk.glyph })),
+      state: () => ({
+        stage: currentStage, active, busy, score, moves, target: config.target,
+        typeCount: config.typeCount, fever: feverActive, feverGauge, feverTurns, combo,
+        stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
+        fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
+        stats: { activated: skillStats.activated, byType: skillStats.byType.slice() }
+      }),
+      last: () => lastSkill,
+      grid: () => grid.map(row => row.map(t => t ? t.type : -1)),
+      specials: () => grid.map(row => row.map(t => t ? (t.special || "") : "")),
+      ice: () => grid.map(row => row.map(t => t ? t.ice : -1)),
+      iceCount: () => countRemainingIce(),
+      matches: () => { const m = findMatches(); return { horiz: m.horiz.length, vert: m.vert.length, squares: m.squares.length }; },
+      slowmo: (m = 1) => { skillTimingMult = Math.max(0.2, Math.min(8, m)); return skillTimingMult; },
+      begin: (stage = 1) => {
+        if (!document.getElementById("playScreen").classList.contains("active")) openPlayScreen();
+        save.unlocked = Math.max(save.unlocked, stage);
+        save.hearts = MAX_HEARTS; persist(); renderHeartUI();
+        startStage(stage);
+        return { stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount };
+      },
+      prep: (opts = {}) => {
+        const { typeCount = 8, ice = 0, moves: mv = 20 } = opts;
+        document.getElementById("modal").classList.remove("open");
+        stageResolved = false; active = true; busy = false; paradeActive = false; suppressZodiacSkill = false;
+        score = 0; combo = 0; feverActive = false; feverTurns = 0; feverGauge = 0;
+        const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
+        renderFeverUI();
+        config = Object.assign({}, config, { typeCount: Math.max(2, Math.min(12, typeCount)), iceCount: ice });
+        moves = mv;
+        grid = buildInitialGrid();
+        ensurePlayableBoard(false);
+        // 초기 보드에 우연히 생긴 매치를 조용히 없애 둔다
+        let guard = 0;
+        while (guard++ < 60) {
+          const m = findMatches();
+          if (!m.horiz.length && !m.vert.length && !m.squares.length) break;
+          for (const line of [...m.horiz, ...m.vert]) { const p = line[line.length - 1]; const t = grid[p.r][p.c]; if (t) t.type = (t.type + 1) % config.typeCount; }
+          for (const sq of m.squares) { const p = sq.cells[0]; const t = grid[p.r][p.c]; if (t) t.type = (t.type + 1) % config.typeCount; }
+        }
+        selected = null; hintPair = null; dragState = null;
+        particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue = []; lastSkill = null;
+        updateHUD();
+        const mm = findMatches();
+        return { typeCount: config.typeCount, ice: countRemainingIce(), moves, hint: !!findHint(), matches: mm.horiz.length + mm.vert.length + mm.squares.length };
+      },
+      place: (type, r = 3, c = 3, special = "zodiac") => {
+        const t = grid[r] && grid[r][c];
+        if (!t) return false;
+        t.special = special; t.type = type; t.ice = 0; t.scale = 1.15;
+        return true;
+      },
+      activate: (r = 3, c = 3) => activateSpecialSolo(r, c),
+      swap: (r1, c1, r2, c2) => trySwap({ r: r1, c: c1 }, { r: r2, c: c2 }),
+      setTypes: (M) => {
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+          const t = grid[r][c];
+          if (!t) continue;
+          if (M[r] && typeof M[r][c] === "number" && M[r][c] >= 0) t.type = M[r][c];
+          t.special = null; t.ice = 0;
+        }
+      },
+      setIce: (pairs) => { for (const [r, c, n] of pairs) { if (grid[r] && grid[r][c]) grid[r][c].ice = n; } updateHUD(); },
+      setSpecial: (r, c, sp) => { if (grid[r] && grid[r][c]) grid[r][c].special = sp; },
+      setMoves: (n) => { moves = n; updateHUD(); },
+      setScore: (n) => { score = n; updateHUD(); }
+    };
 
     renderHeartUI();
     renderFeverUI();
