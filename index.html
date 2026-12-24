@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8" />
-  <!-- 십이지팡 v8: 12지신 고유 5매치 스킬 대규모 업데이트 -->
+  <meta name="game-version" content="v8.1" />
+  <!-- 십이지팡 v8.1: 20관문마다 새 동물 해금 + 한 판 5~7종 랜덤 출현 -->
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
@@ -670,6 +670,62 @@
       line-height: 1.32;
       word-break: keep-all;
     }
+    /* v8.1: 아직 잠긴 동물(해금 전) — 아이콘·이름은 흐리게, 설명은 읽을 수 있게 */
+    .sk-cell.locked {
+      background: #f1e8d8;
+      border-color: #cdbda2;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.1);
+    }
+    .sk-cell.locked img {
+      filter: grayscale(0.9) opacity(0.45) drop-shadow(0 1px 1px rgba(60, 38, 16, 0.16));
+    }
+    .sk-cell.locked b { color: #8a7258; }
+    .sk-cell.locked small { opacity: 0.82; }
+    .sk-lock {
+      display: inline-block;
+      margin: 2px 0 2px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e7d8be;
+      border: 1.5px solid #c2a77c;
+      color: #7a5c42;
+      font-size: 8.5px;
+      font-weight: 900;
+      line-height: 1.3;
+      white-space: nowrap;
+    }
+    .skill-progress {
+      margin: 6px 0 0;
+      font-size: 11px;
+      font-weight: 800;
+      color: #a3641a;
+      line-height: 1.3;
+    }
+
+    /* ========== v8.1: 이번 판 출현 동물 미니 스트립 ========== */
+    .types-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      height: 17px;
+      margin-top: -5px;
+      font-size: 9.5px;
+      font-weight: 900;
+      color: var(--ink-soft);
+      white-space: nowrap;
+    }
+    .types-icons {
+      display: inline-flex;
+      align-items: center;
+      gap: 1px;
+    }
+    .types-icons img {
+      width: 18px;
+      height: 18px;
+      display: block;
+      filter: drop-shadow(0 1px 1px rgba(60, 38, 16, 0.3));
+    }
   </style>
 </head>
 <body>
@@ -681,7 +737,7 @@
     <div class="title-top">
       <div class="title-badge">十二支神 · 퍼즐</div>
       <h1 class="title-logo">십이지팡</h1>
-      <div class="title-sub">총 300관문 · 12지신 고유 스킬</div>
+      <div class="title-sub">총 300관문 · 20관문마다 새 동물 해금</div>
     </div>
 
     <div class="mascot-group">
@@ -750,6 +806,12 @@
       <span id="comboChip" class="combo-chip">2콤보</span>
     </div>
 
+    <!-- v8.1: 이번 판에 실제로 등장하는 동물 미니 아이콘 -->
+    <div id="typesStrip" class="types-strip">
+      <span class="types-label">이번 판 출현</span>
+      <span id="typesIcons" class="types-icons"></span>
+    </div>
+
     <div class="board-wrap">
       <div class="board-tray">
         <div id="toast" class="toast"></div>
@@ -795,6 +857,7 @@
     <div class="modal-card skill-card">
       <h2>📖 12지신 스킬 도감</h2>
       <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.</p>
+      <p id="skillProgress" class="skill-progress"></p>
       <div id="skillGrid" class="skill-grid"></div>
       <div class="modal-actions">
         <button id="skillCloseBtn" class="m-btn primary">닫기</button>
@@ -840,7 +903,10 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8";
+    const GAME_VERSION = "v8.1";
+    // v8.1: 20관문마다 1종씩 해금(1~19: 5종 … 140~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
+    const UNLOCK_STEP = 20;
+    const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
     const ZODIAC_SKILLS = [
       { animal: "쥐", name: "찍찍 갉아먹기", glyph: "🦷", desc: "얼음·특수 방해칸을 우선으로 6칸을 찍찍 갉아먹어요." },
       { animal: "소", name: "황소 줄밀기", glyph: "⇄", desc: "행·열 한 줄을 1~2칸 밀어 줄을 바꿔요. 매치가 생기게 밀어요." },
@@ -1160,19 +1226,73 @@
       return Object.values(save.stars).reduce((a, b) => a + (Number(b) || 0), 0);
     }
 
+    // ===== v8.1: 동물 해금 & 랜덤 출현 조합 =====
+    // 해금 종 수: 20관문마다 +1. 1~19: 5종(쥐~용) / 20~: 6종(+뱀) / 40~: 7종(+말) / 60~: 8종(+양)
+    // 80~: 9종(+원숭이) / 100~: 10종(+닭) / 120~: 11종(+개) / 140~: 12종(+돼지)
+    function unlockedCountAt(stage) {
+      return Math.min(12, 5 + Math.floor(stage / UNLOCK_STEP));
+    }
+    // 한 판에 실제로 깔리는 종 수: 1~39: 5종 / 40~99: 6종 / 100~: 7종 (해금 종 수를 넘지 않게)
+    function boardTypeCountAt(stage, unlockedCount) {
+      const want = 5 + (stage >= BOARD_TYPE_STEPS.six ? 1 : 0) + (stage >= BOARD_TYPE_STEPS.seven ? 1 : 0);
+      return Math.min(unlockedCount, want);
+    }
+    // 동물 index가 해금되는 관문(0 = 처음부터 해금)
+    function unlockStageOf(type) {
+      return type < 5 ? 0 : (type - 4) * UNLOCK_STEP;
+    }
+    function stageSeed(stage) {
+      let h = (Math.imul(stage + 1, 2654435761) ^ 0x9E3779B9) >>> 0;
+      h ^= h >>> 16; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13;
+      h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
+      return h >>> 0;
+    }
+    function seededRandom(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    // 해금된 동물 풀 [0..unlockedCount-1]에서 이번 판 출현 종(activeTypes)을 스테이지 시드 기반으로 랜덤 선택.
+    // 같은 관문은 다시 도전해도 같은 조합이 나오고, 방금 해금된 동물은 그 구간의 판에 반드시 등장한다.
+    function pickActiveTypes(stage) {
+      const unlocked = unlockedCountAt(stage);
+      const want = boardTypeCountAt(stage, unlocked);
+      const pool = [];
+      for (let i = 0; i < unlocked; i++) pool.push(i);
+      if (want >= unlocked) return pool;
+      const newest = unlocked - 1;
+      const others = pool.slice(0, unlocked - 1);
+      const rng = seededRandom(stageSeed(stage));
+      for (let i = others.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        [others[i], others[j]] = [others[j], others[i]];
+      }
+      const chosen = others.slice(0, want - 1);
+      chosen.push(newest);
+      chosen.sort((a, b) => a - b);
+      return chosen;
+    }
+
     // 스테이지 규칙
     function getStageConfig(stage) {
       const isExtreme = stage % 10 === 0;
       const isHard = !isExtreme && stage % 5 === 0;
       const diff = isExtreme ? "EXTREME" : isHard ? "HARD" : "NORMAL";
       const diffKo = isExtreme ? "극악" : isHard ? "어려움" : "일반";
-      // 1관문부터 바로 다채롭고 선명한 5종 동물에서 시작해 12지신 전부(12종)까지 점점 늘어난다
-      const typeCount = Math.min(12, 5 + Math.floor(stage / 40) + (isExtreme ? 1 : 0));
+      const unlockedCount = unlockedCountAt(stage);
+      const boardTypeCount = boardTypeCountAt(stage, unlockedCount);
+      const activeTypes = pickActiveTypes(stage);
+      // 이번 판에 실제 등장하는 종 수(5~7). 모든 보드 생성·리필·스킬은 activeTypes 안에서만 움직인다.
+      const typeCount = activeTypes.length;
       let moves = 26 - Math.floor((stage % 30) / 8);
       if (isHard) moves -= 4;
       if (isExtreme) moves -= 7;
       moves = Math.max(14, moves);
-      // 목표 점수: 한 수당 기대 점수(동물 종류가 많을수록 매치·연쇄가 줄어듦) × 남은 수 × 난이도 배율
+      // 목표 점수: 한 수당 기대 점수(출현 종 수 5~7 기준) × 남은 수 × 난이도 배율 → 후반에도 쾌적하게 클리어
       // 배율은 1관문 0.60에서 80관문 이후 0.74까지 서서히 오르고, 어려움 +0.04 · 극악 +0.06
       const perMoveBase = [0, 0, 0, 0, 0, 800, 460, 340, 270, 225, 195, 175, 160][typeCount];
       let diffMult = 0.60 + 0.14 * Math.min(1, stage / 80);
@@ -1181,7 +1301,7 @@
       const target = Math.round((moves * perMoveBase * diffMult) / 50) * 50;
       const iceCount = isExtreme ? 12 : isHard ? 6 : (stage > 15 ? 2 : 0);
       return {
-        stage, diff, diffKo, typeCount, moves, target, iceCount,
+        stage, diff, diffKo, unlockedCount, boardTypeCount, activeTypes, typeCount, moves, target, iceCount,
         star2: Math.round(target * 1.25),
         star3: Math.round(target * 1.5)
       };
@@ -1281,6 +1401,19 @@
       document.getElementById("introStageBtn").textContent = `${save.unlocked}관문 · ⭐ ${getTotalStars()}`;
     }
 
+    // v8.1: 인게임 서브 정보 — 이번 판에 실제로 등장하는 동물 미니 아이콘
+    function renderActiveTypesUI() {
+      const iconsEl = document.getElementById("typesIcons");
+      if (!iconsEl) return;
+      const arr = activeTypeList() || [];
+      iconsEl.innerHTML = arr.map(t => {
+        const sk = skillsOf(t);
+        return `<img src="assets/z${t}.png" alt="${sk.animal}" title="${sk.animal}" />`;
+      }).join("");
+      const strip = document.getElementById("typesStrip");
+      if (strip) strip.title = "이번 판 출현 동물: " + arr.map(t => skillsOf(t).animal).join(" · ");
+    }
+
     function countRemainingIce() {
       let n = 0;
       for (let r = 0; r < SIZE; r++) if (grid[r]) for (let c = 0; c < SIZE; c++) if (grid[r][c] && grid[r][c].ice > 0) n++;
@@ -1303,7 +1436,22 @@
       updateProgressUI();
     }
 
-    function randType() { return Math.floor(Math.random() * config.typeCount); }
+    // v8.1: 이번 판 출현 종(activeTypes) 안에서만 동물을 뽑는다
+    function activeTypeList() {
+      return (config && Array.isArray(config.activeTypes) && config.activeTypes.length) ? config.activeTypes : null;
+    }
+    function randType() {
+      const arr = activeTypeList();
+      if (!arr) return Math.floor(Math.random() * config.typeCount);
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    // 매치 자동 정리 등으로 동물 1종을 바꿀 때도 activeTypes 안에서 다음 동물로만 넘어간다
+    function nextActiveType(t) {
+      const arr = activeTypeList();
+      if (!arr) return (t + 1) % Math.max(1, config.typeCount);
+      const i = arr.indexOf(t);
+      return i < 0 ? arr[0] : arr[(i + 1) % arr.length];
+    }
 
     function buildInitialGrid() {
       const next = [];
@@ -1791,11 +1939,11 @@
         while ((m.horiz.length || m.vert.length || m.squares.length) && inner++ < 10) {
           for (const line of [...m.horiz, ...m.vert]) {
             const p = line[1];
-            if (grid[p.r][p.c]) grid[p.r][p.c].type = (grid[p.r][p.c].type + 1) % config.typeCount;
+            if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
           }
           for (const sq of m.squares) {
             const p = sq.cells[0];
-            if (grid[p.r][p.c]) grid[p.r][p.c].type = (grid[p.r][p.c].type + 1) % config.typeCount;
+            if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
           }
           m = findMatches();
         }
@@ -2101,8 +2249,10 @@
         // 닭 · 새벽 울음: 가장 많은 동물 1종 전체 삭제 + 얼음 약화(최대 4칸)
         const counts = new Array(12).fill(0);
         for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c]) counts[grid[r][c].type]++;
-        let bestType = 0, bestN = -1;
-        for (let t = 0; t < config.typeCount; t++) if (counts[t] > bestN) { bestN = counts[t]; bestType = t; }
+        // v8.1: 이번 판 출현 종(activeTypes) 중에서만 가장 많은 동물을 고른다
+        const roosterPool = activeTypeList() || Array.from({ length: Math.max(1, config.typeCount) }, (_, i) => i);
+        let bestType = roosterPool[0], bestN = -1;
+        for (const t of roosterPool) if (counts[t] > bestN) { bestN = counts[t]; bestType = t; }
         const iceCells = [];
         for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
           const t = grid[r][c];
@@ -2717,6 +2867,7 @@
       badge.textContent = config.diffKo;
       badge.className = "diff-dot " + config.diff.toLowerCase();
       document.getElementById("targetEl").textContent = config.target.toLocaleString();
+      renderActiveTypesUI();
       updateHUD();
     }
 
@@ -2838,7 +2989,7 @@
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨💣🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n\n아이템과 5매치 스킬은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 5매치 스킬은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
@@ -2864,16 +3015,30 @@
     document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; startStage(currentStage); };
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
 
-    // ===== v8: 12지신 스킬 도감 =====
+    // ===== v8: 12지신 스킬 도감 (v8.1: 관문 해금 배지) =====
     function buildSkillBook() {
       const gridEl = document.getElementById("skillGrid");
-      if (!gridEl || gridEl.childElementCount) return;
+      if (!gridEl) return;
+      // 현재 최고 도달 관문(save.unlocked) 기준 — 열 때마다 다시 그려서 해금 상태를 최신으로
+      const reached = Math.max(1, save.unlocked || 1);
+      const unlockedCount = unlockedCountAt(reached);
+      gridEl.innerHTML = "";
       ZODIAC_SKILLS.forEach((sk, i) => {
+        const reqStage = unlockStageOf(i);
+        const locked = reqStage > 0 && reached < reqStage;
         const el = document.createElement("div");
-        el.className = "sk-cell";
-        el.innerHTML = `<img src="assets/z${i}.png" alt="${sk.animal}" /><div><b>${sk.animal} · ${sk.name}</b><small>${sk.desc}</small></div>`;
+        el.className = "sk-cell" + (locked ? " locked" : "");
+        el.dataset.type = i;
+        el.dataset.locked = locked ? "1" : "0";
+        el.innerHTML = `<img src="assets/z${i}.png" alt="${sk.animal}" /><div><b>${sk.animal} · ${sk.name}</b>${locked ? `<span class="sk-lock">🔒 ${reqStage}관문 해금</span>` : ""}<small>${sk.desc}</small></div>`;
         gridEl.appendChild(el);
       });
+      const prog = document.getElementById("skillProgress");
+      if (prog) {
+        prog.textContent = unlockedCount < 12
+          ? `현재 ${reached}관문 · 해금 ${unlockedCount}/12종 · 다음 해금: ${unlockStageOf(unlockedCount)}관문 ${ZODIAC_SKILLS[unlockedCount].animal}`
+          : `현재 ${reached}관문 · 12지신 전원 해금! 🎉`;
+      }
     }
     function openSkillBook() { buildSkillBook(); document.getElementById("skillModal").classList.add("open"); }
     function closeSkillBook() { document.getElementById("skillModal").classList.remove("open"); }
@@ -2890,11 +3055,17 @@
       skills: () => ZODIAC_SKILLS.map((sk, i) => ({ type: i, animal: sk.animal, name: sk.name, glyph: sk.glyph })),
       state: () => ({
         stage: currentStage, active, busy, score, moves, target: config.target,
-        typeCount: config.typeCount, fever: feverActive, feverGauge, feverTurns, combo,
+        typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount,
+        activeTypes: (config.activeTypes || []).slice(),
+        fever: feverActive, feverGauge, feverTurns, combo,
         stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
         fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
         stats: { activated: skillStats.activated, byType: skillStats.byType.slice() }
       }),
+      plan: (stage = 1) => {
+        const c = getStageConfig(stage);
+        return { stage, diff: c.diff, unlockedCount: c.unlockedCount, boardTypeCount: c.boardTypeCount, activeTypes: c.activeTypes.slice(), typeCount: c.typeCount, moves: c.moves, target: c.target, iceCount: c.iceCount };
+      },
       last: () => lastSkill,
       grid: () => grid.map(row => row.map(t => t ? t.type : -1)),
       specials: () => grid.map(row => row.map(t => t ? (t.special || "") : "")),
@@ -2907,16 +3078,26 @@
         save.unlocked = Math.max(save.unlocked, stage);
         save.hearts = MAX_HEARTS; persist(); renderHeartUI();
         startStage(stage);
-        return { stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount };
+        return { stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount, activeTypes: (config.activeTypes || []).slice() };
       },
       prep: (opts = {}) => {
-        const { typeCount = 8, ice = 0, moves: mv = 20 } = opts;
+        const { typeCount = 8, activeTypes = null, ice = 0, moves: mv = 20 } = opts;
         document.getElementById("modal").classList.remove("open");
         stageResolved = false; active = true; busy = false; paradeActive = false; suppressZodiacSkill = false;
         score = 0; combo = 0; feverActive = false; feverTurns = 0; feverGauge = 0;
         const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
         renderFeverUI();
-        config = Object.assign({}, config, { typeCount: Math.max(2, Math.min(12, typeCount)), iceCount: ice });
+        // v8.1: 검증용으로 activeTypes를 직접 지정할 수 있고, 아니면 0..typeCount-1 사용
+        let nextActive;
+        if (Array.isArray(activeTypes) && activeTypes.length) {
+          nextActive = activeTypes.filter(t => Number.isInteger(t) && t >= 0 && t < 12);
+        } else {
+          nextActive = [];
+          const n = Math.max(2, Math.min(12, typeCount));
+          for (let i = 0; i < n; i++) nextActive.push(i);
+        }
+        if (nextActive.length < 2) nextActive = [0, 1];
+        config = Object.assign({}, config, { activeTypes: nextActive, typeCount: nextActive.length, iceCount: ice });
         moves = mv;
         grid = buildInitialGrid();
         ensurePlayableBoard(false);
@@ -2925,14 +3106,15 @@
         while (guard++ < 60) {
           const m = findMatches();
           if (!m.horiz.length && !m.vert.length && !m.squares.length) break;
-          for (const line of [...m.horiz, ...m.vert]) { const p = line[line.length - 1]; const t = grid[p.r][p.c]; if (t) t.type = (t.type + 1) % config.typeCount; }
-          for (const sq of m.squares) { const p = sq.cells[0]; const t = grid[p.r][p.c]; if (t) t.type = (t.type + 1) % config.typeCount; }
+          for (const line of [...m.horiz, ...m.vert]) { const p = line[line.length - 1]; const t = grid[p.r][p.c]; if (t) t.type = nextActiveType(t.type); }
+          for (const sq of m.squares) { const p = sq.cells[0]; const t = grid[p.r][p.c]; if (t) t.type = nextActiveType(t.type); }
         }
         selected = null; hintPair = null; dragState = null;
         particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue = []; lastSkill = null;
+        renderActiveTypesUI();
         updateHUD();
         const mm = findMatches();
-        return { typeCount: config.typeCount, ice: countRemainingIce(), moves, hint: !!findHint(), matches: mm.horiz.length + mm.vert.length + mm.squares.length };
+        return { typeCount: config.typeCount, activeTypes: (config.activeTypes || []).slice(), ice: countRemainingIce(), moves, hint: !!findHint(), matches: mm.horiz.length + mm.vert.length + mm.squares.length };
       },
       place: (type, r = 3, c = 3, special = "zodiac") => {
         const t = grid[r] && grid[r][c];
