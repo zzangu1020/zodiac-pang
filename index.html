@@ -794,7 +794,7 @@
 
       <div class="hud-side right">
         <div class="hud-label">목표 점수</div>
-        <div class="hud-val" id="targetEl">1,080</div>
+        <div class="hud-val" id="targetEl">13,000</div>
         <div class="hud-label" style="margin-top:2px;">
           <span id="iceEl" class="ice-chip" style="display:none;"></span>
           <span id="liveStarEl">☆☆☆</span>
@@ -858,7 +858,7 @@
   <div id="skillModal" class="modal">
     <div class="modal-card skill-card">
       <h2>📖 12지신 스킬 도감</h2>
-      <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.</p>
+      <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 · T/L 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />피버 타임에 들어갈 때도 보너스 스킬 타일 1개가 깜짝 등장!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.</p>
       <p id="skillProgress" class="skill-progress"></p>
       <div id="skillGrid" class="skill-grid"></div>
       <div class="modal-actions">
@@ -905,7 +905,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.1";
+    const GAME_VERSION = "v8.2";
     // v8.1: 20관문마다 1종씩 해금(1~19: 5종 … 140~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     const UNLOCK_STEP = 20;
     const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
@@ -1279,6 +1279,25 @@
       return chosen;
     }
 
+    // ===== v8.2: 목표 점수 곡선 =====
+    // 종 수 구간(5종 1~39 · 6종 40~99 · 7종 100~300)마다 완만하게 오르는 기본 곡선 [시작, 끝, 시작점수, 끝점수].
+    // 5→6종(40) · 6→7종(100) 전환에서 목표가 급락하지 않도록 구간 시작값을 완만하게 이어 붙였다.
+    const TARGET_CURVE = [
+      [1, 39, 13000, 13300],
+      [40, 99, 11500, 11700],
+      [100, 300, 9950, 10150]
+    ];
+    const HARD_MULT = 1.08;     // 어려움 승수
+    const EXTREME_MULT = 1.18;  // 극악 승수
+    function targetBaseAt(stage) {
+      const s = Math.max(1, Math.min(MAX_STAGE, stage));
+      for (const [from, to, a, b] of TARGET_CURVE) {
+        if (s >= from && s <= to) return a + (b - a) * ((s - from) / Math.max(1, to - from));
+      }
+      return TARGET_CURVE[0][2];
+    }
+    function roundTo50(v) { return Math.round(v / 50) * 50; }
+
     // 스테이지 규칙
     function getStageConfig(stage) {
       const isExtreme = stage % 10 === 0;
@@ -1290,20 +1309,26 @@
       const activeTypes = pickActiveTypes(stage);
       // 이번 판에 실제 등장하는 종 수(5~7). 모든 보드 생성·리필·스킬은 activeTypes 안에서만 움직인다.
       const typeCount = activeTypes.length;
+      // v8.2: 이동 수 — 6·7종이 될수록 매치·연쇄가 줄어드는 만큼 +2/+4 보정,
+      //       극악도 목표가 직전 일반 이상으로 오르므로 감소폭을 −3으로 줄여 클리어 가능성을 확보한다.
       let moves = 26 - Math.floor((stage % 30) / 8);
-      if (isHard) moves -= 4;
-      if (isExtreme) moves -= 7;
+      if (isHard) moves -= 2;
+      if (isExtreme) moves -= 3;
+      moves += (typeCount - 5) * 2;
       moves = Math.max(14, moves);
-      // 목표 점수: 한 수당 기대 점수(출현 종 수 5~7 기준) × 남은 수 × 난이도 배율 → 후반에도 쾌적하게 클리어
-      // 배율은 1관문 0.60에서 80관문 이후 0.74까지 서서히 오르고, 어려움 +0.04 · 극악 +0.06
-      const perMoveBase = [0, 0, 0, 0, 0, 800, 460, 340, 270, 225, 195, 175, 160][typeCount];
-      let diffMult = 0.60 + 0.14 * Math.min(1, stage / 80);
-      if (isHard) diffMult += 0.04;
-      if (isExtreme) diffMult += 0.06;
-      const target = Math.round((moves * perMoveBase * diffMult) / 50) * 50;
+      // v8.2: 목표 점수 = 구간 기본 곡선 × 난이도 승수(일반 1.00 · 어려움 1.08 · 극악 1.18).
+      //       어려움·극악은 직전 일반 관문보다 최소 +100점 높게 하한을 걸어 목표 역전을 원천 차단한다.
+      const baseTarget = targetBaseAt(stage);
+      const diffMult = isExtreme ? EXTREME_MULT : isHard ? HARD_MULT : 1;
+      let target = roundTo50(baseTarget * diffMult);
+      if (isHard || isExtreme) {
+        const prevNormal = roundTo50(targetBaseAt(stage - 1));
+        target = Math.max(target, prevNormal + 100);
+      }
       const iceCount = isExtreme ? 12 : isHard ? 6 : (stage > 15 ? 2 : 0);
       return {
         stage, diff, diffKo, unlockedCount, boardTypeCount, activeTypes, typeCount, moves, target, iceCount,
+        baseTarget: roundTo50(baseTarget),
         star2: Math.round(target * 1.25),
         star3: Math.round(target * 1.5)
       };
@@ -1352,6 +1377,8 @@
     let skillFx = [];              // 캔버스 전용 스킬 이펙트 목록
     let skillPopup = null;         // 스킬명 팝업 배너
     let lastSkill = null;          // 마지막 발동 스킬 기록(검증·디버그용)
+    let invalidSwaps = 0;          // v8.2: 매치 실패(오이동)로 이동 수가 차감된 횟수
+    let lastFeverBonus = null;     // v8.2: 피버 진입 시 깜짝 소환된 스킬 타일 기록 {r,c,type,stage}
     let suppressZodiacSkill = false; // 클리어 퍼레이드 중에는 스킬 발동을 막는다
     let skillTimingMult = 1;       // 스킬 연출 타이밍 배율(검증용 슬로모)
     const skillStats = { activated: 0, byType: new Array(12).fill(0) };
@@ -1521,12 +1548,36 @@
       if (combo >= 2) { chip.style.display = "inline-block"; chip.textContent = `${combo}콤보`; }
       else chip.style.display = "none";
     }
+    // v8.2: 피버 타임 진입 시 보너스 스킬 타일 1개 깜짝 소환
+    //       얼음·특수칸을 제외한 일반 타일 1개를 골라 그 동물의 고유 스킬(zodiac) 타일로 변신시킨다.
+    //       보드에 일반 타일이 없거나 클리어 퍼레이드 중이면 생략.
+    function spawnFeverBonusSkill() {
+      if (paradeActive || suppressZodiacSkill || !grid.length) return null;
+      const cand = [];
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        const t = grid[r] && grid[r][c];
+        if (t && !t.ice && !t.special) cand.push({ r, c });
+      }
+      if (!cand.length) return null;
+      const pick = cand[Math.floor(Math.random() * cand.length)];
+      const tile = grid[pick.r][pick.c];
+      tile.special = "zodiac";
+      tile.scale = 1.18;
+      spawnParticles(pick.r, pick.c, "#ffd45e", 14);
+      pushSkillFx({ kind: "bonus", r: pick.r, c: pick.c, dur: 620 });
+      const sk = skillsOf(tile.type);
+      spawnFloat(pick.r, pick.c, `${sk.glyph} ${sk.name}!`, true, "#b8860b");
+      lastFeverBonus = { r: pick.r, c: pick.c, type: tile.type, stage: currentStage };
+      return lastFeverBonus;
+    }
     function startFever() {
       feverActive = true;
       feverTurns = FEVER_TURNS;
       feverGauge = FEVER_MAX;
       boardTrayEl().classList.add("fever");
-      showToast("🔥 피버 타임! 5수 동안 점수 2배!");
+      const bonus = spawnFeverBonusSkill();
+      if (bonus) showToast(`🔥 피버 보너스! ${skillsOf(bonus.type).animal} 스킬 출현!`);
+      else showToast("🔥 피버 타임! 5수 동안 점수 2배!");
       spawnFloat(4.4, 3.5, "피버 타임!", true, "#e0410f");
       sfxFever(); haptic(30);
       renderFeverUI();
@@ -2543,6 +2594,27 @@
             ctx.beginPath(); ctx.arc(cxx, cyy, cs0 * 0.11, 0, Math.PI * 2); ctx.fill();
             ctx.strokeStyle = "rgba(180, 110, 10, 0.9)"; ctx.lineWidth = 1.5; ctx.stroke();
           }
+        } else if (fx.kind === "bonus") {
+          // v8.2: 피버 보너스 스킬 타일 깜짝 소환 — 짧은 금빛 스파크
+          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
+          const fa = 1 - p;
+          ctx.strokeStyle = `rgba(255, 208, 84, ${0.95 * fa})`;
+          ctx.lineWidth = Math.max(2.5, cs0 * 0.075);
+          ctx.beginPath(); ctx.arc(x, y, cs0 * (0.26 + grow * 1.15), 0, Math.PI * 2); ctx.stroke();
+          for (let k = 0; k < 8; k++) {
+            const a = (Math.PI * 2 * k) / 8 + 0.35;
+            const d1 = cs0 * (0.32 + grow * 0.7), d2 = cs0 * (0.48 + grow * 1.2);
+            ctx.strokeStyle = `rgba(255, 238, 160, ${0.95 * fa})`;
+            ctx.lineWidth = Math.max(1.6, cs0 * 0.045);
+            ctx.beginPath();
+            ctx.moveTo(x + Math.cos(a) * d1, y + Math.sin(a) * d1);
+            ctx.lineTo(x + Math.cos(a) * d2, y + Math.sin(a) * d2);
+            ctx.stroke();
+            ctx.fillStyle = `rgba(255, 248, 200, ${fa})`;
+            ctx.beginPath();
+            ctx.arc(x + Math.cos(a) * d2, y + Math.sin(a) * d2, Math.max(2, cs0 * 0.065), 0, Math.PI * 2);
+            ctx.fill();
+          }
         }
         ctx.restore();
       }
@@ -2672,11 +2744,19 @@
         } else {
           const { horiz, vert, squares } = findMatches();
           if (!horiz.length && !vert.length && !squares.length) {
+            // v8.2: 매치도 스페셜 발동도 없는 무효 스왑(오이동) → 원위치로 튕겨 돌아가고 남은 수 −1 차감
             sfxBad(); haptic(10);
             resetCombo();
             grid[b.r][b.c] = grid[a.r][a.c];
             grid[a.r][a.c] = tmp;
+            moves = Math.max(0, moves - 1);
+            invalidSwaps++;
+            spawnFloat((a.r + b.r) / 2, (a.c + b.c) / 2, "-1", true, "#d9342b");
+            shakeBoard();
+            showToast("매치 실패! 이동 -1");
+            updateHUD();
             await wait(115);
+            await checkEnd(); // 이동 수가 0이 되면 즉시 '이동 횟수 소진' 판정으로 이어진다
             return;
           }
           moves--;
@@ -2697,34 +2777,65 @@
       } finally { busy = false; }
     }
 
-    // 우선순위: 직선 5개 > 교차(L/T) > 직선 4개 > 2×2 사각형 > 직선 3개
+    // 우선순위: 직선 5개 이상 > 교차(L/T) > 직선 4개 > 2×2 사각형 > 직선 3개
+    // v8.2: 직선 5개뿐 아니라 T/L처럼 줄이 서로 만나 합쳐진 동일 동물 그룹이 5칸 이상이면
+    //       💣 폭탄 대신 그 동물의 고유 스킬(zodiac) 타일이 생긴다. (직선 4개 ↔/↕ · 2×2 🌀 유지, bomb 코드는 하위 호환 유지)
     async function resolveMatches(horiz, vert, pivot, chain = 1, squares = []) {
       const clearSet = new Set(), creationsMap = new Map(), highKeys = new Set();
       const anchorOf = (line) => line.find(p => p.r === pivot.r && p.c === pivot.c) || line[Math.floor(line.length / 2)];
-      for (const line of horiz) {
-        line.forEach(p => clearSet.add(`${p.r},${p.c}`));
-        const anchor = anchorOf(line);
-        if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
-        else if (line.length === 4) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "row", type: grid[anchor.r][anchor.c].type });
-      }
-      for (const line of vert) {
-        line.forEach(p => clearSet.add(`${p.r},${p.c}`));
-        const anchor = anchorOf(line);
-        if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
-        else if (line.length === 4) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "col", type: grid[anchor.r][anchor.c].type });
-      }
-      // 교차(L/T) 지점은 💣 3×3 폭탄으로 만들고, 4줄 이상·교차에 속한 칸은 2×2보다 우선한다
       const hSets = horiz.map(l => new Set(l.map(p => `${p.r},${p.c}`)));
       const vSets = vert.map(l => new Set(l.map(p => `${p.r},${p.c}`)));
-      const crossH = new Set(), crossV = new Set();
+      for (const line of horiz) line.forEach(p => clearSet.add(`${p.r},${p.c}`));
+      for (const line of vert) line.forEach(p => clearSet.add(`${p.r},${p.c}`));
+
+      // 1) 줄이 서로 만나는 교차(L/T/＋) 묶음을 union-find로 모은다
+      const parent = Array.from({ length: horiz.length + vert.length }, (_, i) => i);
+      const findIdx = (x) => { while (parent[x] !== x) { parent[x] = parent[parent[x]]; x = parent[x]; } return x; };
+      const unionIdx = (a, b) => { const ra = findIdx(a), rb = findIdx(b); if (ra !== rb) parent[ra] = rb; };
+      const crossLinks = [];
       for (let i = 0; i < horiz.length; i++) for (let j = 0; j < vert.length; j++) {
         let hitKey = null;
         for (const k of hSets[i]) if (vSets[j].has(k)) { hitKey = k; break; }
         if (!hitKey) continue;
-        crossH.add(i); crossV.add(j);
-        const [r, c] = hitKey.split(",").map(Number);
-        if (grid[r][c]) creationsMap.set(hitKey, { r, c, special: "bomb", type: grid[r][c].type });
+        unionIdx(i, horiz.length + j);
+        crossLinks.push({ i, j, key: hitKey });
       }
+      const crossGroups = new Map();
+      for (const ln of crossLinks) {
+        const root = findIdx(ln.i);
+        let g = crossGroups.get(root);
+        if (!g) { g = { hIdx: new Set(), vIdx: new Set(), keys: [] }; crossGroups.set(root, g); }
+        g.hIdx.add(ln.i); g.vIdx.add(ln.j); g.keys.push(ln.key);
+      }
+      const crossH = new Set(), crossV = new Set();
+      for (const g of crossGroups.values()) {
+        const cells = new Set();
+        for (const i of g.hIdx) { crossH.add(i); hSets[i].forEach(k => cells.add(k)); }
+        for (const j of g.vIdx) { crossV.add(j); vSets[j].forEach(k => cells.add(k)); }
+        let anchorKey = g.keys[0];
+        for (const k of g.keys) {
+          const [r, c] = k.split(",").map(Number);
+          if (r === pivot.r && c === pivot.c) { anchorKey = k; break; }
+        }
+        const [r, c] = anchorKey.split(",").map(Number);
+        if (grid[r][c]) {
+          const special = cells.size >= 5 ? "zodiac" : "bomb"; // v8.2: 합쳐진 동일 그룹 5칸 이상 → 고유 스킬
+          creationsMap.set(anchorKey, { r, c, special, type: grid[r][c].type });
+        }
+      }
+
+      // 2) 직선 5개 이상 → 고유 스킬, 직선 4개 → ↔/↕ (교차 그룹에 속한 줄은 교차 우선이므로 4줄 아이템을 따로 만들지 않는다)
+      for (let i = 0; i < horiz.length; i++) {
+        const line = horiz[i], anchor = anchorOf(line);
+        if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
+        else if (line.length === 4 && !crossH.has(i)) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "row", type: grid[anchor.r][anchor.c].type });
+      }
+      for (let j = 0; j < vert.length; j++) {
+        const line = vert[j], anchor = anchorOf(line);
+        if (line.length >= 5) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "zodiac", type: grid[anchor.r][anchor.c].type });
+        else if (line.length === 4 && !crossV.has(j)) creationsMap.set(`${anchor.r},${anchor.c}`, { ...anchor, special: "col", type: grid[anchor.r][anchor.c].type });
+      }
+      // 4줄 이상·교차에 속한 칸은 2×2 사각형보다 우선한다
       for (let i = 0; i < horiz.length; i++) if (horiz[i].length >= 4 || crossH.has(i)) hSets[i].forEach(k => highKeys.add(k));
       for (let j = 0; j < vert.length; j++) if (vert[j].length >= 4 || crossV.has(j)) vSets[j].forEach(k => highKeys.add(k));
 
@@ -2854,6 +2965,7 @@
       currentStage = targetStage;
       config = getStageConfig(currentStage);
       score = 0; moves = config.moves;
+      invalidSwaps = 0; lastFeverBonus = null;
       selected = null; hintPair = null; dragState = null;
       particles = []; floatTexts = [];
       busy = false; active = true;
@@ -2990,8 +3102,8 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); };
     document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openPlayScreen(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
-      "게임 규칙", "✨💣🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 교차(L/T) = 💣 3×3 폭발\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 직선 5개 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 5매치 스킬은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n5수 동안 점수 2배 피버 타임!\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
+      "게임 규칙", "✨🌀↔↕",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물마다 다른 스킬 발동 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 20관문마다 새 동물 1종 해금! 한 판에는 5~7종이 랜덤 출현해요\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문이며\n클리어 시 하트 1개가 반환됩니다.",
       "닫기", null,
       "플레이", () => { ensureAudio(); openPlayScreen(); startStage(save.unlocked); }
     );
@@ -3060,13 +3172,14 @@
         typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount,
         activeTypes: (config.activeTypes || []).slice(),
         fever: feverActive, feverGauge, feverTurns, combo,
+        invalidSwaps, feverBonus: lastFeverBonus ? { ...lastFeverBonus } : null,
         stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
         fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
         stats: { activated: skillStats.activated, byType: skillStats.byType.slice() }
       }),
       plan: (stage = 1) => {
         const c = getStageConfig(stage);
-        return { stage, diff: c.diff, unlockedCount: c.unlockedCount, boardTypeCount: c.boardTypeCount, activeTypes: c.activeTypes.slice(), typeCount: c.typeCount, moves: c.moves, target: c.target, iceCount: c.iceCount };
+        return { stage, diff: c.diff, unlockedCount: c.unlockedCount, boardTypeCount: c.boardTypeCount, activeTypes: c.activeTypes.slice(), typeCount: c.typeCount, moves: c.moves, target: c.target, baseTarget: c.baseTarget, iceCount: c.iceCount };
       },
       last: () => lastSkill,
       grid: () => grid.map(row => row.map(t => t ? t.type : -1)),
@@ -3093,6 +3206,7 @@
         document.getElementById("modal").classList.remove("open");
         stageResolved = false; active = true; busy = false; paradeActive = false; suppressZodiacSkill = false;
         score = 0; combo = 0; feverActive = false; feverTurns = 0; feverGauge = 0;
+        invalidSwaps = 0; lastFeverBonus = null;
         const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
         renderFeverUI();
         // v8.1: 검증용으로 activeTypes를 직접 지정할 수 있고, 아니면 0..typeCount-1 사용
@@ -3124,6 +3238,8 @@
         const mm = findMatches();
         return { typeCount: config.typeCount, activeTypes: (config.activeTypes || []).slice(), ice: countRemainingIce(), moves, hint: !!findHint(), matches: mm.horiz.length + mm.vert.length + mm.squares.length };
       },
+      // v8.2 검증용: 피버 게이지를 가득 채워 startFever()를 그대로 발동시킨다(보너스 스킬 타일 소환 확인)
+      fever: () => { feverGauge = FEVER_MAX; startFever(); renderFeverUI(); return lastFeverBonus ? { ...lastFeverBonus } : null; },
       place: (type, r = 3, c = 3, special = "zodiac") => {
         const t = grid[r] && grid[r][c];
         if (!t) return false;
@@ -3143,7 +3259,8 @@
       setIce: (pairs) => { for (const [r, c, n] of pairs) { if (grid[r] && grid[r][c]) grid[r][c].ice = n; } updateHUD(); },
       setSpecial: (r, c, sp) => { if (grid[r] && grid[r][c]) grid[r][c].special = sp; },
       setMoves: (n) => { moves = n; updateHUD(); },
-      setScore: (n) => { score = n; updateHUD(); }
+      setScore: (n) => { score = n; updateHUD(); },
+      setFeverGauge: (n) => { feverGauge = Math.max(0, Math.min(FEVER_MAX, n)); renderFeverUI(); return feverGauge; }
     };
 
     renderHeartUI();
