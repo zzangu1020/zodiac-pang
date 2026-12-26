@@ -1756,14 +1756,15 @@
       });
     }
     // 탭이 숨겨지면 BGM 일시정지, 돌아오면 재개
-    document.addEventListener("visibilitychange", () => {
-      if (document.hidden) {
+    function handleBgmVisibility(hidden) {
+      if (hidden) {
         if (bgmAudio && !bgmAudio.paused) { try { bgmAudio.pause(); } catch {} }
         if (BGM.timer) stopBgmProc();
       } else if (bgmOn && bgmUnlocked) {
         startBgm();
       }
-    });
+    }
+    document.addEventListener("visibilitychange", () => handleBgmVisibility(document.hidden));
 
     function bgmSetTense(on) {
       const next = !!on;
@@ -6218,6 +6219,7 @@
       haptics: () => hapticLog.slice(),
       clearHaptics: () => { hapticLog.length = 0; },
       hapticTest: (pattern = 14) => haptic(pattern),
+      bgmVisibility: (hidden) => { handleBgmVisibility(!!hidden); return { paused: bgmAudio ? bgmAudio.paused : null, procBgmRunning: !!BGM.timer, bgmUnlocked }; },
       rawSave: () => JSON.parse(JSON.stringify(save)),
       setCloud: (linked = false, name = null) => { save.cloud = { linked: !!linked, name: name || null, at: linked ? Date.now() : 0 }; persist(); renderSettingsUI(); return Object.assign({}, save.cloud); },
       google: () => ({
