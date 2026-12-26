@@ -4513,28 +4513,26 @@
         ctx.translate(b.x, b.y);
         ctx.rotate(k * 0.9);
         ctx.scale(pop, pop);
-        const rr = cs * 0.36;
+        const rr = cs * 0.38;
         ctx.fillStyle = "rgba(255, 250, 232, 0.98)";
         ctx.strokeStyle = "rgba(52, 100, 142, 0.98)";
-        ctx.lineWidth = Math.max(1.6, cs * 0.05);
-        // 위·아래 두 턱(반 달걀) + 이빨 3개씩 — 아삭! 물어뜯긴 자국 스탬프
-        for (const dir of [-1, 1]) {
-          const cy0 = dir * rr * 0.62;
+        ctx.lineWidth = Math.max(1.5, cs * 0.045);
+        // 아삭! 물어뜯긴 이빨 자국 스탬프: 위·아래 턱(반원) + 뾰족 이빨 3개씩이 서로 맞물린 모양
+        const jawPath = () => {
           ctx.beginPath();
-          ctx.ellipse(0, cy0, rr * 0.86, rr * 0.34, 0, 0, Math.PI * 2);
+          ctx.arc(0, 0, rr, Math.PI, Math.PI * 2);
+          ctx.lineTo(rr * 0.72, -rr * 0.10);
+          ctx.lineTo(rr * 0.48, rr * 0.24);
+          ctx.lineTo(rr * 0.24, -rr * 0.10);
+          ctx.lineTo(0, rr * 0.24);
+          ctx.lineTo(-rr * 0.24, -rr * 0.10);
+          ctx.lineTo(-rr * 0.48, rr * 0.24);
+          ctx.lineTo(-rr * 0.72, -rr * 0.10);
+          ctx.closePath();
           ctx.fill(); ctx.stroke();
-          for (const tx of [-0.46, 0, 0.46]) {
-            const bx = tx * rr;
-            const baseY = cy0 - dir * rr * 0.22;
-            const tipY = cy0 - dir * rr * 0.64;
-            ctx.beginPath();
-            ctx.moveTo(bx - rr * 0.2, baseY);
-            ctx.lineTo(bx, tipY);
-            ctx.lineTo(bx + rr * 0.2, baseY);
-            ctx.closePath();
-            ctx.fill(); ctx.stroke();
-          }
-        }
+        };
+        ctx.save(); ctx.translate(0, -rr * 0.24); jawPath(); ctx.restore();
+        ctx.save(); ctx.translate(0, rr * 0.24); ctx.scale(1, -1); jawPath(); ctx.restore();
         ctx.restore();
         // "아삭!" 팝업
         const tq = Math.max(0, Math.min(1, (p - arr) / 0.16));
