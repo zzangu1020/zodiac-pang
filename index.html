@@ -4513,15 +4513,27 @@
         ctx.translate(b.x, b.y);
         ctx.rotate(k * 0.9);
         ctx.scale(pop, pop);
-        const rr = cs * 0.34;
+        const rr = cs * 0.36;
         ctx.fillStyle = "rgba(255, 250, 232, 0.98)";
-        ctx.strokeStyle = "rgba(64, 112, 152, 0.98)";
-        ctx.lineWidth = Math.max(1.6, cs * 0.052);
+        ctx.strokeStyle = "rgba(52, 100, 142, 0.98)";
+        ctx.lineWidth = Math.max(1.6, cs * 0.05);
+        // 위·아래 두 턱(반 달걀) + 이빨 3개씩 — 아삭! 물어뜯긴 자국 스탬프
         for (const dir of [-1, 1]) {
+          const cy0 = dir * rr * 0.62;
           ctx.beginPath();
-          ctx.arc(dir * rr * 0.34, 0, rr * 0.5, dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, dir > 0 ? Math.PI * 1.5 : Math.PI * 0.5);
-          ctx.closePath();
+          ctx.ellipse(0, cy0, rr * 0.86, rr * 0.34, 0, 0, Math.PI * 2);
           ctx.fill(); ctx.stroke();
+          for (const tx of [-0.46, 0, 0.46]) {
+            const bx = tx * rr;
+            const baseY = cy0 - dir * rr * 0.22;
+            const tipY = cy0 - dir * rr * 0.64;
+            ctx.beginPath();
+            ctx.moveTo(bx - rr * 0.2, baseY);
+            ctx.lineTo(bx, tipY);
+            ctx.lineTo(bx + rr * 0.2, baseY);
+            ctx.closePath();
+            ctx.fill(); ctx.stroke();
+          }
         }
         ctx.restore();
         // "아삭!" 팝업
@@ -7020,7 +7032,20 @@
       const remaining = [];
       for (let i = 0; i < 8; i++) if (chosen.indexOf(i) < 0) remaining.push(i);
       while (chosen.length < 3) chosen.push(remaining.shift());
-      const srcOfDest = chosen.concat(remaining);
+      // v8.8: 8칸이 실제로 서로 자리를 바꾸도록(제자리 타일 최소화) 출처 순서를 돌린다
+      const bestShift = (list, destBase) => {
+        let best = 1, bestFixed = 99;
+        for (let k = 1; k < list.length; k++) {
+          let fixed = 0;
+          for (let i = 0; i < list.length; i++) if (list[(i + k) % list.length] === destBase + i) fixed++;
+          if (fixed < bestFixed) { bestFixed = fixed; best = k; }
+        }
+        return best;
+      };
+      const k3 = bestShift(chosen, 0), k5 = bestShift(remaining, 3);
+      const srcOfDest = [];
+      for (let d = 0; d < 3; d++) srcOfDest.push(chosen[(d + k3) % 3]);
+      for (let i = 0; i < remaining.length; i++) srcOfDest.push(remaining[(i + k5) % remaining.length]);
       const destType = srcOfDest.map((s, d) => (d < 3 ? X : T[s]));
       const morph = srcOfDest.map((s, d) => destType[d] !== T[s]);
       return {
