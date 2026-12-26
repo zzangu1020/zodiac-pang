@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.7" />
+  <meta name="game-version" content="v8.8" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -194,11 +194,33 @@
       transform: translateY(4px);
       box-shadow: 0 2px 0 #0c7554, 0 6px 12px rgba(14, 70, 50, 0.28);
     }
+    .play-cta-main { display: block; line-height: 1.05; }
+    .play-cta-sub {
+      display: block;
+      margin-top: 3px;
+      font-family: "Gowun Dodum", sans-serif;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0;
+      line-height: 1.1;
+      color: #fffbe8;
+      opacity: 0.95;
+    }
+    /* v8.8: 중복 '관문' 버튼 제거 → 남은 4버튼(게임 규칙·스킬 도감·도장판·복주머니) 2×2 균형 정렬 */
     .title-sub-row {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+    }
+    .title-sub-row .pill-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      padding: 10px 8px;
+      white-space: nowrap;
     }
     .pill-btn {
       padding: 8px 14px;
@@ -903,6 +925,9 @@
       line-height: 1.35;
       word-break: keep-all;
     }
+    .pv-caption.p1 { color: #6b4420; }
+    .pv-caption.p2 { color: #8a3a0c; font-size: 12px; font-weight: 800; }
+    .pv-caption.p3 { color: #15704a; font-weight: 800; }
     .pv-actions {
       width: 100%;
       display: flex;
@@ -1351,7 +1376,7 @@
   <div class="world-bg"></div>
   <div class="petals" id="petals"></div>
   <!-- v8.6: 한지/국악풍 메인 BGM (80초 루프, 첫 터치 언락 · 실패 시 절차적 BGM 폴백) -->
-  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=87" loop preload="auto"></audio>
+  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=88" loop preload="auto"></audio>
 
   <!-- 타이틀 화면 -->
   <section id="introScreen" class="screen title-screen active">
@@ -1374,9 +1399,8 @@
     </div>
 
     <div class="title-actions">
-      <button id="startBtn" class="play-cta">플레이</button>
+      <button id="startBtn" class="play-cta"><span class="play-cta-main">플레이</span><span id="playCtaSub" class="play-cta-sub">1관문 · ⭐ 0</span></button>
       <div class="title-sub-row">
-        <button id="introStageBtn" class="pill-btn">1관문 · ⭐ 0</button>
         <button id="ruleBtn" class="pill-btn">게임 규칙</button>
         <button id="introSkillBtn" class="pill-btn">📖 스킬 도감</button>
         <button id="achBtn" class="pill-btn">🏆 도장판<span id="achDot" class="pill-dot" style="display:none;"></span></button>
@@ -1644,7 +1668,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.7";
+    const GAME_VERSION = "v8.8";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -2584,7 +2608,9 @@
     window.addEventListener("resize", () => { if (document.getElementById("playScreen").classList.contains("active")) resizeCanvas(); });
 
     function updateProgressUI() {
-      document.getElementById("introStageBtn").textContent = `${save.unlocked}관문 · ⭐ ${getTotalStars()}`;
+      // v8.8: 타이틀 중복 '관문' 버튼 제거 → 진행 중 관문/별 수는 '플레이' 버튼 안 서브텍스트로 표시
+      const sub = document.getElementById("playCtaSub");
+      if (sub) sub.textContent = `${save.unlocked}관문 · ⭐ ${getTotalStars()}`;
       renderMetaUI();
     }
 
@@ -3556,8 +3582,9 @@
         meta.priorityCount = prio.length;
         meta.picked = targets.length;
         const start = cellCenter(ar, ac);
-        pushSkillFx({ kind: "nibble", dur: 560, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
-        await swait(200);
+        // v8.8: 6칸 순차 갉아먹기(≈1,080ms) — 타겟마다 과녁 링 → 쥐 도착 → 아삭! 이빨 스탬프 → 얼음 깨짐
+        pushSkillFx({ kind: "nibble", dur: nibbleFxDur(targets.length), from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }), ice: targets.map(p => { const t = grid[p.r][p.c]; return !!(t && (t.ice > 0 || t.special)); }) });
+        await swait(nibbleHitMs(targets.length));
         for (const p of targets) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 1) {
@@ -3679,12 +3706,12 @@
         shuffleArr(all);
         const targets = all.slice(0, 8);
         lastSkill.targets = snap(targets);
-        pushSkillFx({ kind: "sheep", dur: 620, pts: targets.map(p => cellCenter(p.r, p.c)) });
+        // v8.8: 양이 통통통 5번 뛰며 목표 칸을 밟고 터뜨린다(≈1,120ms) + 착지마다 솜사탕 퍼프 + '피버 +45!' 황금 배지
+        pushSkillFx({ kind: "sheep", dur: sheepFxDur(targets.length), from: cellCenter(ar, ac), pts: targets.map(p => cellCenter(p.r, p.c)), badge: "피버 +45!" });
         const gBefore = feverGauge, fBefore = feverActive;
         addFeverGauge(45);
         meta.gaugeBefore = gBefore; meta.gaugeAfter = feverGauge; meta.feverBefore = fBefore; meta.feverAfter = feverActive; meta.added = 45;
-        spawnFloat(ar, ac, "피버 +45!", true, "#e0410f");
-        await swait(240);
+        await swait(sheepHitMs(targets.length));
         for (const p of targets) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 8) {
@@ -3698,8 +3725,8 @@
         const zoneKeys = new Set(zone.map(p => `${p.r},${p.c}`));
         const eligible = zone.filter(p => { const t = grid[p.r][p.c]; return t && !t.special && t.ice === 0; });
         lastSkill.targets = snap(zone);
-        pushSkillFx({ kind: "monkey", dur: 600, r: ar, c: ac });
-        await swait(180);
+        pushSkillFx({ kind: "monkey", dur: MONKEY_FX_MS, r: ar, c: ac });
+        await swait(260);
         const shuffleZone = () => {
           const types = eligible.map(p => grid[p.r][p.c].type);
           shuffleArr(types);
@@ -3781,8 +3808,10 @@
         for (const p of raw) { const k = p.r + "," + p.c; if (!seenT.has(k)) { seenT.add(k); uniq.push(p); } }
         lastSkill.targets = snap(uniq);
         meta.picks = picks;
-        pushSkillFx({ kind: "dog", dur: 600, r: ar, c: ac });
-        await swait(220);
+        // v8.8: 찾은 보물(실제 picks)을 아이콘+이름 배지로 780ms 먼저 공개한 뒤 효과 적용
+        pushSkillFx({ kind: "treasure", dur: TREASURE_MS, picks: picks.slice(), r: ar, c: ac });
+        pushSkillFx({ kind: "dog", dur: DOG_FX_MS, r: ar, c: ac });
+        await swait(dogHitMs());
         for (const p of uniq) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 11) {
@@ -4228,6 +4257,710 @@
       ctx.restore();
     }
 
+    // ===== v8.8: 스킬 연출 타이밍·미리보기 템포 헬퍼 =====
+    //   미리보기는 본편보다 0.6배 속도(길이 ×1/0.6 ≈ 1.67배)로 천천히 — 무슨 효과인지 읽히도록.
+    const PV_SPEED = 0.6;
+    function pvScale() { return skillTimingMult / PV_SPEED; }
+    // 쥐(찍찍 갉아먹기): 타겟 n칸을 순차 이동. 6칸 ≈ 1,080ms, 12칸도 ≈ 1,080ms(칸당 시간 자동 조절)
+    const NIBBLE_LEAD_P = 0.07, NIBBLE_SPAN_P = 0.85;
+    function nibbleStepMs(n) { return Math.min(145, 820 / Math.max(1, n)); }
+    function nibbleFxDur(n) { return Math.round(260 + Math.max(1, n) * nibbleStepMs(n)); }
+    function nibbleArriveP(k, n) { return NIBBLE_LEAD_P + ((k + 1) / Math.max(1, n)) * NIBBLE_SPAN_P; }
+    function nibbleHitMs(n) { return Math.round(nibbleFxDur(n) * nibbleArriveP(Math.max(0, n - 1), n)); }
+    // 양(폭신 점프): 5번 통통통. 5점프 ≈ 1,120ms
+    const SHEEP_START_P = 0.05, SHEEP_SPAN_P = 0.88;
+    function sheepHopsOf(n) { return Math.min(5, Math.max(1, n)); }
+    function sheepFxDur(n) { return Math.round(sheepHopsOf(n) * 200 + 120); }
+    function sheepLandP(k, n) { return SHEEP_START_P + ((k + 1) / sheepHopsOf(n)) * SHEEP_SPAN_P; }
+    function sheepStopIdx(k, n) { return Math.min(n - 1, Math.floor(((k + 0.5) * n) / sheepHopsOf(n))); }
+    function sheepHopOfTarget(j, n) { return Math.min(sheepHopsOf(n) - 1, Math.floor((j * sheepHopsOf(n)) / Math.max(1, n))); }
+    function sheepPopP(j, n) { return sheepLandP(sheepHopOfTarget(j, n), n); }
+    function sheepHitMs(n) { return Math.round(sheepFxDur(n) * sheepLandP(sheepHopsOf(n) - 1, n)); }
+    // 개(보물 파기): 찾은 보물을 780ms 먼저 공개한 뒤(≈718ms) 효과 적용
+    const DOG_FX_MS = 900, TREASURE_MS = 780, MONKEY_FX_MS = 820, MONKEY_PV_MS = 1150;
+    function dogHitMs() { return Math.round(TREASURE_MS * 0.92); }
+    // 보물 이름 = zodiac-pang 코드가 실제로 발동하는 효과와 100% 일치 (row: 행 8칸 / col: 열 8칸 / box: |dr|+|dc|<=2 마름모 최대 13칸)
+    const TREASURE_INFO = {
+      row: { name: "가로 한 줄", desc: "8칸 삭제" },
+      col: { name: "세로 한 줄", desc: "8칸 삭제" },
+      box: { name: "회오리 마름모", desc: "최대 13칸 폭발" }
+    };
+    function star4(x, y, r, color) {
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i;
+        const rr = i % 2 === 0 ? r : r * 0.36;
+        const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    function drawTreasureIcon(kind, x, y, r, t) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = "rgba(122, 68, 16, 0.92)";
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 240, 178, 0.95)";
+      ctx.lineWidth = Math.max(1.2, r * 0.14);
+      ctx.stroke();
+      ctx.strokeStyle = "#fff3b8"; ctx.fillStyle = "#fff3b8";
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      if (kind === "row") {
+        const w = r * 0.58;
+        ctx.lineWidth = Math.max(1.4, r * 0.22);
+        ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(w, 0); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(-w, 0); ctx.lineTo(-w + r * 0.36, -r * 0.32); ctx.lineTo(-w + r * 0.36, r * 0.32); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(w, 0); ctx.lineTo(w - r * 0.36, -r * 0.32); ctx.lineTo(w - r * 0.36, r * 0.32); ctx.closePath(); ctx.fill();
+      } else if (kind === "col") {
+        const w = r * 0.58;
+        ctx.lineWidth = Math.max(1.4, r * 0.22);
+        ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(0, w); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, -w); ctx.lineTo(-r * 0.32, -w + r * 0.36); ctx.lineTo(r * 0.32, -w + r * 0.36); ctx.closePath(); ctx.fill();
+        ctx.beginPath(); ctx.moveTo(0, w); ctx.lineTo(-r * 0.32, w - r * 0.36); ctx.lineTo(r * 0.32, w - r * 0.36); ctx.closePath(); ctx.fill();
+      } else {
+        ctx.lineWidth = Math.max(1.3, r * 0.17);
+        ctx.beginPath();
+        for (let i = 0; i <= 26; i++) {
+          const a = (i / 26) * Math.PI * 3.3 + t * 3.5;
+          const rr = r * 0.1 + (i / 26) * r * 0.6;
+          const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // v8.8: 개 · 보물 파기 — 찾은 보물 아이콘+이름 배지 2~3개를 보드 중앙 위쪽에 크게 공개 (약 780ms)
+    function drawTreasureReveal(fx, p, fade) {
+      const picks = fx.picks || [];
+      if (!picks.length) return;
+      const W = boardSizePx;
+      const S = W / 288;
+      const inP = Math.min(1, p / 0.14);
+      const outP = p > 0.84 ? (p - 0.84) / 0.16 : 0;
+      const alpha = Math.min(1, inP * 1.5) * (1 - outP);
+      if (alpha <= 0.01) return;
+      const pop = easeOutBack(Math.min(1, p / 0.2));
+      const cx = W / 2, cy = W * 0.33;
+      ctx.save();
+      // 방사형 금빛 광선
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.globalAlpha = alpha * 0.5;
+      ctx.fillStyle = "rgba(255, 214, 92, 0.4)";
+      for (let i = 0; i < 12; i++) {
+        const a = i * (Math.PI * 2 / 12) + p * 2.2;
+        ctx.beginPath();
+        ctx.moveTo(Math.cos(a) * W * 0.17, Math.sin(a) * W * 0.17);
+        ctx.lineTo(Math.cos(a - 0.08) * W * 0.6, Math.sin(a - 0.08) * W * 0.6);
+        ctx.lineTo(Math.cos(a + 0.08) * W * 0.6, Math.sin(a + 0.08) * W * 0.6);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+      // 카드(한지 + 금테) — 팝하며 등장
+      const n = picks.length;
+      const cardW = W - 26 * S;
+      const cardH = (n >= 3 ? 106 : 100) * S;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      ctx.scale(pop, pop);
+      hanjiStrip(-cardW / 2, -cardH / 2, cardW, cardH, alpha);
+      goldFoilText("보물 발견!", 0, -cardH / 2 + 16 * S, "400 " + Math.round(17 * S) + "px " + UI_FONT, alpha);
+      const gap = 5 * S;
+      const bw = (cardW - 20 * S - gap * (n - 1)) / n;
+      const bh = 42 * S;
+      const by0 = -cardH / 2 + 29 * S;
+      for (let i = 0; i < n; i++) {
+        const k = picks[i];
+        const info = TREASURE_INFO[k] || { name: String(k), desc: "" };
+        const bx = -cardW / 2 + 10 * S + i * (bw + gap);
+        const shine = ((p * 2.4 + i * 0.27) % 1 + 1) % 1;
+        const g = ctx.createLinearGradient(0, by0, 0, by0 + bh);
+        g.addColorStop(0, "#fff5bc"); g.addColorStop(0.5, "#ffcc42"); g.addColorStop(1, "#e3910e");
+        drawRoundRect(ctx, bx, by0, bw, bh, 10 * S);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = "#7a4410"; ctx.lineWidth = Math.max(1.8, 2.2 * S); ctx.stroke();
+        // 반짝이는 사선 광택
+        ctx.save();
+        drawRoundRect(ctx, bx, by0, bw, bh, 10 * S); ctx.clip();
+        const sx = bx - bw * 0.45 + shine * bw * 1.9;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.48)";
+        ctx.beginPath();
+        ctx.moveTo(sx, by0 + bh); ctx.lineTo(sx + bw * 0.16, by0); ctx.lineTo(sx + bw * 0.3, by0); ctx.lineTo(sx + bw * 0.14, by0 + bh);
+        ctx.closePath(); ctx.fill();
+        ctx.restore();
+        // 아이콘 + 이름 + 효과 설명
+        const iconR = bh * 0.29;
+        drawTreasureIcon(k, bx + 8 * S + iconR, by0 + bh / 2, iconR, p);
+        const tx = bx + 14 * S + iconR * 2;
+        ctx.textAlign = "left"; ctx.textBaseline = "middle";
+        ctx.fillStyle = "#4a2204";
+        ctx.font = "400 " + Math.round((n >= 3 ? 10.5 : 11.5) * S) + "px " + UI_FONT;
+        ctx.fillText(info.name, tx, by0 + bh * 0.34);
+        ctx.fillStyle = "#7a3c08";
+        ctx.font = "700 " + Math.round((n >= 3 ? 7.6 : 8.2) * S) + "px " + BODY_FONT;
+        ctx.fillText(info.desc, tx, by0 + bh * 0.72);
+      }
+      ctx.fillStyle = "#6b4420";
+      ctx.font = "700 " + Math.round(8.8 * S) + "px " + BODY_FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(n >= 3 ? n + "가지 보물 전부 동시 발동!" : n + "개 보물 동시 발동!", 0, cardH / 2 - 8.5 * S);
+      // 카드 주변 반짝이
+      for (let k = 0; k < 6; k++) {
+        const a = k * 1.05 + p * 2.4;
+        const d = cardW * (0.4 + 0.08 * (k % 3));
+        const tw = 0.5 + 0.5 * Math.sin(p * 34 + k * 1.7);
+        star4(cx + Math.cos(a) * d, cy + Math.sin(a) * d * 0.62, 5.5 * S * (0.55 + tw * 0.5), "rgba(255, 246, 178, " + (0.95 * tw) + ")");
+      }
+      ctx.restore();
+      ctx.restore();
+    }
+    // v8.8: 쥐 · 찍찍 갉아먹기 — 1칸→…→6칸 순차 이동 (과녁 링 → 쥐 실루엣·발자국 → 아삭! 이빨 스탬프 → 얼음 깨짐)
+    function drawNibbleFx(fx, p, fade, cs) {
+      const targets = fx.pts || [];
+      const n = targets.length;
+      if (!n) return;
+      const lead = NIBBLE_LEAD_P, span = NIBBLE_SPAN_P;
+      const from = fx.from || { x: targets[0].x - cs * 1.4, y: targets[0].y };
+      const all = [from].concat(targets);
+      const stepStart = (k) => lead + (k / n) * span;
+      const arrive = (k) => nibbleArriveP(k, n);
+      const tailFade = p < 0.9 ? 1 : Math.max(0, 1 - (p - 0.9) / 0.1);
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // 0) 시작점 발톱 스크래치 3줄
+      ctx.strokeStyle = "rgba(106, 181, 224, " + (0.9 * (1 - p)) + ")";
+      ctx.lineWidth = Math.max(2, cs * 0.055);
+      for (let s = -1; s <= 1; s++) {
+        ctx.beginPath();
+        ctx.moveTo(from.x + s * cs * 0.12 - cs * 0.1, from.y - cs * 0.2);
+        ctx.lineTo(from.x + s * cs * 0.12 + cs * 0.06, from.y + cs * 0.2);
+        ctx.stroke();
+      }
+      // 1) 붉은/노란 과녁 링: 도착 직전에 미리 떠서 기다린다
+      for (let k = 0; k < n; k++) {
+        const b = targets[k];
+        const inQ = Math.max(0, Math.min(1, (p - (arrive(k) - 0.12)) / 0.05));
+        if (inQ <= 0) continue;
+        const a = inQ * (1 - 0.35 * Math.max(0, Math.min(1, (p - arrive(k)) / 0.2))) * tailFade;
+        const hit = p >= arrive(k) ? Math.min(1, (p - arrive(k)) / 0.06) : 0;
+        const R0 = cs * 0.42 * (0.86 + 0.14 * inQ) * (1 + hit * 0.12) * (1 + 0.08 * Math.sin(p * 46 + k * 1.3));
+        ctx.save();
+        ctx.globalAlpha = a;
+        ctx.strokeStyle = "rgba(232, 58, 40, 0.95)";
+        ctx.lineWidth = Math.max(2.4, cs * 0.085);
+        ctx.beginPath(); ctx.arc(b.x, b.y, R0, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 212, 64, 0.98)";
+        ctx.lineWidth = Math.max(1.8, cs * 0.055);
+        ctx.beginPath(); ctx.arc(b.x, b.y, R0 * 0.66, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = "rgba(232, 58, 40, 0.9)";
+        ctx.lineWidth = Math.max(1.8, cs * 0.05);
+        for (let a4 = 0; a4 < 4; a4++) {
+          const an = a4 * Math.PI / 2 + p * 1.6;
+          ctx.beginPath();
+          ctx.moveTo(b.x + Math.cos(an) * R0 * 0.9, b.y + Math.sin(an) * R0 * 0.9);
+          ctx.lineTo(b.x + Math.cos(an) * R0 * 1.24, b.y + Math.sin(an) * R0 * 1.24);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+      // 2) 점선 경로: 구간마다 쥐가 지나간 만큼 점이 이어지고, 지나간 구간은 잔상 점선으로 남는다
+      for (let k = 0; k < n; k++) {
+        const a = all[k], b = all[k + 1];
+        const q = Math.max(0, Math.min(1, (p - stepStart(k)) / Math.max(0.0001, arrive(k) - stepStart(k))));
+        if (q <= 0) continue;
+        const done = p >= arrive(k);
+        const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        for (let j = 1; j <= 9; j++) {
+          const t = j / 10;
+          if (t > q + 0.0001) break;
+          const wob = Math.sin(t * 12 + k * 1.7) * cs * 0.05;
+          const px = a.x + dx * t + nx * wob, py = a.y + dy * t + ny * wob;
+          ctx.fillStyle = done ? "rgba(96, 168, 214, " + (0.7 * tailFade) + ")" : "rgba(120, 196, 240, 0.98)";
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.92)";
+          ctx.lineWidth = Math.max(1.2, cs * 0.03);
+          ctx.beginPath(); ctx.arc(px, py, Math.max(1.8, cs * 0.055), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+      }
+      // 3) 도착한 타겟: 발자국 → 이빨 자국(아삭!) 스탬프 → 부스러기 → 얼음 깨짐
+      for (let k = 0; k < n; k++) {
+        const b = targets[k], a = all[k];
+        const arr = arrive(k);
+        if (p < arr) continue;
+        const bite = Math.max(0, Math.min(1, (p - arr) / 0.05));
+        const pop = easeOutBack(bite);
+        // 쥐 발자국 2개
+        const fpA = Math.min(1, (p - arr) / 0.02) * 0.85 * tailFade;
+        const ang = Math.atan2(b.y - a.y, b.x - a.x);
+        for (let f = 0; f < 2; f++) {
+          const fx2 = b.x - Math.cos(ang) * cs * (0.36 + f * 0.22) + Math.sin(ang) * cs * (f ? 0.16 : -0.16);
+          const fy2 = b.y - Math.sin(ang) * cs * (0.36 + f * 0.22) - Math.cos(ang) * cs * (f ? 0.16 : -0.16);
+          ctx.save(); ctx.globalAlpha = fpA; ctx.translate(fx2, fy2); ctx.rotate(ang);
+          ctx.fillStyle = "rgba(96, 168, 214, 0.95)";
+          ctx.beginPath(); ctx.ellipse(0, 0, cs * 0.09, cs * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+          for (let t3 = -1; t3 <= 1; t3++) { ctx.beginPath(); ctx.arc(t3 * cs * 0.06, -cs * 0.085, cs * 0.026, 0, Math.PI * 2); ctx.fill(); }
+          ctx.restore();
+        }
+        // 이빨 자국: 초승달 두 개가 딱 닫히는 스탬프
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, 0.35 + bite) * tailFade;
+        ctx.translate(b.x, b.y);
+        ctx.rotate(k * 0.9);
+        ctx.scale(pop, pop);
+        const rr = cs * 0.34;
+        ctx.fillStyle = "rgba(255, 250, 232, 0.98)";
+        ctx.strokeStyle = "rgba(64, 112, 152, 0.98)";
+        ctx.lineWidth = Math.max(1.6, cs * 0.052);
+        for (const dir of [-1, 1]) {
+          ctx.beginPath();
+          ctx.arc(dir * rr * 0.34, 0, rr * 0.5, dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, dir > 0 ? Math.PI * 1.5 : Math.PI * 0.5);
+          ctx.closePath();
+          ctx.fill(); ctx.stroke();
+        }
+        ctx.restore();
+        // "아삭!" 팝업
+        const tq = Math.max(0, Math.min(1, (p - arr) / 0.16));
+        if (tq < 1) {
+          ctx.save();
+          ctx.globalAlpha = (1 - tq) * tailFade;
+          ctx.font = "400 " + Math.round(cs * 0.36) + "px " + UI_FONT;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineWidth = Math.max(3, cs * 0.09); ctx.strokeStyle = "#2f5d7c"; ctx.lineJoin = "round";
+          const tx = b.x + cs * 0.26, ty = b.y - cs * 0.56 - easeOutCubic(tq) * cs * 0.32;
+          ctx.strokeText("아삭!", tx, ty);
+          ctx.fillStyle = "#fffbe8"; ctx.fillText("아삭!", tx, ty);
+          ctx.restore();
+        }
+        // 부스러기
+        const bq = Math.max(0, Math.min(1, (p - arr) / 0.22));
+        if (bq < 1) {
+          for (let q2 = 0; q2 < 4; q2++) {
+            const ang2 = k * 1.7 + q2 * 1.6;
+            const d = cs * (0.22 + easeOutCubic(bq) * 0.5);
+            ctx.fillStyle = "rgba(255, 206, 108, " + (0.95 * (1 - bq)) + ")";
+            ctx.beginPath(); ctx.arc(b.x + Math.cos(ang2) * d, b.y + Math.sin(ang2) * d + bq * 6, Math.max(1.4, cs * 0.045), 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        // 얼음·방해칸 깨짐: 하늘색 파편 + 흰 파문
+        if (fx.ice && fx.ice[k]) {
+          const iq = Math.max(0, Math.min(1, (p - arr) / 0.12));
+          if (iq < 1) {
+            const ie = easeOutCubic(iq);
+            ctx.save();
+            ctx.globalAlpha = (1 - iq) * tailFade;
+            ctx.strokeStyle = "rgba(190, 236, 255, 0.95)";
+            ctx.lineWidth = Math.max(2, cs * 0.06);
+            ctx.beginPath(); ctx.arc(b.x, b.y, cs * (0.3 + ie * 0.55), 0, Math.PI * 2); ctx.stroke();
+            for (let s = 0; s < 6; s++) {
+              const an = s * (Math.PI / 3) + 0.4 + k;
+              const d1 = cs * (0.2 + ie * 0.5), d2 = cs * (0.34 + ie * 0.72);
+              ctx.strokeStyle = s % 2 ? "rgba(214, 244, 255, 0.98)" : "rgba(128, 206, 246, 0.98)";
+              ctx.lineWidth = Math.max(2, cs * 0.07);
+              ctx.beginPath();
+              ctx.moveTo(b.x + Math.cos(an) * d1, b.y + Math.sin(an) * d1);
+              ctx.lineTo(b.x + Math.cos(an) * d2, b.y + Math.sin(an) * d2);
+              ctx.stroke();
+            }
+            ctx.restore();
+          }
+        }
+      }
+      // 4) 작은 쥐 실루엣: 구간을 따라 통통 튀며 이동
+      let hop = -1;
+      for (let k = 0; k < n; k++) if (p >= stepStart(k)) hop = k;
+      let rx, ry, rang, rsc = 1, rq = 0;
+      if (hop < 0) {
+        rx = from.x; ry = from.y; rang = Math.atan2(all[1].y - from.y, all[1].x - from.x);
+      } else {
+        const a = all[hop], b = all[hop + 1];
+        rq = Math.max(0, Math.min(1, (p - stepStart(hop)) / Math.max(0.0001, arrive(hop) - stepStart(hop))));
+        const e = rq < 0.5 ? 2 * rq * rq : 1 - Math.pow(-2 * rq + 2, 2) / 2;
+        rx = a.x + (b.x - a.x) * e; ry = a.y + (b.y - a.y) * e - Math.sin(Math.PI * rq) * cs * 0.22;
+        rang = Math.atan2(b.y - a.y, b.x - a.x);
+        rsc = 1 + 0.12 * Math.sin(Math.PI * rq);
+      }
+      const drawRat = (x, y, ang2, sc2, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y); ctx.rotate(ang2); ctx.scale(sc2, sc2);
+        const sz = cs * 0.52;
+        ctx.strokeStyle = "rgba(86, 104, 128, 0.95)";
+        ctx.lineWidth = Math.max(1.6, cs * 0.045);
+        ctx.beginPath();
+        ctx.moveTo(-sz * 0.42, sz * 0.05);
+        ctx.quadraticCurveTo(-sz * 0.95, sz * 0.26, -sz * 1.04, -sz * 0.12);
+        ctx.stroke();
+        ctx.fillStyle = "rgba(138, 158, 186, 0.98)";
+        ctx.strokeStyle = "rgba(58, 78, 106, 0.95)";
+        ctx.lineWidth = Math.max(1.2, cs * 0.028);
+        ctx.beginPath(); ctx.ellipse(0, 0, sz * 0.52, sz * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "rgba(160, 180, 204, 0.98)";
+        ctx.beginPath(); ctx.arc(sz * 0.06, -sz * 0.36, sz * 0.18, 0, Math.PI * 2); ctx.arc(sz * 0.3, -sz * 0.12, sz * 0.16, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(255, 190, 200, 0.95)";
+        ctx.beginPath(); ctx.arc(sz * 0.06, -sz * 0.36, sz * 0.08, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "rgba(138, 158, 186, 0.98)";
+        ctx.beginPath(); ctx.ellipse(sz * 0.48, sz * 0.04, sz * 0.2, sz * 0.13, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#2a2018";
+        ctx.beginPath(); ctx.arc(sz * 0.66, sz * 0.02, Math.max(1.2, sz * 0.05), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(sz * 0.34, -sz * 0.06, Math.max(1.5, sz * 0.085), 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#1c140c";
+        ctx.beginPath(); ctx.arc(sz * 0.37, -sz * 0.06, Math.max(1, sz * 0.045), 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "rgba(48, 62, 84, 0.8)";
+        ctx.lineWidth = Math.max(1, cs * 0.022);
+        ctx.beginPath();
+        ctx.moveTo(sz * 0.56, sz * 0.05); ctx.lineTo(sz * 0.88, -sz * 0.02);
+        ctx.moveTo(sz * 0.56, sz * 0.1); ctx.lineTo(sz * 0.88, sz * 0.2);
+        ctx.stroke();
+        ctx.restore();
+      };
+      // 잔상 2겹
+      for (let g2 = 2; g2 >= 1; g2--) {
+        if (hop < 0) break;
+        const a = all[hop], b = all[hop + 1];
+        const tq2 = Math.max(0, rq - g2 * 0.14);
+        if (tq2 <= 0) continue;
+        const px = a.x + (b.x - a.x) * tq2, py = a.y + (b.y - a.y) * tq2 - Math.sin(Math.PI * tq2) * cs * 0.22;
+        drawRat(px, py, rang, 0.92, (0.28 / g2) * tailFade);
+      }
+      drawRat(rx, ry, rang, rsc, tailFade);
+      ctx.restore();
+    }
+    // v8.8: 양 · 폭신 점프 — 포물선 점프 궤적(흰 구름 발판·잔상) + 통통통 4~5회 + 착지마다 퐁! 솜사탕 퍼프 + '피버 +45!' 황금 배지
+    function drawSheepFx(fx, p, fade, cs) {
+      const pts = fx.pts || [];
+      const n = pts.length;
+      if (!n) return;
+      const W = boardSizePx;
+      const hops = sheepHopsOf(n);
+      const stops = [];
+      for (let k = 0; k < hops; k++) stops.push(pts[sheepStopIdx(k, n)]);
+      const origin = fx.from || stops[0];
+      const landP = (k) => sheepLandP(k, n);
+      const hopStartP = (k) => SHEEP_START_P + (k / hops) * SHEEP_SPAN_P;
+      const endFade = p < 0.93 ? 1 : Math.max(0, 1 - (p - 0.93) / 0.07);
+      const hopPoint = (a, b, t, k) => {
+        const dist = Math.hypot(b.x - a.x, b.y - a.y);
+        const peak = cs * 0.72 + dist * 0.24 + (k % 2 ? cs * 0.14 : 0);
+        return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * peak };
+      };
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      let curHop = hops - 1, curT = 1;
+      if (p < SHEEP_START_P) { curHop = 0; curT = 0; }
+      else {
+        for (let k = 0; k < hops; k++) {
+          const s0 = hopStartP(k);
+          if (p < s0 + SHEEP_SPAN_P / hops) { curHop = k; curT = Math.max(0, Math.min(1, (p - s0) / (SHEEP_SPAN_P / hops))); break; }
+        }
+      }
+      // 1) 포물선 궤적 점선 + 착지한 칸의 보송보송한 흰 구름 발판
+      for (let k = 0; k < hops; k++) {
+        const a = k === 0 ? origin : stops[k - 1], b = stops[k];
+        const s0 = hopStartP(k);
+        if (p < s0) break;
+        const tNow = Math.max(0, Math.min(1, (p - s0) / (SHEEP_SPAN_P / hops)));
+        const dots = 15;
+        for (let j = 1; j <= dots; j++) {
+          const tt = j / dots;
+          if (tt > tNow + 0.0001) break;
+          const pt = hopPoint(a, b, tt, k);
+          const isCur = (k === curHop && tNow < 1);
+          const aa = (isCur ? 0.95 : 0.55) * endFade;
+          const rr = cs * (isCur ? 0.075 : 0.058) * (isCur ? 1 : 0.9);
+          ctx.fillStyle = "rgba(255, 253, 247, " + aa + ")";
+          ctx.strokeStyle = "rgba(236, 168, 196, " + (aa * 0.9) + ")";
+          ctx.lineWidth = Math.max(1.2, cs * 0.028);
+          ctx.beginPath(); ctx.arc(pt.x, pt.y, rr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+        if (p >= landP(k)) {
+          const padA = Math.min(1, (p - landP(k)) / 0.05) * endFade;
+          const bx = b.x, by = b.y + cs * 0.30;
+          ctx.save();
+          ctx.globalAlpha = padA * 0.95;
+          ctx.fillStyle = "rgba(30, 16, 4, 0.16)";
+          ctx.beginPath(); ctx.ellipse(bx, by + cs * 0.13, cs * 0.44, cs * 0.10, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "rgba(255, 253, 248, 0.97)";
+          ctx.strokeStyle = "rgba(236, 168, 196, 0.9)";
+          ctx.lineWidth = Math.max(1.6, cs * 0.035);
+          ctx.beginPath();
+          ctx.arc(bx - cs * 0.26, by + cs * 0.02, cs * 0.20, 0, Math.PI * 2);
+          ctx.arc(bx + cs * 0.26, by + cs * 0.02, cs * 0.20, 0, Math.PI * 2);
+          ctx.arc(bx - cs * 0.09, by - cs * 0.10, cs * 0.22, 0, Math.PI * 2);
+          ctx.arc(bx + cs * 0.11, by - cs * 0.09, cs * 0.21, 0, Math.PI * 2);
+          ctx.arc(bx, by + cs * 0.05, cs * 0.25, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+      // 2) 솜사탕 구름 퍼프 + "퐁!" — 모든 타겟 칸이 착지 타이밍에 터진다
+      const puff = (x, y, q, big) => {
+        const e = easeOutCubic(q);
+        const a = (1 - q) * 0.95 * endFade;
+        const R = cs * (big ? 0.84 : 0.55) * (0.35 + e * 0.95);
+        ctx.strokeStyle = "rgba(244, 150, 190, " + (a * 0.9) + ")";
+        ctx.lineWidth = Math.max(2, cs * 0.07 * (1 - q * 0.6));
+        ctx.beginPath(); ctx.arc(x, y, R * 1.02, 0, Math.PI * 2); ctx.stroke();
+        for (let j = 0; j < 7; j++) {
+          const ang = j * (Math.PI * 2 / 7) + 0.45 + q;
+          const d = R * (0.5 + 0.42 * e);
+          const rr = cs * (big ? 0.21 : 0.15) * (0.55 + e * 0.55);
+          const px = x + Math.cos(ang) * d, py = y + Math.sin(ang) * d * 0.88;
+          ctx.fillStyle = j % 2 ? "rgba(255, 232, 242, " + a + ")" : "rgba(255, 251, 245, " + a + ")";
+          ctx.strokeStyle = "rgba(240, 154, 184, " + (a * 0.85) + ")";
+          ctx.lineWidth = Math.max(1.2, cs * 0.028);
+          ctx.beginPath();
+          ctx.arc(px - rr * 0.45, py, rr * 0.7, 0, Math.PI * 2);
+          ctx.arc(px + rr * 0.45, py, rr * 0.7, 0, Math.PI * 2);
+          ctx.arc(px, py - rr * 0.4, rr * 0.8, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+        }
+        for (let j = 0; j < 4; j++) {
+          const ang = j * 1.57 + 0.7 + q * 2;
+          const d = R * 1.15;
+          star4(x + Math.cos(ang) * d, y + Math.sin(ang) * d, cs * 0.08 * (1 - q * 0.4), "rgba(255, 236, 150, " + a + ")");
+        }
+      };
+      for (let j = 0; j < n; j++) {
+        const k = sheepHopOfTarget(j, n);
+        if (p < landP(k)) continue;
+        const q = (p - landP(k)) / 0.17;
+        if (q >= 1) continue;
+        const isStop = stops.indexOf(pts[j]) >= 0;
+        const qq = Math.max(0, Math.min(1, q));
+        if (isStop) puff(pts[j].x, pts[j].y, qq, true);
+        else puff(pts[j].x, pts[j].y, qq * 0.9 + 0.05, false);
+        if (isStop && qq < 1) {
+          ctx.save();
+          ctx.globalAlpha = (1 - qq) * endFade;
+          ctx.font = "400 " + Math.round(cs * 0.44) + "px " + UI_FONT;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.lineWidth = Math.max(3, cs * 0.10); ctx.strokeStyle = "#d85c96"; ctx.lineJoin = "round";
+          const tx = pts[j].x + cs * 0.36, ty = pts[j].y - cs * 0.58 - easeOutCubic(qq) * cs * 0.38;
+          ctx.strokeText("퐁!", tx, ty);
+          ctx.fillStyle = "#fffdf6"; ctx.fillText("퐁!", tx, ty);
+          ctx.restore();
+        }
+      }
+      // 3) 양(구름 덩어리 + 양 아이콘): 현재 위치 + 잔상 2겹
+      const drawSheep = (x, y, sc, sx, sy, tilt, alpha) => {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(x, y);
+        ctx.rotate(tilt || 0);
+        ctx.scale(sc * sx, sc * sy);
+        const R = cs * 0.50;
+        ctx.fillStyle = "rgba(255, 253, 248, 0.97)";
+        ctx.strokeStyle = "rgba(236, 168, 196, 0.92)";
+        ctx.lineWidth = Math.max(1.8, cs * 0.04);
+        ctx.beginPath();
+        ctx.arc(-R * 0.44, R * 0.10, R * 0.5, 0, Math.PI * 2);
+        ctx.arc(R * 0.44, R * 0.10, R * 0.5, 0, Math.PI * 2);
+        ctx.arc(0, -R * 0.32, R * 0.52, 0, Math.PI * 2);
+        ctx.arc(0, R * 0.16, R * 0.56, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+        const sz = cs * 1.02;
+        if (spriteReady[7]) ctx.drawImage(sprites[7], -sz / 2, -sz / 2, sz, sz);
+        else {
+          ctx.fillStyle = "#fff8ea";
+          ctx.beginPath(); ctx.arc(0, 0, cs * 0.32, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#6b4420";
+          ctx.font = "400 " + Math.round(cs * 0.4) + "px " + UI_FONT;
+          ctx.textAlign = "center"; ctx.textBaseline = "middle";
+          ctx.fillText("\u7f8a", 0, 0);
+        }
+        ctx.restore();
+      };
+      const a = curHop === 0 ? origin : stops[curHop - 1], b = stops[curHop];
+      if (p < SHEEP_START_P) {
+        const w = p / SHEEP_START_P;
+        drawSheep(origin.x, origin.y, 1, 1 + 0.06 * w, 1 - 0.10 * w, 0, endFade);
+      } else if (p >= landP(hops - 1)) {
+        const q = Math.max(0, Math.min(1, (p - landP(hops - 1)) / 0.10));
+        const squash = (1 - q) * 0.16;
+        drawSheep(b.x, b.y, 1, 1 + squash, 1 - squash, 0, endFade);
+      } else {
+        const t = curT;
+        const pt0 = hopPoint(a, b, t, curHop);
+        for (let g = 2; g >= 1; g--) {
+          const tg = t - g * 0.14;
+          if (tg <= 0) continue;
+          const gp = hopPoint(a, b, tg, curHop);
+          drawSheep(gp.x, gp.y, 0.92 - g * 0.04, 1, 1, 0, (0.26 / g + 0.05) * endFade);
+        }
+        const stretch = Math.sin(Math.PI * t) * 0.10;
+        const tilt = Math.sin(Math.PI * t) * 0.22 * (b.x >= a.x ? 1 : -1);
+        drawSheep(pt0.x, pt0.y, 1, 1 - stretch * 0.7, 1 + stretch, tilt, endFade);
+      }
+      // 4) 황금 배지 "피버 +45!" — 첫 착지에 퐁! 하고 튀어나와 유지
+      const bq = Math.max(0, Math.min(1, (p - landP(0)) / 0.10));
+      if (bq > 0) {
+        const bAlpha = Math.min(1, bq * 2.2) * endFade;
+        const bpop = easeOutBack(bq);
+        const text = fx.badge || "피버 +45!";
+        ctx.save();
+        ctx.translate(W / 2, PAD + cs * 2.05);
+        ctx.scale(bpop, bpop);
+        ctx.font = "400 " + Math.round(Math.max(14, cs * 0.42)) + "px " + UI_FONT;
+        const tw = ctx.measureText(text).width;
+        const bw = tw + cs * 0.95, bh = Math.max(26, cs * 0.72);
+        // 광선
+        ctx.globalAlpha = bAlpha * 0.55;
+        ctx.fillStyle = "rgba(255, 214, 92, 0.6)";
+        for (let i = 0; i < 12; i++) {
+          const an = i * (Math.PI * 2 / 12) + p * 2.5;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(an) * bw * 0.5, Math.sin(an) * bh * 0.7);
+          ctx.lineTo(Math.cos(an) * bw * 0.61, Math.sin(an) * bh * 0.96);
+          ctx.lineTo(Math.cos(an + 0.16) * bw * 0.61, Math.sin(an + 0.16) * bh * 0.96);
+          ctx.lineTo(Math.cos(an + 0.2) * bw * 0.5, Math.sin(an + 0.2) * bh * 0.7);
+          ctx.closePath(); ctx.fill();
+        }
+        // 배지 몸통
+        const g = ctx.createLinearGradient(0, -bh / 2, 0, bh / 2);
+        g.addColorStop(0, "#fff6c2"); g.addColorStop(0.45, "#ffd24a"); g.addColorStop(1, "#e3910e");
+        ctx.globalAlpha = bAlpha;
+        drawRoundRect(ctx, -bw / 2, -bh / 2, bw, bh, bh / 2);
+        ctx.fillStyle = g; ctx.fill();
+        ctx.strokeStyle = "#7a4208"; ctx.lineWidth = Math.max(2.4, cs * 0.075); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 252, 228, 0.85)"; ctx.lineWidth = Math.max(1.2, cs * 0.03);
+        drawRoundRect(ctx, -bw / 2 + 3, -bh / 2 + 3, bw - 6, bh - 6, Math.max(2, bh / 2 - 3)); ctx.stroke();
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.lineJoin = "round";
+        ctx.strokeStyle = "#fffbe6"; ctx.lineWidth = Math.max(3, cs * 0.09);
+        ctx.strokeText(text, 0, 1);
+        ctx.fillStyle = "#7a2c04"; ctx.fillText(text, 0, 1);
+        for (let i = 0; i < 4; i++) {
+          const an = i * 1.57 + p * 4 + 0.4;
+          star4(Math.cos(an) * bw * 0.56, Math.sin(an) * bh * 0.78, cs * 0.09 * (0.7 + 0.3 * Math.sin(p * 30 + i)), "rgba(255, 244, 170, " + bAlpha + ")");
+        }
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+    // v8.8: 원숭이 · 요술 뒤섞기 — 주변 8칸 금빛 하이라이트 → (미리보기) 8칸 회전 스왑 → 새 3매치 반짝임
+    function drawMonkeyFx(fx, p, fade, cs0) {
+      const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y;
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      // 1) 주변 8칸 금빛 테두리 하이라이트
+      const ringOff = [[-1, -1], [0, -1], [1, -1], [1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0]];
+      const hlIn = Math.min(1, p / 0.08);
+      const hlOut = 1 - Math.max(0, Math.min(1, (p - 0.5) / 0.14));
+      const hl = hlIn * hlOut;
+      if (hl > 0.01) {
+        for (let i = 0; i < ringOff.length; i++) {
+          const rr = fx.r + ringOff[i][1], cc = fx.c + ringOff[i][0];
+          if (rr < 0 || rr >= SIZE || cc < 0 || cc >= SIZE) continue;
+          const c1 = cellCenter(rr, cc);
+          const pad = cs0 * (0.07 + 0.015 * Math.sin(p * 44 + i));
+          const glow = 0.72 + 0.28 * Math.sin(p * 38 + i * 0.9);
+          ctx.save();
+          ctx.globalAlpha = hl * glow;
+          ctx.strokeStyle = "rgba(255, 190, 36, 0.98)";
+          ctx.lineWidth = Math.max(2.4, cs0 * 0.085);
+          drawRoundRect(ctx, c1.x - cs0 / 2 + pad, c1.y - cs0 / 2 + pad, cs0 - pad * 2, cs0 - pad * 2, cs0 * 0.2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 248, 206, 0.95)";
+          ctx.lineWidth = Math.max(1.2, cs0 * 0.03);
+          const q = pad + cs0 * 0.075, len = cs0 * 0.16;
+          const l = c1.x - cs0 / 2 + q, r2 = c1.x + cs0 / 2 - q, t2 = c1.y - cs0 / 2 + q, bt = c1.y + cs0 / 2 - q;
+          ctx.beginPath();
+          ctx.moveTo(l, t2 + len); ctx.lineTo(l, t2); ctx.lineTo(l + len, t2);
+          ctx.moveTo(r2 - len, t2); ctx.lineTo(r2, t2); ctx.lineTo(r2, t2 + len);
+          ctx.moveTo(r2, bt - len); ctx.lineTo(r2, bt); ctx.lineTo(r2 - len, bt);
+          ctx.moveTo(l + len, bt); ctx.lineTo(l, bt); ctx.lineTo(l, bt - len);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+      // 2) 빙글빙글 휘두르는 황금 여의봉
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(p * Math.PI * 4.4);
+      ctx.globalAlpha = Math.max(0.12, 1 - Math.max(0, (p - 0.55) / 0.3));
+      ctx.strokeStyle = "#c47a0c";
+      ctx.lineWidth = Math.max(5, cs0 * 0.16);
+      ctx.beginPath(); ctx.moveTo(-cs0 * 1.15, 0); ctx.lineTo(cs0 * 1.15, 0); ctx.stroke();
+      ctx.strokeStyle = "#ffd75e";
+      ctx.lineWidth = Math.max(3, cs0 * 0.09);
+      ctx.beginPath(); ctx.moveTo(-cs0 * 1.05, 0); ctx.lineTo(cs0 * 1.05, 0); ctx.stroke();
+      ctx.strokeStyle = "#c8261c";
+      ctx.lineWidth = Math.max(5, cs0 * 0.17);
+      ctx.beginPath(); ctx.moveTo(-cs0 * 1.2, 0); ctx.lineTo(-cs0 * 1.02, 0); ctx.moveTo(cs0 * 1.2, 0); ctx.lineTo(cs0 * 1.02, 0); ctx.stroke();
+      ctx.restore();
+      // 3) 초반 연쇄 별 (회전 스왑 구간까지)
+      for (let k = 0; k < 8; k++) {
+        const st = Math.max(0, Math.min(1, (p - k * 0.05) / 0.22));
+        if (st <= 0 || p > 0.62) continue;
+        const ang = k * (Math.PI * 2 / 8) + 0.4;
+        const d = cs0 * 1.28 * Math.min(1, st * 2.4);
+        const px = x + Math.cos(ang) * d, py = y + Math.sin(ang) * d;
+        const rr = cs0 * 0.26 * Math.sin(st * Math.PI) + cs0 * 0.05;
+        ctx.save();
+        ctx.globalAlpha = 1 - Math.max(0, (p - 0.5) / 0.12);
+        ctx.translate(px, py);
+        ctx.rotate(st * 2 + k);
+        ctx.fillStyle = "rgba(255, 222, 96, 0.95)";
+        ctx.strokeStyle = "rgba(176, 108, 14, 0.9)";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let j = 0; j < 8; j++) {
+          const a2 = (Math.PI / 4) * j;
+          const r2 = j % 2 === 0 ? rr : rr * 0.4;
+          const qx = Math.cos(a2) * r2, qy = Math.sin(a2) * r2;
+          if (j === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
+        }
+        ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+      // 4) 새로 완성된 3매치 반짝임 (미리보기: fx.matchCells)
+      if (fx.matchCells && p > 0.64) {
+        const q = Math.min(1, (p - 0.64) / 0.12);
+        const pulse = 0.55 + 0.45 * Math.sin((p - 0.64) * 36);
+        for (let i = 0; i < fx.matchCells.length; i++) {
+          const rr = fx.matchCells[i][0], cc = fx.matchCells[i][1];
+          const c1 = cellCenter(rr, cc);
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, q * 1.6);
+          ctx.strokeStyle = "rgba(255, 208, 60, 0.98)";
+          ctx.lineWidth = Math.max(2.6, cs0 * 0.1);
+          drawRoundRect(ctx, c1.x - cs0 * 0.46, c1.y - cs0 * 0.46, cs0 * 0.92, cs0 * 0.92, cs0 * 0.2);
+          ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 246, 190, " + (0.9 * (1 - q)) + ")";
+          ctx.lineWidth = Math.max(2, cs0 * 0.06);
+          ctx.beginPath(); ctx.arc(c1.x, c1.y, cs0 * (0.3 + q * 0.34), 0, Math.PI * 2); ctx.stroke();
+          star4(c1.x - cs0 * 0.28, c1.y - cs0 * 0.28, cs0 * 0.16 * (0.6 + pulse * 0.4), "rgba(255, 252, 224, 0.98)");
+          star4(c1.x + cs0 * 0.34, c1.y - cs0 * 0.2, cs0 * 0.11 * (0.5 + pulse * 0.5), "rgba(255, 236, 150, 0.98)");
+          star4(c1.x + cs0 * 0.2, c1.y + cs0 * 0.36, cs0 * 0.12 * (0.6 + pulse * 0.4), "rgba(255, 252, 224, 0.95)");
+          ctx.restore();
+        }
+        const my = fx.matchCells.length ? cellCenter(fx.matchCells[0][0], fx.matchCells[0][1]) : { x: x, y: y };
+        const la = Math.min(1, (p - 0.64) / 0.08);
+        const topY = my.y - cs0 * 0.98;
+        ctx.save();
+        ctx.globalAlpha = la;
+        ctx.font = "400 " + Math.round(cs0 * 0.42) + "px " + UI_FONT;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        const txt = "3매치 완성!";
+        const tw = ctx.measureText(txt).width + cs0 * 0.6;
+        drawRoundRect(ctx, x - tw / 2, topY - cs0 * 0.24, tw, cs0 * 0.48, cs0 * 0.24);
+        ctx.fillStyle = "rgba(58, 30, 6, 0.9)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255, 214, 92, 0.98)"; ctx.lineWidth = Math.max(1.8, cs0 * 0.04); ctx.stroke();
+        ctx.fillStyle = "#ffe98a"; ctx.fillText(txt, x, topY + 1);
+        ctx.restore();
+      }
+      ctx.restore();
+    }
+
     // ===== v8.5: 12지신 시그니처 스킬 이펙트 (단순 빛줄기 → 동물 콘셉트 파티클·궤적) =====
     function drawSkillFx(now) {
       if (!skillFx.length) return;
@@ -4244,56 +4977,9 @@
         ctx.lineCap = "round";
         ctx.lineJoin = "round";
         if (fx.kind === "nibble" && fx.pts) {
-          // 쥐 · 찍찍 갉아먹기: 찍찍 달려가며 한 칸씩 이빨로 물어뜯는 연쇄 잔상
-          const all = [fx.from, ...fx.pts];
-          const n = all.length - 1;
-          for (let k = 1; k <= n; k++) {
-            const tk = Math.max(0, Math.min(1, (p - (k - 1) * 0.085) / 0.2));
-            if (tk <= 0) continue;
-            const a = all[k - 1], b = all[k];
-            // 이동 궤적: 빛줄기 대신 끊어진 푸른 점선 스트릭
-            for (let s = 0; s < 4; s++) {
-              const t0 = s / 4, t1 = Math.min(1, t0 + 0.12);
-              ctx.strokeStyle = `rgba(106, 181, 224, ${0.75 * tk})`;
-              ctx.lineWidth = Math.max(2, cs * 0.07);
-              ctx.beginPath();
-              ctx.moveTo(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0);
-              ctx.lineTo(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1);
-              ctx.stroke();
-            }
-            // 물어뜯은 자리: 이빨 초승달 두 개가 딱 닫히는 스탬프
-            const bite = Math.min(1, tk * 1.4);
-            const rr = cs * (0.28 + 0.08 * bite);
-            ctx.save();
-            ctx.translate(b.x, b.y);
-            ctx.rotate(k * 0.9);
-            ctx.fillStyle = "rgba(255, 248, 226, 0.96)";
-            ctx.strokeStyle = "rgba(74, 120, 156, 0.95)";
-            ctx.lineWidth = Math.max(1.6, cs * 0.045);
-            for (const dir of [-1, 1]) {
-              ctx.beginPath();
-              ctx.arc(dir * rr * 0.34, 0, rr * 0.5, dir > 0 ? Math.PI * 0.5 : -Math.PI * 0.5, dir > 0 ? Math.PI * 1.5 : Math.PI * 0.5);
-              ctx.closePath();
-              ctx.fill(); ctx.stroke();
-            }
-            ctx.restore();
-            // 부스러기 튀김
-            for (let q = 0; q < 3; q++) {
-              const ang = k * 1.7 + q * 2.1;
-              const d = rr * (0.5 + tk * 1.1);
-              ctx.fillStyle = `rgba(255, 206, 108, ${0.9 * (1 - tk * 0.5)})`;
-              ctx.beginPath(); ctx.arc(b.x + Math.cos(ang) * d, b.y + Math.sin(ang) * d + tk * 5, Math.max(1.5, cs * 0.045), 0, Math.PI * 2); ctx.fill();
-            }
-          }
-          // 시작점: 쥐 발톱 스크래치 3줄
-          ctx.strokeStyle = `rgba(106, 181, 224, ${0.9 * (1 - p)})`;
-          ctx.lineWidth = Math.max(2, cs * 0.055);
-          for (let s = -1; s <= 1; s++) {
-            ctx.beginPath();
-            ctx.moveTo(fx.from.x + s * cs * 0.12 - cs * 0.1, fx.from.y - cs * 0.2);
-            ctx.lineTo(fx.from.x + s * cs * 0.12 + cs * 0.06, fx.from.y + cs * 0.2);
-            ctx.stroke();
-          }
+          // v8.8: 쥐 · 찍찍 갉아먹기 — 순차 이동·과녁 링·이빨 스탬프·얼음 깨짐 (drawNibbleFx)
+          ctx.globalAlpha = 1;
+          drawNibbleFx(fx, p, fade, cs);
         } else if (fx.kind === "shift") {
           // 소 · 황소 줄밀기 (v8.7): 지진 균열 대신 — 밀려나는 행/열 방향으로 돌진하는 황금·흙빛 바람 궤적 + 방향 화살표 + 양옆 흙먼지
           const isRow = fx.axis === "row";
@@ -4685,85 +5371,13 @@
             ctx.beginPath(); ctx.arc(pt.x + cs * 0.18, pt.y + cs * 0.2, cs * 0.12 * st, 0, Math.PI * 2); ctx.arc(pt.x - cs * 0.16, pt.y + cs * 0.24, cs * 0.095 * st, 0, Math.PI * 2); ctx.fill();
           }
         } else if (fx.kind === "sheep") {
-          // 양 · 폭신 점프: 구름 솜사탕 회오리 + 반짝 정화 가루
-          const c0 = cellCenter(3.5, 3.5);
-          for (let k = 0; k < 7; k++) {
-            const ang = k * (Math.PI * 2 / 7) + p * 5.5;
-            const rad = cs * (0.5 + (k % 3) * 0.45) * (0.6 + grow * 0.6);
-            const cx2 = c0.x + Math.cos(ang) * rad, cy2 = c0.y + Math.sin(ang) * rad * 0.7 - grow * cs * 0.35;
-            const rr = cs * (0.2 - (k % 2) * 0.04) * (1 - p * 0.35);
-            ctx.fillStyle = "rgba(255, 252, 242, 0.85)";
-            ctx.strokeStyle = "rgba(240, 154, 184, 0.75)";
-            ctx.lineWidth = 1.8;
-            ctx.beginPath();
-            ctx.arc(cx2 - rr * 0.5, cy2, rr * 0.72, 0, Math.PI * 2);
-            ctx.arc(cx2 + rr * 0.5, cy2, rr * 0.72, 0, Math.PI * 2);
-            ctx.arc(cx2, cy2 - rr * 0.42, rr * 0.8, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-          }
-          for (const pt of fx.pts) {
-            const rr = cs * 0.24 * (0.5 + grow * 0.6);
-            ctx.fillStyle = "rgba(255, 253, 244, 0.88)";
-            ctx.strokeStyle = "rgba(240, 154, 184, 0.85)";
-            ctx.lineWidth = 2;
-            ctx.beginPath();
-            ctx.arc(pt.x - rr * 0.35, pt.y, rr * 0.72, 0, Math.PI * 2);
-            ctx.arc(pt.x + rr * 0.35, pt.y, rr * 0.72, 0, Math.PI * 2);
-            ctx.arc(pt.x, pt.y - rr * 0.3, rr * 0.8, 0, Math.PI * 2);
-            ctx.fill(); ctx.stroke();
-            const tw = 0.5 + 0.5 * Math.sin(p * 18 + pt.x);
-            ctx.strokeStyle = `rgba(255, 208, 108, ${0.9 * (1 - p * 0.4) * tw})`;
-            ctx.lineWidth = 2;
-            const s = cs * 0.11 * (0.6 + tw * 0.5);
-            ctx.beginPath();
-            ctx.moveTo(pt.x, pt.y - cs * 0.3 - s); ctx.lineTo(pt.x, pt.y - cs * 0.3 + s);
-            ctx.moveTo(pt.x - s, pt.y - cs * 0.3); ctx.lineTo(pt.x + s, pt.y - cs * 0.3);
-            ctx.stroke();
-          }
+          // v8.8: 양 · 폭신 점프 — 포물선 점프 궤적·구름 발판·통통통 5회·퐁! 퍼프·피버 황금 배지 (drawSheepFx)
+          ctx.globalAlpha = 1;
+          drawSheepFx(fx, p, fade, cs);
         } else if (fx.kind === "monkey") {
-          // 원숭이 · 요술 뒤섞기: 빙글빙글 휘두르는 황금 여의봉 + 연쇄 별 폭발
-          const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
-          ctx.save();
-          ctx.translate(x, y);
-          ctx.rotate(p * Math.PI * 4.4);
-          ctx.strokeStyle = "#c47a0c";
-          ctx.lineWidth = Math.max(5, cs0 * 0.16);
-          ctx.beginPath(); ctx.moveTo(-cs0 * 1.15, 0); ctx.lineTo(cs0 * 1.15, 0); ctx.stroke();
-          ctx.strokeStyle = "#ffd75e";
-          ctx.lineWidth = Math.max(3, cs0 * 0.09);
-          ctx.beginPath(); ctx.moveTo(-cs0 * 1.05, 0); ctx.lineTo(cs0 * 1.05, 0); ctx.stroke();
-          ctx.strokeStyle = "#c8261c";
-          ctx.lineWidth = Math.max(5, cs0 * 0.17);
-          ctx.beginPath(); ctx.moveTo(-cs0 * 1.2, 0); ctx.lineTo(-cs0 * 1.02, 0); ctx.moveTo(cs0 * 1.2, 0); ctx.lineTo(cs0 * 1.02, 0); ctx.stroke();
-          ctx.restore();
-          for (let k = 0; k < 8; k++) {
-            const st = Math.max(0, Math.min(1, (p - k * 0.07) / 0.24));
-            if (st <= 0) continue;
-            const ang = k * (Math.PI * 2 / 8) + 0.4;
-            const d = cs0 * 1.28 * Math.min(1, st * 2.4);
-            const px = x + Math.cos(ang) * d, py = y + Math.sin(ang) * d;
-            const rr = cs0 * 0.26 * Math.sin(st * Math.PI) + cs0 * 0.05;
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(st * 2 + k);
-            ctx.fillStyle = "rgba(255, 222, 96, 0.95)";
-            ctx.strokeStyle = "rgba(176, 108, 14, 0.9)";
-            ctx.lineWidth = 1.6;
-            ctx.beginPath();
-            for (let j = 0; j < 8; j++) {
-              const a2 = (Math.PI / 4) * j;
-              const r2 = j % 2 === 0 ? rr : rr * 0.4;
-              const qx = Math.cos(a2) * r2, qy = Math.sin(a2) * r2;
-              if (j === 0) ctx.moveTo(qx, qy); else ctx.lineTo(qx, qy);
-            }
-            ctx.closePath(); ctx.fill(); ctx.stroke();
-            ctx.restore();
-          }
-          for (let k = 0; k < 5; k++) {
-            const ang = k * 1.26 + p * 4;
-            ctx.fillStyle = "rgba(255, 236, 150, 0.9)";
-            ctx.beginPath(); ctx.arc(x + Math.cos(ang) * cs0 * (0.5 + p * 1.1), y + Math.sin(ang) * cs0 * (0.5 + p * 1.1), Math.max(1.6, cs0 * 0.05), 0, Math.PI * 2); ctx.fill();
-          }
+          // v8.8: 원숭이 · 요술 뒤섞기 — 주변 8칸 금빛 하이라이트 + 회전 스와프 + 3매치 반짝임 (drawMonkeyFx)
+          ctx.globalAlpha = 1;
+          drawMonkeyFx(fx, p, fade, cs);
         } else if (fx.kind === "rooster") {
           // 닭 · 새벽 울음: 떠오르는 붉은 해 + 부챗살 섬광 + 흩날리는 깃털
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -4851,6 +5465,10 @@
             ctx.fillStyle = "rgba(255, 236, 150, 0.9)";
             ctx.beginPath(); ctx.arc(x + Math.cos(a2) * d, y + Math.sin(a2) * d * 0.85, Math.max(1.5, cs0 * 0.045), 0, Math.PI * 2); ctx.fill();
           }
+        } else if (fx.kind === "treasure") {
+          // v8.8: 개 · 보물 파기 — 찾은 보물 아이콘+이름 배지를 보드 중앙 위쪽에 크게 공개
+          ctx.globalAlpha = 1;
+          drawTreasureReveal(fx, p, fade);
         } else if (fx.kind === "pig") {
           // 돼지 · 황금 복돼지: 엽전·금화가 쏟아지고 복주머니가 통통 튄다
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -5198,8 +5816,8 @@
             meta.priorityCount = prio.length; meta.picked = targets.length;
             lastFusion.targets = snap(targets);
             const start = cellCenter(ar, ac);
-            pushSkillFx({ kind: "nibble", dur: 620, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
-            await swait(260);
+            pushSkillFx({ kind: "nibble", dur: nibbleFxDur(targets.length), from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }), ice: targets.map(p => { const t = grid[p.r][p.c]; return !!(t && (t.ice > 0 || t.special)); }) });
+            await swait(nibbleHitMs(targets.length));
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
           } else if (T === 1) {
@@ -5305,12 +5923,11 @@
             shuffleArr(all);
             const targets = all.slice(0, 14);
             lastFusion.targets = snap(targets);
-            pushSkillFx({ kind: "sheep", dur: 680, pts: targets.map(p => cellCenter(p.r, p.c)) });
+            pushSkillFx({ kind: "sheep", dur: sheepFxDur(targets.length), from: cellCenter(ar, ac), pts: targets.map(p => cellCenter(p.r, p.c)), badge: "피버 +60!" });
             const gBefore = feverGauge, fBefore = feverActive;
             addFeverGauge(60);
             meta.gaugeBefore = gBefore; meta.gaugeAfter = feverGauge; meta.feverBefore = fBefore; meta.feverAfter = feverActive; meta.added = 60; meta.picked = targets.length;
-            spawnFloat(ar, ac, "피버 +60!", true, "#e0410f");
-            await swait(260);
+            await swait(sheepHitMs(targets.length));
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
           } else if (T === 8) {
@@ -5401,8 +6018,9 @@
             for (const p of raw) { const k = p.r + "," + p.c; if (!seen.has(k)) { seen.add(k); targets.push(p); } }
             meta.picks = ["row", "col", "box"]; meta.total = targets.length;
             lastFusion.targets = snap(targets);
-            pushSkillFx({ kind: "dog", dur: 680, r: ar, c: ac });
-            await swait(240);
+            pushSkillFx({ kind: "treasure", dur: TREASURE_MS, picks: ["row", "col", "box"], r: ar, c: ac });
+            pushSkillFx({ kind: "dog", dur: DOG_FX_MS, r: ar, c: ac });
+            await swait(dogHitMs());
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
           } else if (T === 11) {
@@ -5457,8 +6075,8 @@
             meta.priorityCount = prio.length; meta.picked = targets.length;
             lastFusion.targets = snap(targets);
             const start = cellCenter(ar, ac);
-            pushSkillFx({ kind: "nibble", dur: 600, from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }) });
-            await swait(240);
+            pushSkillFx({ kind: "nibble", dur: nibbleFxDur(targets.length), from: { x: start.x, y: start.y }, pts: targets.map(p => { const q = cellCenter(p.r, p.c); return { x: q.x, y: q.y }; }), ice: targets.map(p => { const t = grid[p.r][p.c]; return !!(t && (t.ice > 0 || t.special)); }) });
+            await swait(nibbleHitMs(targets.length));
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
             const rShift = bestShiftFor("row", ar), cShift = bestShiftFor("col", ac);
@@ -5497,10 +6115,11 @@
             for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) if (Math.abs(dr) + Math.abs(dc) <= 2) pushT(ar + dr, ac + dc);
             meta.movesAdded = 3; meta.picks = ["row", "col", "box"]; meta.total = targets.length;
             lastFusion.targets = snap(targets);
-            pushSkillFx({ kind: "dog", dur: 680, r: ar, c: ac });
+            pushSkillFx({ kind: "treasure", dur: TREASURE_MS, picks: ["row", "col", "box"], r: ar, c: ac });
+            pushSkillFx({ kind: "dog", dur: DOG_FX_MS, r: ar, c: ac });
             pushSkillFx({ kind: "pig", dur: 680, r: ar, c: ac });
             spawnFloat(ar, ac, "이동 +3!", true, "#b8860b");
-            await swait(260);
+            await swait(dogHitMs());
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
           } else if (key === "5-9") {
@@ -6162,7 +6781,6 @@
 
     // v8.7: '플레이'를 누르면 곹장 게임 보드 대신 관문 목록(선택) 화면을 먼저 연다
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
-    document.getElementById("introStageBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
       "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 직접 등장해 시그니처 이펙트를 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
@@ -6252,9 +6870,33 @@
     //   실제 캔버스 드로잉 함수(drawSkillCutin/drawSkillFx/drawSkillPopup)에 미리보기 캔버스 컨텍스트를 잠시 바꿔 끼워 그대로 재사용한다.
     //   본편의 grid·score·moves·hearts·save는 전혀 건드리지 않는다.
     const PREVIEW_BOARD = 288;
+    // v8.8: 미리보기 캡션 단계별 문구 — ① 컷인 등장 → ② 핵심 효과 한 줄 요약 → ③ 완료
+    const PV_EFFECT_SUMMARY = [
+      "얼음·방해칸 우선! 6칸을 순서대로 갉아먹어요!",
+      "한 줄을 1~2칸 밀어 매치가 나게 만들어요!",
+      "대각선 3줄을 짝짝짝! 한 번에 할퀴어 지워요!",
+      "가로 1줄 + 세로 1줄, 십자 전체를 터뜨려요!",
+      "하늘에서 내려와 3×3 9칸을 강하게 폭파해요!",
+      "가로·세로·대각선 중 1줄 전체를 지워요!",
+      "한 줄을 질주! 지나간 칸을 한 동물로 통일해요!",
+      "폴짝폴짝 5번 뛰며 8칸 삭제 + 피버 +45!",
+      "주변 8칸 위치를 뒤섞어 3매치를 만들어요!",
+      "가장 많은 동물 1종 전체 삭제 + 얼음 약화!",
+      "보물 2개를 파서 가로·세로·회오리를 동시 발동!",
+      "남은 이동 +2! 주변 십자 5칸을 황금 2배로 폭발!"
+    ];
+    const PV_NIBBLE_TARGETS = [[1, 1], [1, 3], [2, 5], [5, 2], [6, 4], [5, 6]];
+    const PV_SHEEP_TARGETS = [[0, 1], [1, 5], [2, 2], [3, 6], [4, 0], [5, 4], [6, 7], [7, 2]];
+    const PV_DOG_PICKS = ["row", "col"];
+    function pvDogCells() {
+      const cells = [];
+      for (let i = 0; i < SIZE; i++) { cells.push([3, i]); cells.push([i, 4]); }
+      return cells;
+    }
     const pv = {
       open: false, type: -1, canvas: null, pctx: null, raf: 0, t0: 0, phase: 0, finished: false,
-      demo: [], fxDur: 0, pinned: null, shift: null, react: null, reactAt: 0,
+      demo: [], fxDur: 0, pinned: null, shift: null, react: null, reactAt: 0, reactAtMap: null,
+      monkeyPlan: null, captionPhase: 0,
       mainCtx: null, mainBoardPx: 0, savedFx: null, savedPopup: null, savedCutin: null, savedFusionBanner: null,
       replayCount: 0, caption: ""
     };
@@ -6262,9 +6904,11 @@
       const el = document.getElementById("pvCaption");
       if (!el) return;
       const sk = skillsOf(pv.type);
-      el.textContent = phase === 1
-        ? `1단계 · ${sk.animal} 얼굴 컷인 + 한지 금박 스킬명 배너`
-        : `2단계 · 맑은 데모 보드 위 ${sk.name} 시그니처 이펙트 (본편과 동일)`;
+      pv.captionPhase = phase;
+      if (phase === 1) el.textContent = `① 컷인 등장 · ${sk.animal} 얼굴 + 한지 금박 스킬명 배너`;
+      else if (phase === 2) el.textContent = `② 핵심 효과 · ${PV_EFFECT_SUMMARY[pv.type] || sk.desc}`;
+      else el.textContent = `③ 완료 · ${sk.name} 연출 끝! ▶ 다시 보기로 또 볼 수 있어요`;
+      el.className = "pv-caption p" + phase;
       pv.caption = el.textContent;
     }
     function pvBuildDemo() {
@@ -6290,8 +6934,8 @@
       const cC = (r, c) => cellCenter(r, c);
       const list = [];
       if (type === 0) {
-        const targets = [[1, 1], [1, 3], [2, 5], [5, 2], [6, 4], [5, 6]];
-        list.push({ kind: "nibble", dur: 560, from: cC(3, 3), pts: targets.map(([r, c]) => cC(r, c)) });
+        // v8.8: 6칸 중 2칸([1,1]·[5,2])을 얼음칸으로 표시 → '얼음 우선 갉아먹기'까지 보여준다
+        list.push({ kind: "nibble", dur: nibbleFxDur(PV_NIBBLE_TARGETS.length), from: cC(3, 3), pts: PV_NIBBLE_TARGETS.map(([r, c]) => cC(r, c)), ice: [1, 0, 0, 1, 0, 0] });
       } else if (type === 1) {
         list.push({ kind: "shift", dur: 580, axis: "row", idx: 3, dir: 1, amt: 1 });
       } else if (type === 2) {
@@ -6313,14 +6957,15 @@
       } else if (type === 6) {
         list.push({ kind: "horse", dur: 600, useRow: true, r: 3, c: 3 });
       } else if (type === 7) {
-        const pts = [[0, 1], [1, 5], [2, 2], [3, 6], [4, 0], [5, 4], [6, 7], [7, 2]].map(([r, c]) => cC(r, c));
-        list.push({ kind: "sheep", dur: 620, pts });
+        list.push({ kind: "sheep", dur: sheepFxDur(PV_SHEEP_TARGETS.length), from: cC(3, 4), pts: PV_SHEEP_TARGETS.map(([r, c]) => cC(r, c)), badge: "피버 +45!" });
       } else if (type === 8) {
-        list.push({ kind: "monkey", dur: 600, r: 3, c: 4 });
+        list.push({ kind: "monkey", dur: MONKEY_PV_MS, r: 3, c: 4 });
       } else if (type === 9) {
         list.push({ kind: "rooster", dur: 640, r: 4, c: 4 });
       } else if (type === 10) {
-        list.push({ kind: "dog", dur: 600, r: 3, c: 4 });
+        // v8.8: 보물 공개 배지(가로 한 줄 + 세로 한 줄)를 먼저 띄우고 → 보물 파기 이펙트
+        list.push({ kind: "treasure", dur: TREASURE_MS, picks: PV_DOG_PICKS.slice(), r: 3, c: 4 });
+        list.push({ kind: "dog", dur: DOG_FX_MS, r: 3, c: 4 });
       } else if (type === 11) {
         list.push({ kind: "pig", dur: 640, r: 3, c: 4 });
       }
@@ -6330,17 +6975,58 @@
     function pvReactionFor(type) {
       const set = new Set();
       const add = (r, c) => { if (r >= 0 && r < SIZE && c >= 0 && c < SIZE) set.add(r + "," + c); };
-      if (type === 0) [[1, 1], [1, 3], [2, 5], [5, 2], [6, 4], [5, 6]].forEach(([r, c]) => add(r, c));
+      if (type === 0) PV_NIBBLE_TARGETS.forEach(([r, c]) => add(r, c));
       else if (type === 2) { for (const d of [-2, -1, 0]) for (let r = 0; r < SIZE; r++) add(r, r - d); }
       else if (type === 3) { for (let i = 0; i < SIZE; i++) { add(3, i); add(i, 3); } }
       else if (type === 4) { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) add(3 + dr, 4 + dc); }
       else if (type === 5 || type === 6) { for (let c = 0; c < SIZE; c++) add(3, c); }
-      else if (type === 7) [[0, 1], [1, 5], [2, 2], [3, 6], [4, 0], [5, 4], [6, 7], [7, 2]].forEach(([r, c]) => add(r, c));
-      else if (type === 8) { for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) add(3 + dr, 4 + dc); }
+      else if (type === 7) PV_SHEEP_TARGETS.forEach(([r, c]) => add(r, c));
+      // v8.8: 원숭이는 타일이 사라지지 않고 8칸이 회전 스왑된다
+      else if (type === 8) { /* no disappear */ }
       else if (type === 9) { for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if ((r + c) % 3 === 0) add(r, c); }
-      else if (type === 10) { for (let i = 0; i < SIZE; i++) { add(3, i); add(i, 4); } }
+      else if (type === 10) pvDogCells().forEach(([r, c]) => add(r, c));
       else if (type === 11) { add(3, 4); add(2, 4); add(4, 4); add(3, 3); add(3, 5); }
       return set;
+    }
+    // v8.8: 타겟 칸이 연출과 같은 박자에 사라지도록 칸별 팝 시각(Phase 2 경과 ms)을 계산
+    function pvBuildReactionSchedule(type, fxList, pm) {
+      const map = new Map();
+      const def = 210 * pm;
+      if (type === 0) {
+        const fx = fxList.find(f => f.kind === "nibble");
+        if (fx) PV_NIBBLE_TARGETS.forEach(([r, c], k) => map.set(r + "," + c, fx.dur * nibbleArriveP(k, PV_NIBBLE_TARGETS.length)));
+      } else if (type === 7) {
+        const fx = fxList.find(f => f.kind === "sheep");
+        if (fx) PV_SHEEP_TARGETS.forEach(([r, c], j) => map.set(r + "," + c, fx.dur * sheepPopP(j, PV_SHEEP_TARGETS.length)));
+      } else if (type === 10) {
+        const fx = fxList.find(f => f.kind === "treasure");
+        if (fx) pvDogCells().forEach(([r, c]) => map.set(r + "," + c, fx.dur * 0.88));
+      } else if (type !== 8) {
+        for (const key of pvReactionFor(type)) map.set(key, def);
+      }
+      return map;
+    }
+    // v8.8: 원숭이 미리보기 — 주변 8칸(시계방향 링) 타일이 빙글빙글 자리를 바꿔 윗줄 3칸이 같은 동물(3매치)로 완성된다
+    function pvBuildMonkeyPlan() {
+      const ring = [[2, 3], [2, 4], [2, 5], [3, 5], [4, 5], [4, 4], [4, 3], [3, 3]];
+      const T = ring.map(([r, c]) => pv.demo[r][c].type);
+      const counts = {};
+      T.forEach(t => { counts[t] = (counts[t] || 0) + 1; });
+      let X = T[0], best = 0;
+      for (const t of T) if (counts[t] > best) { best = counts[t]; X = t; }
+      const same = [];
+      T.forEach((t, i) => { if (t === X) same.push(i); });
+      const chosen = same.slice(0, 3);
+      const remaining = [];
+      for (let i = 0; i < 8; i++) if (chosen.indexOf(i) < 0) remaining.push(i);
+      while (chosen.length < 3) chosen.push(remaining.shift());
+      const srcOfDest = chosen.concat(remaining);
+      const destType = srcOfDest.map((s, d) => (d < 3 ? X : T[s]));
+      const morph = srcOfDest.map((s, d) => destType[d] !== T[s]);
+      return {
+        center: { r: 3, c: 4 }, ring, origType: T, tripleType: X, forced: same.length < 3,
+        srcOfDest, destType, morph, matchCells: [[2, 3], [2, 4], [2, 5]]
+      };
     }
     function pvShiftEase(t) {
       if (t <= 0) return 0;
@@ -6351,25 +7037,82 @@
       if (pv.phase >= 2) return;
       pv.phase = 2;
       const type = pv.type;
-      const p2t0 = pv.t0 + CUTIN_MS * skillTimingMult;
+      const pm = pvScale();
+      const p2t0 = pv.t0 + CUTIN_MS * pm;
       skillCutin = null;
       skillPopup = null;
       showSkillPopup(type, "", { mini: true });
-      if (skillPopup) skillPopup.t0 = p2t0;
+      if (skillPopup) { skillPopup.t0 = p2t0; skillPopup.dur = Math.round(420 * pm); }
       skillFx = [];
       pv.fxDur = 0;
       for (const f of pvFxListFor(type)) {
         const fx = Object.assign({}, f);
         fx.t0 = p2t0;
-        fx.dur = (fx.dur || 560) * skillTimingMult;
+        fx.dur = (fx.dur || 560) * pm;   // v8.8: 미리보기는 0.6배 속도(×1/0.6)로 길게
+        if (fx.kind === "monkey" && type === 8) {
+          pv.monkeyPlan = pvBuildMonkeyPlan();
+          fx.matchCells = pv.monkeyPlan.matchCells.map(c => c.slice());
+        }
         skillFx.push(fx);
         pv.fxDur = Math.max(pv.fxDur, fx.dur);
       }
-      pv.shift = type === 1 ? { at: 150 * skillTimingMult, dur: Math.max(120, 230 * skillTimingMult) } : null;
+      pv.shift = type === 1 ? { at: 150 * pm, dur: Math.max(120, 230 * pm) } : null;
       pv.react = pvReactionFor(type);
-      pv.reactAt = 210 * skillTimingMult;
+      pv.reactAt = 210 * pm;
+      pv.reactAtMap = pvBuildReactionSchedule(type, skillFx, pm);
       pvSetCaption(2);
       try { sfxSkill(type); } catch (e) {}
+    }
+    function pvDemoTile(cx, cy, type, alpha, sc, rot) {
+      const cs = cellPx();
+      const size = cs * 0.94 * sc;
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.translate(cx, cy);
+      if (rot) ctx.rotate(rot);
+      ctx.fillStyle = "rgba(92, 60, 24, 0.18)";
+      ctx.beginPath(); ctx.ellipse(0, cs * 0.34, cs * 0.29, cs * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+      if (spriteReady[type]) ctx.drawImage(sprites[type], -size / 2, -size / 2, size, size);
+      else { ctx.fillStyle = ZODIAC_COLORS[type] || "#999"; ctx.beginPath(); ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2); ctx.fill(); }
+      ctx.restore();
+    }
+    // v8.8: 원숭이 미리보기 보드 — 8칸 테두리 타일이 링을 따라 빙글빙글 돌며 자리를 바꾼다
+    function pvDrawMonkeyBoard(now, el2, cs) {
+      const plan = pv.monkeyPlan;
+      const mfx = skillFx.find(f => f.kind === "monkey");
+      const mp = mfx ? Math.max(0, Math.min(1, (now - mfx.t0) / mfx.dur)) : 1;
+      const sw = Math.max(0, Math.min(1, (mp - 0.16) / 0.46));
+      const se = sw < 0.5 ? 4 * sw * sw * sw : 1 - Math.pow(-2 * sw + 2, 3) / 2; // easeInOutCubic
+      const ring = plan.ring;
+      const ringSet = new Set(ring.map(([r, c]) => r + "," + c));
+      const ringPos = (f) => {
+        f = ((f % 8) + 8) % 8;
+        const i0 = Math.floor(f), t = f - i0, i1 = (i0 + 1) % 8;
+        const p0 = ring[i0], p1 = ring[i1];
+        return { dr: p0[0] + (p1[0] - p0[0]) * t - 3, dc: p0[1] + (p1[1] - p0[1]) * t - 4 };
+      };
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        if (ringSet.has(r + "," + c)) continue;
+        const t = pv.demo[r] && pv.demo[r][c];
+        if (!t) continue;
+        pvDemoTile(PAD + (c + 0.5) * cs, PAD + (r + 0.5) * cs, t.type, 1, 1, 0);
+      }
+      for (let d = 0; d < 8; d++) {
+        const s = plan.srcOfDest[d];
+        const srcType = plan.origType[s];
+        const type = se > 0.92 ? plan.destType[d] : srcType;
+        const delta = ((d - s) % 8 + 8) % 8;
+        const f = (s + delta * se) % 8;
+        const pos = ringPos(f);
+        const bulge = Math.sin(Math.PI * se) * 0.12;
+        const norm = Math.hypot(pos.dr, pos.dc) || 1;
+        const dc2 = pos.dc + (pos.dc / norm) * bulge;
+        const dr2 = pos.dr + (pos.dr / norm) * bulge;
+        const cx = PAD + (4 + dc2 + 0.5) * cs, cy = PAD + (3 + dr2 + 0.5) * cs;
+        const sc = 1 + 0.12 * Math.sin(Math.PI * se);
+        const rot = se * Math.PI * 2;
+        pvDemoTile(cx, cy, type, 1, sc, rot);
+      }
     }
     function pvDrawBoard(now, el) {
       const cs = cellPx();
@@ -6379,9 +7122,16 @@
         drawRoundRect(ctx, x + 1.2, y + 1.2, cs - 2.4, cs - 2.4, 7);
         ctx.fill();
       }
-      const el2 = el - CUTIN_MS * skillTimingMult; // Phase 2 경과(ms)
+      const pm = pvScale();
+      const el2 = el - CUTIN_MS * pm; // Phase 2 경과(ms)
+      if (pv.phase === 2 && pv.type === 8 && pv.monkeyPlan) {
+        pvDrawMonkeyBoard(now, el2, cs);
+        return;
+      }
       let shiftE = 0;
       if (pv.shift && pv.phase === 2) shiftE = pvShiftEase((el2 - pv.shift.at) / pv.shift.dur);
+      const reactDur = 300 * pm;
+      const reactAt = (key) => (pv.reactAtMap && pv.reactAtMap.has(key)) ? pv.reactAtMap.get(key) : (pv.reactAt || 0);
       for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
         const t = pv.demo[r] && pv.demo[r][c];
         if (!t) continue;
@@ -6393,8 +7143,9 @@
           ry = 3;
         }
         let alpha = 1, sc = 1;
-        if (pv.react && pv.phase === 2 && pv.react.has(r + "," + c)) {
-          const q = Math.max(0, Math.min(1, (el2 - pv.reactAt) / 280));
+        const key = r + "," + c;
+        if (pv.react && pv.react.has(key) && pv.phase === 2) {
+          const q = Math.max(0, Math.min(1, (el2 - reactAt(key)) / reactDur));
           alpha = 1 - q; sc = 1 + 0.22 * q;
           if (alpha <= 0.02) continue;
         }
@@ -6406,13 +7157,25 @@
         ctx.beginPath(); ctx.ellipse(cx, cy + cs * 0.34, cs * 0.29, cs * 0.085, 0, 0, Math.PI * 2); ctx.fill();
         if (spriteReady[t.type]) ctx.drawImage(sprites[t.type], cx - size / 2, cy - size / 2, size, size);
         else { ctx.fillStyle = ZODIAC_COLORS[t.type] || "#999"; ctx.beginPath(); ctx.arc(cx, cy, size * 0.36, 0, Math.PI * 2); ctx.fill(); }
+        // v8.8: 쥐 미리보기 얼음칸 표시 (갉아먹기 전까지 서리 덮인 칸)
+        if (t.ice > 0) {
+          drawRoundRect(ctx, cx - size * 0.46, cy - size * 0.46, size * 0.92, size * 0.92, cs * 0.14);
+          ctx.fillStyle = "rgba(176, 226, 255, 0.48)"; ctx.fill();
+          ctx.strokeStyle = "rgba(240, 252, 255, 0.95)"; ctx.lineWidth = Math.max(1.6, cs * 0.045); ctx.stroke();
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)"; ctx.lineWidth = Math.max(1.2, cs * 0.03);
+          ctx.beginPath();
+          ctx.moveTo(cx - size * 0.26, cy - size * 0.1); ctx.lineTo(cx - size * 0.06, cy - size * 0.26);
+          ctx.moveTo(cx + size * 0.05, cy + size * 0.26); ctx.lineTo(cx + size * 0.24, cy + size * 0.08);
+          ctx.stroke();
+        }
         ctx.restore();
       }
     }
     function pvRenderFrame() {
       if (!pv.open) return;
       const now = pv.pinned != null ? pv.pinned : fxNow();
-      const p1 = CUTIN_MS * skillTimingMult;
+      const pm = pvScale();
+      const p1 = CUTIN_MS * pm;
       const el = now - pv.t0;
       ctx.clearRect(0, 0, PREVIEW_BOARD, PREVIEW_BOARD);
       if (el < 0) {
@@ -6427,27 +7190,34 @@
         pvDrawBoard(now, el);
         drawSkillFx(now);
         drawSkillPopup(now);
-        if (!pv.finished && pv.pinned == null && now - pv.t0 > p1 + pv.fxDur + 260) pv.finished = true;
+        if (!pv.finished && pv.pinned == null && now - pv.t0 > p1 + pv.fxDur + 260 * pm) { pv.finished = true; pvSetCaption(3); }
       }
       pv.raf = requestAnimationFrame(pvRenderFrame);
     }
     function pvReplay() {
       if (!pv.open) return false;
+      const pm = pvScale();
       pv.phase = 1; pv.finished = false; pv.pinned = null;
       pv.replayCount++;
       pv.t0 = fxNow() + 70;
-      pv.shift = null; pv.react = null;
+      pv.shift = null; pv.react = null; pv.reactAtMap = null; pv.monkeyPlan = null;
       skillFx = []; skillPopup = null; skillCutin = null;
       pv.demo = pvBuildDemo();
+      // v8.8: 쥐 미리보기 — 타겟 [1,1]·[5,2]를 얼음칸으로 표시 (얼음 우선 갉아먹기 연출용)
+      if (pv.type === 0) {
+        if (pv.demo[1] && pv.demo[1][1]) pv.demo[1][1].ice = 1;
+        if (pv.demo[5] && pv.demo[5][2]) pv.demo[5][2].ice = 1;
+      }
       const sk = skillsOf(pv.type);
+      const p1 = Math.round(CUTIN_MS * pm);
       skillCutin = {
         kind: "single", a: pv.type, b: null, aName: sk.animal, bName: null,
         label: `${sk.animal} · ${sk.name}!`, sub: "", phase: 1,
-        t0: pv.t0, dur: CUTIN_MS * skillTimingMult, phase2Ms: Math.round(SKILL_FX_MS * skillTimingMult),
+        t0: pv.t0, dur: p1, phase2Ms: Math.round(SKILL_FX_MS * pm),
         seed: 1.9, ar: 3.5, ac: 3.5
       };
       showSkillPopup(pv.type, "");
-      if (skillPopup) skillPopup.t0 = pv.t0;
+      if (skillPopup) { skillPopup.t0 = pv.t0; skillPopup.phase1 = p1; skillPopup.dur = Math.round((CUTIN_MS + 360) * pm); }
       pvSetCaption(1);
       try { sfxSkillCutin(pv.type); } catch (e) {}
       return true;
@@ -7039,10 +7809,17 @@
           open: true, type: pv.type, animal: skillsOf(pv.type).animal, name: skillsOf(pv.type).name,
           phase: pv.phase, pinned: pv.pinned != null,
           elapsed: Math.round((pv.pinned != null ? pv.pinned : fxNow()) - pv.t0),
+          phase1Ms: Math.round(CUTIN_MS * pvScale()), fxDur: Math.round(pv.fxDur), speed: PV_SPEED, scale: Number(pvScale().toFixed(3)),
+          finished: pv.finished, captionPhase: pv.captionPhase,
           fx: skillFx.map(f => f.kind), cutin: skillCutin ? skillCutin.kind : null,
-          popup: skillPopup ? skillPopup.title : null, miniPopup: !!(skillPopup && skillPopup.mini),
+          popup: skillPopup ? skillPopup.title : null, popupSub: skillPopup ? (skillPopup.sub || "") : "",
+          miniPopup: !!(skillPopup && skillPopup.mini),
           caption: pv.caption, boardPx: boardSizePx, replayCount: pv.replayCount,
-          shift: pv.shift ? { ...pv.shift } : null
+          shift: pv.shift ? { ...pv.shift } : null,
+          fxInfo: skillFx.map(f => ({ kind: f.kind, dur: Math.round(f.dur), t0: Math.round(f.t0), pts: f.pts ? f.pts.length : 0, pics: f.picks ? f.picks.slice() : null, matchCells: f.matchCells ? f.matchCells.map(c => c.slice()) : null, ice: f.ice ? f.ice.slice() : null, badge: f.badge || null, from: f.from ? { x: Math.round(f.from.x), y: Math.round(f.from.y) } : null })),
+          reactAtMap: pv.reactAtMap ? Array.from(pv.reactAtMap.entries()).reduce((o, kv) => { o[kv[0]] = Math.round(kv[1]); return o; }, {}) : null,
+          monkeyPlan: pv.monkeyPlan ? JSON.parse(JSON.stringify(pv.monkeyPlan)) : null,
+          demo: pv.demo.map(row => row.map(t => ({ type: t.type, ice: t.ice || 0 })))
         } : { open: false, boardPx: boardSizePx }
       }
     };
