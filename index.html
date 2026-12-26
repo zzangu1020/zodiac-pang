@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.8" />
+  <meta name="game-version" content="v8.9" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1370,13 +1370,303 @@
     .m-btn { font-size: 13.5px; letter-spacing: 0.2px; }
     .st-cell { letter-spacing: 0; }
     .stage-tab { font-size: 11px; letter-spacing: 0; }
+    /* =========================================================
+       v8.9: 탈(脫)플래시게임 비주얼 폴리시 4종 + 게임성 3종
+       ========================================================= */
+    /* [A2] UI 버튼 3D 입체 질감 — 상단 inner bevel 하이라이트 + 두툼한 하단 립 + 눌림 */
+    .play-cta, .pill-btn, .dock-btn, .m-btn, .circle-btn, .title-gear-btn,
+    .stage-enter-btn, .stage-back-btn, .heart-pill, .ach-btn, .sk-preview-btn,
+    .pv-x-btn, .stage-tab, .st-cell, .toggle-sw {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .play-cta {
+      background: linear-gradient(180deg, #4be0ac 0%, #1fb588 55%, #12926c 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.62),
+        inset 0 -4px 0 rgba(7, 82, 59, 0.30),
+        0 6px 0 #0b6f52,
+        0 9px 0 rgba(8, 58, 44, 0.26),
+        0 15px 24px rgba(14, 70, 50, 0.36);
+    }
+    .play-cta:active {
+      transform: translateY(3px);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.5),
+        inset 0 -2px 0 rgba(7, 82, 59, 0.3),
+        0 3px 0 #0b6f52,
+        0 5px 10px rgba(14, 70, 50, 0.3);
+    }
+    .pill-btn {
+      background: linear-gradient(180deg, #fffefa 0%, #f6e9d2 100%);
+      border-color: #c39a66;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -2px 0 rgba(160, 120, 70, 0.18),
+        0 4px 0 #a17a48,
+        0 7px 12px rgba(60, 38, 16, 0.18);
+    }
+    .pill-btn:active {
+      transform: translateY(3px);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), 0 1px 0 #a17a48, 0 3px 6px rgba(60, 38, 16, 0.18);
+    }
+    .dock-btn {
+      background: linear-gradient(180deg, #fffefa 0%, #f6e9d2 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -2px 0 rgba(150, 110, 60, 0.18),
+        0 5px 0 #8a6235,
+        0 8px 0 rgba(110, 74, 34, 0.16),
+        0 11px 16px rgba(35, 20, 6, 0.2);
+    }
+    .dock-btn.accent {
+      background: linear-gradient(180deg, #ffec9e 0%, #ffc24d 55%, #f5a92b 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.8),
+        inset 0 -2px 0 rgba(160, 96, 6, 0.22),
+        0 5px 0 #9e5f04,
+        0 8px 0 rgba(130, 78, 4, 0.22),
+        0 11px 16px rgba(35, 20, 6, 0.2);
+    }
+    .dock-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 2px 0 #8a6235, 0 4px 8px rgba(35, 20, 6, 0.2); }
+    .dock-btn.accent:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 2px 0 #9e5f04, 0 4px 8px rgba(35, 20, 6, 0.2); }
+    .m-btn {
+      background: linear-gradient(180deg, #fffefa 0%, #f6e9d2 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.9),
+        inset 0 -2px 0 rgba(150, 110, 60, 0.16),
+        0 4px 0 #8a6235,
+        0 7px 12px rgba(35, 20, 6, 0.16);
+    }
+    .m-btn.primary {
+      background: linear-gradient(180deg, #4be0ac 0%, #1fb588 55%, #12926c 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
+        inset 0 -3px 0 rgba(7, 82, 59, 0.28),
+        0 4px 0 #0a5e43,
+        0 7px 12px rgba(14, 70, 50, 0.22);
+    }
+    .m-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 0 #8a6235, 0 3px 6px rgba(35, 20, 6, 0.16); }
+    .m-btn.primary:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #0a5e43, 0 3px 6px rgba(14, 70, 50, 0.2); }
+    .m-btn.revive:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #82103c, 0 3px 6px rgba(100, 10, 40, 0.2); }
+    .m-btn.adrevive:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #14458a, 0 3px 6px rgba(10, 40, 90, 0.2); }
+    .m-btn.adheart:active { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #7d0e28, 0 3px 6px rgba(100, 10, 30, 0.2); }
+    .circle-btn, .title-gear-btn, .stage-back-btn, .heart-pill {
+      background: linear-gradient(180deg, #fffefa 0%, #f6e9d2 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -2px 0 rgba(150, 110, 60, 0.16),
+        0 4px 0 #8a6235,
+        0 7px 12px rgba(60, 38, 16, 0.18);
+    }
+    .circle-btn:active, .title-gear-btn:active, .stage-back-btn:active, .heart-pill:active {
+      transform: translateY(3px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 0 #8a6235, 0 3px 6px rgba(60, 38, 16, 0.18);
+    }
+    .stage-enter-btn {
+      background: linear-gradient(180deg, #4be0ac 0%, #1fb588 55%, #12926c 100%);
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.6), inset 0 -3px 0 rgba(7, 82, 59, 0.28), 0 4px 0 #0a5e43, 0 6px 10px rgba(14, 70, 50, 0.2);
+    }
+    .stage-enter-btn:active { transform: translateY(3px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 1px 0 #0a5e43, 0 3px 6px rgba(14, 70, 50, 0.2); }
+    .ach-btn { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 3px 0 #8a6235; }
+    .ach-btn.stamp { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 3px 0 #9e5f04; }
+    .ach-btn.equip.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 3px 0 #0a5e43; }
+    .ach-btn:active, .sk-preview-btn:active, .pv-x-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 rgba(110, 74, 34, 0.25); }
+    .st-cell { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 3px 0 rgba(110, 74, 34, 0.2), 0 5px 8px rgba(60, 38, 16, 0.1); }
+    .st-cell:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 1px 0 rgba(110, 74, 34, 0.2); }
+    .stage-tab { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 2px 0 rgba(110, 74, 34, 0.16); }
+    .stage-tab:active { transform: translateY(2px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8), 0 0 0 rgba(110, 74, 34, 0.16); }
+    .stage-tab.on { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 2px 0 #9e5f04; }
+
+    /* [A2] 카드·HUD 패널 — 다층 드롭 섀도우 + 따뜻한 한지 질감(미세 그레인·광택) */
+    .modal-card, .hud-banner {
+      border-color: #b98850;
+      outline: 1.5px solid rgba(255, 248, 232, 0.55);
+      outline-offset: -5px;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 46%),
+        radial-gradient(circle at 86% 92%, rgba(206, 168, 112, 0.22) 0%, rgba(206, 168, 112, 0) 52%),
+        repeating-linear-gradient(0deg, rgba(150, 110, 60, 0.035) 0 1px, transparent 1px 3px),
+        repeating-linear-gradient(90deg, rgba(150, 110, 60, 0.025) 0 1px, transparent 1px 4px),
+        linear-gradient(180deg, #fffdf8 0%, #f8eedb 55%, #f2e3c9 100%);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -3px 0 rgba(160, 120, 70, 0.16),
+        0 8px 0 #6f451d,
+        0 12px 0 rgba(90, 58, 26, 0.26),
+        0 26px 46px rgba(25, 14, 4, 0.36),
+        0 4px 10px rgba(60, 38, 16, 0.16);
+    }
+    .hud-banner {
+      border-color: #a56e36;
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -3px 0 rgba(170, 120, 60, 0.2),
+        0 6px 0 #6f451d,
+        0 9px 0 rgba(70, 42, 18, 0.26),
+        0 16px 26px rgba(45, 28, 10, 0.24);
+    }
+    .board-tray {
+      background:
+        radial-gradient(ellipse at 30% 0%, rgba(255, 236, 200, 0.35) 0%, rgba(255, 236, 200, 0) 55%),
+        repeating-linear-gradient(92deg, rgba(70, 40, 10, 0.07) 0 2px, transparent 2px 11px),
+        linear-gradient(180deg, var(--wood-hi) 0%, var(--wood-lo) 100%);
+      box-shadow:
+        inset 0 3px 0 rgba(255, 232, 196, 0.6),
+        inset 0 -3px 0 rgba(60, 32, 8, 0.3),
+        0 8px 0 var(--wood-edge),
+        0 12px 0 rgba(60, 34, 12, 0.25),
+        0 22px 36px rgba(35, 20, 6, 0.34);
+    }
+    .pv-tray {
+      box-shadow: inset 0 2px 0 rgba(255, 232, 196, 0.6), 0 6px 0 var(--wood-edge), 0 10px 0 rgba(60, 34, 12, 0.22), 0 16px 26px rgba(35, 20, 6, 0.3);
+    }
+
+    /* [A3] 살아 있는 배경 — 바람에 흔들리며 회전하는 벚꽃잎 + 골든 햇살 먼지 */
+    .petal {
+      position: absolute; top: -26px; width: 14px; height: 12px;
+      background: none; box-shadow: none; border-radius: 0;
+      animation: petalSway var(--sway, 6s) ease-in-out infinite alternate;
+      will-change: transform; pointer-events: none;
+    }
+    .petal i {
+      display: block; width: 12px; height: 8px;
+      border-radius: 68% 0 68% 0;
+      background: linear-gradient(135deg, #ffe3ec 0%, #ffa9c4 55%, #f27ba4 100%);
+      box-shadow: 0 1px 2px rgba(200, 90, 120, 0.26), inset 0 1px 1px rgba(255, 255, 255, 0.65);
+      animation: petalFall var(--fall, 10s) linear infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform, opacity;
+    }
+    .petal:nth-child(3n) i { border-radius: 50% 0 55% 40%; }
+    .petal:nth-child(3n+1) i { border-radius: 60% 20% 70% 0; background: linear-gradient(135deg, #fff0f5 0%, #ffbdd4 60%, #f78bb0 100%); }
+    @keyframes petalSway {
+      0% { transform: translateX(-16px) rotate(-5deg); }
+      100% { transform: translateX(20px) rotate(6deg); }
+    }
+    @keyframes petalFall {
+      0% { transform: translate3d(0, -10px, 0) rotate3d(1, 0.6, 0.2, 0deg) rotateY(0deg); opacity: 0; }
+      9% { opacity: 0.92; }
+      50% { transform: translate3d(9px, 54vh, 0) rotate3d(1, 0.6, 0.2, 190deg) rotateY(170deg); opacity: 0.85; }
+      100% { transform: translate3d(-10px, 114vh, 0) rotate3d(1, 0.6, 0.2, 430deg) rotateY(360deg); opacity: 0; }
+    }
+    .ambient-dust { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
+    .dust {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 242, 186, 0.95) 0%, rgba(255, 216, 118, 0.55) 40%, rgba(255, 200, 80, 0) 72%);
+      opacity: 0;
+      animation: dustDrift var(--dur, 11s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      will-change: transform, opacity;
+    }
+    @keyframes dustDrift {
+      0% { transform: translate3d(0, 16px, 0) scale(0.72); opacity: 0; }
+      20% { opacity: 0.72; }
+      50% { transform: translate3d(14px, -14px, 0) scale(1.12); opacity: 0.5; }
+      82% { opacity: 0.58; }
+      100% { transform: translate3d(-8px, -38px, 0) scale(0.8); opacity: 0; }
+    }
+
+    /* [A4] 미세 화면 흔들림 (120~180ms) */
+    @keyframes microShake {
+      0% { transform: translate(0, 0); }
+      20% { transform: translate(calc(-2.4px * var(--zp-shk, 1)), calc(1.4px * var(--zp-shk, 1))); }
+      40% { transform: translate(calc(2.2px * var(--zp-shk, 1)), calc(-1.6px * var(--zp-shk, 1))); }
+      60% { transform: translate(calc(-1.6px * var(--zp-shk, 1)), calc(-0.8px * var(--zp-shk, 1))); }
+      80% { transform: translate(calc(1.2px * var(--zp-shk, 1)), calc(0.8px * var(--zp-shk, 1))); }
+      100% { transform: translate(0, 0); }
+    }
+    body.zp-shake .screen.active { animation: microShake 0.16s cubic-bezier(0.36, 0.07, 0.19, 0.97) both; }
+
+    /* [B6] 남은 수 <= 5 긴장감 — 배지 붉은/주황 맥동 + 보드 외곽 붉은 비네트 */
+    @keyframes lowGlow {
+      from { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5), 0 4px 0 #8e1414, 0 0 0 2px rgba(255, 120, 80, 0.32), 0 0 10px rgba(255, 90, 50, 0.4); }
+      to { box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.62), 0 4px 0 #8e1414, 0 0 0 5px rgba(255, 150, 96, 0.58), 0 0 22px rgba(255, 90, 50, 0.85); }
+    }
+    .moves-shield.low {
+      background: linear-gradient(180deg, #ffb055 0%, #f0552c 52%, #c92222 100%);
+      border-color: #fff3dc;
+      animation: lowPulse 0.72s ease-in-out infinite alternate, lowGlow 0.72s ease-in-out infinite alternate;
+    }
+    .moves-shield.low span { color: #fff0e2; }
+    .moves-shield.low strong { text-shadow: 0 2px 0 #7a0a0a; }
+    .board-tray.tension {
+      border-color: #e2492c;
+      animation: tensionBoard 0.78s ease-in-out infinite alternate;
+    }
+    .board-tray.tension::after {
+      content: ""; position: absolute; inset: 3px; border-radius: 17px;
+      pointer-events: none; z-index: 7;
+      background: radial-gradient(ellipse at center, rgba(220, 40, 30, 0) 50%, rgba(224, 44, 34, 0.16) 76%, rgba(196, 22, 26, 0.42) 100%);
+      animation: tensionVignette 0.78s ease-in-out infinite alternate;
+    }
+    @keyframes tensionVignette { from { opacity: 0.5; } to { opacity: 1; } }
+    @keyframes tensionBoard {
+      from { box-shadow: 0 8px 0 #6f451d, 0 0 0 2px rgba(255, 110, 70, 0.42), 0 0 16px 2px rgba(255, 84, 48, 0.42), inset 0 3px 0 rgba(255, 214, 196, 0.6); }
+      to { box-shadow: 0 8px 0 #6f451d, 0 0 0 4px rgba(255, 130, 86, 0.72), 0 0 32px 10px rgba(255, 70, 40, 0.78), inset 0 3px 0 rgba(255, 214, 196, 0.6); }
+    }
+
+    /* [B7] 관문 선택 — 다음 동물 해금 예고 바 */
+    .stage-unlock-bar {
+      display: flex; align-items: center; gap: 8px;
+      margin: 8px 2px 0; padding: 6px 9px;
+      border-radius: 14px; flex: none; text-align: left;
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.92), rgba(255, 255, 255, 0) 62%),
+        repeating-linear-gradient(0deg, rgba(150, 110, 60, 0.03) 0 1px, transparent 1px 3px),
+        linear-gradient(180deg, #fff7dc 0%, #ffe6a8 100%);
+      border: 2px solid #e0a63a;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 0 rgba(190, 130, 30, 0.22), 0 3px 0 #c0831d, 0 6px 12px rgba(110, 70, 10, 0.18);
+    }
+    .stage-unlock-bar.complete {
+      background:
+        radial-gradient(circle at 10% 0%, rgba(255, 255, 255, 0.9), rgba(255, 255, 255, 0) 62%),
+        linear-gradient(180deg, #fff8d8 0%, #ffe08a 55%, #ffd05a 100%);
+      border-color: #19a98c;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.85), inset 0 -2px 0 rgba(14, 124, 102, 0.25), 0 3px 0 #0e7c66, 0 6px 12px rgba(14, 100, 80, 0.2);
+    }
+    .stage-unlock-icon {
+      flex: none; width: 30px; height: 30px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      background: #fffaf0; border: 2px solid #d9a53c;
+      box-shadow: inset 0 -2px 0 rgba(180, 130, 40, 0.25), 0 2px 0 rgba(160, 110, 20, 0.3);
+      animation: unlockIconBob 1.15s ease-in-out infinite alternate;
+    }
+    .stage-unlock-bar.complete .stage-unlock-icon { border-color: #19a98c; box-shadow: inset 0 -2px 0 rgba(14, 124, 102, 0.25), 0 2px 0 rgba(14, 100, 82, 0.3); animation: none; }
+    .stage-unlock-icon img { width: 24px; height: 24px; display: block; filter: drop-shadow(0 1px 1px rgba(60, 38, 16, 0.3)); }
+    @keyframes unlockIconBob { from { transform: translateY(0) scale(1); } to { transform: translateY(-2px) scale(1.06); } }
+    .stage-unlock-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .stage-unlock-text {
+      font-family: "Bagel Fat One", "Gowun Dodum", sans-serif;
+      font-size: 12.5px; font-weight: 400; letter-spacing: 0.2px;
+      color: #6b3c14; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .stage-unlock-text b { color: #d2430f; }
+    .stage-unlock-gauge {
+      height: 8px; border-radius: 999px; overflow: hidden;
+      background: #f0d9a4; border: 1px solid rgba(120, 80, 20, 0.25);
+      box-shadow: inset 0 1px 2px rgba(100, 60, 10, 0.2);
+    }
+    .stage-unlock-gauge i {
+      display: block; height: 100%; width: 0%; border-radius: 999px;
+      background: linear-gradient(90deg, #ffcf4a 0%, #ff9a2e 55%, #19a98c 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .stage-unlock-bar.complete .stage-unlock-gauge i { background: linear-gradient(90deg, #ffd34d 0%, #ff9a2e 45%, #19a98c 100%); }
+    .stage-unlock-count {
+      flex: none; min-width: 32px; text-align: right;
+      font-family: "Gowun Dodum", sans-serif; font-size: 10px; font-weight: 800;
+      color: #8a5a16; font-variant-numeric: tabular-nums;
+    }
   </style>
 </head>
 <body>
   <div class="world-bg"></div>
   <div class="petals" id="petals"></div>
+  <!-- v8.9: 골든 햇살 먼지(보케 입자) — 살아 숨 쉬는 한지 마을 배경 -->
+  <div class="ambient-dust" id="ambientDust"></div>
   <!-- v8.6: 한지/국악풍 메인 BGM (80초 루프, 첫 터치 언락 · 실패 시 절차적 BGM 폴백) -->
-  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=88" loop preload="auto"></audio>
+  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=89" loop preload="auto"></audio>
 
   <!-- 타이틀 화면 -->
   <section id="introScreen" class="screen title-screen active">
@@ -1520,6 +1810,15 @@
         </div>
         <button id="stageEnterBtn" class="stage-enter-btn" type="button">▶ 바로 입장</button>
       </div>
+      <!-- v8.9: 다음 동물 해금 예고 바 (관문 선택 상단) -->
+      <div id="stageUnlockBar" class="stage-unlock-bar" aria-live="polite">
+        <div class="stage-unlock-icon" id="stageUnlockIcon"></div>
+        <div class="stage-unlock-main">
+          <div class="stage-unlock-text" id="stageUnlockText">다음 동물 해금까지</div>
+          <div class="stage-unlock-gauge"><i id="stageUnlockFill"></i></div>
+        </div>
+        <div class="stage-unlock-count" id="stageUnlockCount">0/10</div>
+      </div>
       <div id="stageTabs" class="stage-tabs"></div>
       <div id="stageGrid" class="stage-grid"></div>
     </div>
@@ -1634,16 +1933,36 @@
     const AD_HEART_DAILY_MAX = 3; // v8.5: 하트 보상형 광고 하루 최대 3회
     const SAVE_KEY = "zodiac_pang_canvas_v3";
 
-    // 떨어지는 벚꽃잎 연출
+    // v8.9: 살아 있는 배경 — 바람에 흔들리며 회전하는 벚꽃잎 + 골든 햇살 먼지(보케 입자)
     const petalsWrap = document.getElementById("petals");
-    for (let i = 0; i < 12; i++) {
+    for (let i = 0; i < 14; i++) {
       const p = document.createElement("div");
       p.className = "petal";
-      p.style.left = (Math.random() * 100) + "%";
-      p.style.animationDuration = (7 + Math.random() * 6) + "s";
-      p.style.animationDelay = (-Math.random() * 10) + "s";
-      p.style.transform = `scale(${0.7 + Math.random() * 0.6})`;
+      const inner = document.createElement("i");
+      const w = 9 + Math.random() * 7;
+      inner.style.width = w.toFixed(1) + "px";
+      inner.style.height = (w * (0.6 + Math.random() * 0.2)).toFixed(1) + "px";
+      p.style.left = (Math.random() * 104 - 2) + "%";
+      p.style.setProperty("--fall", (8 + Math.random() * 7).toFixed(1) + "s");
+      p.style.setProperty("--delay", (-Math.random() * 14).toFixed(1) + "s");
+      p.style.setProperty("--sway", (4.5 + Math.random() * 4).toFixed(1) + "s");
+      p.appendChild(inner);
       petalsWrap.appendChild(p);
+    }
+    const dustWrap = document.getElementById("ambientDust");
+    if (dustWrap) {
+      for (let i = 0; i < 16; i++) {
+        const d = document.createElement("span");
+        d.className = "dust";
+        const size = 5 + Math.random() * 9;
+        d.style.width = size.toFixed(1) + "px";
+        d.style.height = size.toFixed(1) + "px";
+        d.style.left = (Math.random() * 100).toFixed(1) + "%";
+        d.style.top = (8 + Math.random() * 86).toFixed(1) + "%";
+        d.style.setProperty("--dur", (8 + Math.random() * 8).toFixed(1) + "s");
+        d.style.setProperty("--delay", (-Math.random() * 16).toFixed(1) + "s");
+        dustWrap.appendChild(d);
+      }
     }
 
     // 12지신 스프라이트 이미지 프리로드 (실제 일러스트!)
@@ -1668,7 +1987,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.8";
+    const GAME_VERSION = "v8.9";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -2526,6 +2845,48 @@
     let fxDebugNow = null;         // 검증용: 이펙트 시계 고정값 (__zp.pinFx)
     let debugFreeze = false;       // 검증용: 보드·파티클 프레임 정지 (__zp.freeze, 스크린샷 포즈용)
     let debugWaitResume = [];      // 검증용: freeze 중 완료된 대기 함수를 풀어줄 때까지 붙잡아 둔다
+    // v8.9: 탈플래시 폴리시 — 젤리 탄성 · 임팩트 플래시 · 콤보 팝업 · 미세 화면 흔들림 · 긴장감
+    let tensionMute = false;       // 부활 직후 등 긴장 연출을 잠시 끄는 플래그(다음 이동 때 해제)
+    let squashCount = 0, flashCount = 0, comboBurstCount = 0, lastComboBurst = null;
+    const shakeState = { count: 0, lastAt: 0, lastStrength: 0 };
+    let shakeTimer = null;
+    function microShake(strength = 1) {
+      const st = Math.max(0.5, Math.min(1.6, strength));
+      shakeState.count++; shakeState.lastAt = performance.now(); shakeState.lastStrength = st;
+      document.documentElement.style.setProperty("--zp-shk", st.toFixed(2));
+      document.body.classList.remove("zp-shake");
+      void document.body.offsetWidth;
+      document.body.classList.add("zp-shake");
+      clearTimeout(shakeTimer);
+      shakeTimer = setTimeout(() => document.body.classList.remove("zp-shake"), 185);
+    }
+    function startTileSquash(tile, strength = 1) {
+      if (!tile) return;
+      tile.squash = { t0: performance.now(), dur: 190, amp: 0.12 * Math.max(0.55, Math.min(1.2, strength)) };
+      squashCount++;
+    }
+    // 스쿼시 앤 스트레치: 1.12/0.88 → 0.96/1.04 → 1.0 (amp=0.12 기준)
+    function squashScaleAt(p, amp = 0.12) {
+      p = Math.max(0, Math.min(1, p));
+      if (p < 0.3) { const k = easeOutCubic(p / 0.3); return [1 + amp * k, 1 - amp * k]; }
+      if (p < 0.65) { const k = (p - 0.3) / 0.35; return [1 + amp - amp * 1.3333 * k, 1 - amp + amp * 1.3333 * k]; }
+      const k = (p - 0.65) / 0.35;
+      return [1 - amp * 0.3333 + amp * 0.3333 * k, 1 + amp * 0.3333 - amp * 0.3333 * k];
+    }
+    function comboBurstText(chain) { return chain >= 4 ? "대박!" : `${chain}연타!`; }
+    function spawnComboBurst(text, sub = "") {
+      comboBurstCount++;
+      lastComboBurst = { text, sub, at: Math.round(fxNow()), chain: text };
+      floatTexts.push({ burst: true, text, sub, x: boardSizePx / 2, y: boardSizePx * 0.30, t0: fxNow(), dur: 880, life: 1 });
+    }
+    function updateTensionUI() {
+      const lowNow = active && !stageResolved && moves > 0 && moves <= 5 && !tensionMute;
+      const ring = document.getElementById("movesRing");
+      if (ring) ring.classList.toggle("low", lowNow);
+      const tray = boardTrayEl();
+      if (tray) tray.classList.toggle("tension", lowNow);
+      return lowNow;
+    }
     let skillPreviewOpen = false;  // v8.7: 스킬 도감 ▶ 미리보기 오버레이가 미리보기 캔버스를 쓰는 중인지
     const cutinStats = { single: 0, fusion: 0, lastKind: null, lastHitstopMs: 0 };
     function fxNow() { return performance.now() - fxClockSkew; }
@@ -2669,7 +3030,7 @@
     function updateHUD() {
       document.getElementById("scoreEl").textContent = score.toLocaleString();
       document.getElementById("movesEl").textContent = moves;
-      document.getElementById("movesRing").classList.toggle("low", moves <= 5);
+      updateTensionUI(); // v8.9: moves <= 5 긴장 배지 맥동 + 보드 외곽 붉은 비네트 (클리어·부활 시 즉시 해제)
       const st = calcStars(score, config);
       document.getElementById("liveStarEl").textContent = "⭐".repeat(st) + "☆".repeat(3 - st);
       document.getElementById("barFill").style.width = Math.min(100, (score / config.target) * 100) + "%";
@@ -2811,7 +3172,8 @@
     }
     function resetFeverAll() {
       feverActive = false; feverTurns = 0; feverGauge = 0; combo = 0;
-      const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
+      const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade", "tension");
+      const mr = document.getElementById("movesRing"); if (mr) mr.classList.remove("low");
       renderFeverUI();
     }
     // 한 수가 성공적으로 점수를 냈을 때: 콤보 증가, 3콤보 이상 팝업·미세 흔들림, 피버 게이지 충전/지속
@@ -2831,6 +3193,117 @@
         if (feverGauge >= FEVER_MAX) startFever();
       }
       renderFeverUI();
+    }
+
+    // v8.9: 인접한 5매치 스킬(zodiac) 타일 쌍 — 상하좌우로 붙어 있으면 합체 가능
+    function fusionAdjacentPairs() {
+      const pairs = [];
+      if (!grid || grid.length !== SIZE) return pairs;
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+        const t = grid[r] && grid[r][c];
+        if (!t || t.special !== "zodiac") continue;
+        for (const [dr, dc] of [[0, 1], [1, 0]]) {
+          const nr = r + dr, nc = c + dc;
+          if (nr >= SIZE || nc >= SIZE) continue;
+          const u = grid[nr] && grid[nr][nc];
+          if (u && u.special === "zodiac") pairs.push({ a: { r, c, tile: t }, b: { r: nr, c: nc, tile: u } });
+        }
+      }
+      return pairs;
+    }
+    function drawFusionHints(pairs, now, cs) {
+      const pulse = 0.5 + 0.5 * Math.sin(now / 210);
+      const seen = new Set();
+      for (const pr of pairs) {
+        for (const side of [pr.a, pr.b]) {
+          const key = side.r + "," + side.c;
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const t = side.tile;
+          const cx = PAD + (t.rx + 0.5) * cs, cy = PAD + (t.ry + 0.5) * cs;
+          ctx.save();
+          ctx.lineJoin = "round";
+          drawRoundRect(ctx, cx - cs * 0.45, cy - cs * 0.46, cs * 0.90, cs * 0.90, cs * 0.27);
+          ctx.strokeStyle = `rgba(255, 196, 52, ${(0.30 + 0.30 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 6 + pulse * 2.5;
+          ctx.stroke();
+          ctx.strokeStyle = `rgba(255, 246, 190, ${(0.72 + 0.28 * pulse).toFixed(3)})`;
+          ctx.lineWidth = 2.2;
+          ctx.stroke();
+          ctx.restore();
+        }
+        // 두 타일 사이 작은 반짝임 3개 + 부드러운 금빛 점
+        const ta = pr.a.tile, tb = pr.b.tile;
+        const ax = PAD + (ta.rx + 0.5) * cs, ay = PAD + (ta.ry + 0.5) * cs;
+        const bx = PAD + (tb.rx + 0.5) * cs, by = PAD + (tb.ry + 0.5) * cs;
+        const mx = (ax + bx) / 2, my = (ay + by) / 2;
+        const vx = bx - ax, vy = by - ay;
+        const len = Math.hypot(vx, vy) || 1;
+        const nx = -vy / len, ny = vx / len;
+        const gr = ctx.createRadialGradient(mx, my, 0, mx, my, cs * 0.24);
+        gr.addColorStop(0, `rgba(255, 236, 150, ${(0.34 + 0.34 * pulse).toFixed(3)})`);
+        gr.addColorStop(1, "rgba(255, 220, 100, 0)");
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(mx, my, cs * 0.24, 0, Math.PI * 2); ctx.fill();
+        for (let k = 0; k < 3; k++) {
+          const ph = ((now / 520 + k / 3) % 1 + 1) % 1;
+          const along = (ph - 0.5) * 0.52 * len;
+          const cross = Math.sin(ph * Math.PI * 2 + k * 1.9) * cs * 0.12;
+          const tw = 0.45 + 0.55 * Math.abs(Math.sin(now / 180 + k * 2.1));
+          star4(mx + (vx / len) * along + nx * cross, my + (vy / len) * along + ny * cross, cs * 0.085 * (0.6 + tw * 0.7), `rgba(255, 244, 170, ${tw.toFixed(3)})`);
+        }
+      }
+    }
+    // v8.9: 2연타 이상 콤보 팝업 — 커지며 튀어 오르고, 황금 테두리 + 회전 오버슈트
+    function drawComboBurst(ft, p) {
+      let sc;
+      if (p < 0.16) sc = 0.35 + 0.85 * easeOutBack(p / 0.16);
+      else if (p < 0.34) sc = 1.2 - 0.2 * easeOutCubic((p - 0.16) / 0.18);
+      else sc = 1.0 + 0.14 * easeOutCubic((p - 0.34) / 0.66);
+      const rise = (p < 0.30 ? easeOutCubic(p / 0.30) : 1) * 16 + Math.max(0, p - 0.30) * 22;
+      const fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+      const rot = -0.28 * Math.exp(-p * 4.2) * Math.cos(p * Math.PI * 2.4);
+      const x = ft.x, y = ft.y - rise;
+      ctx.save();
+      ctx.globalAlpha = fade;
+      ctx.translate(x, y);
+      ctx.rotate(rot);
+      ctx.scale(sc, sc);
+      ctx.font = "400 26px " + UI_FONT;
+      const tw = ctx.measureText(ft.text).width;
+      const w = Math.max(118, tw + 48), h = 48;
+      // 황금빛 글로우 + 한지/금박 바탕
+      ctx.save();
+      ctx.shadowColor = "rgba(255, 190, 50, 0.85)";
+      ctx.shadowBlur = 16;
+      drawRoundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
+      const bg = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      bg.addColorStop(0, "#fffdf2"); bg.addColorStop(0.55, "#fff0c0"); bg.addColorStop(1, "#ffd976");
+      ctx.fillStyle = bg; ctx.fill();
+      ctx.restore();
+      // 황금 테두리(그라데이션) + 안쪽 흰 선
+      const rim = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
+      rim.addColorStop(0, "#ffe98a"); rim.addColorStop(0.45, "#ffbe3d"); rim.addColorStop(1, "#d98212");
+      drawRoundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
+      ctx.strokeStyle = rim; ctx.lineWidth = 4.5; ctx.stroke();
+      drawRoundRect(ctx, -w / 2 + 3.6, -h / 2 + 3.6, w - 7.2, h - 7.2, (h - 7.2) / 2);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+      // 텍스트 (흰 외곽선 + 주홍-금 그라데이션)
+      ctx.font = "400 26px " + UI_FONT;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.lineJoin = "round";
+      ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 5;
+      ctx.strokeText(ft.text, 0, 1);
+      const tg = ctx.createLinearGradient(0, -14, 0, 16);
+      tg.addColorStop(0, "#ff8a2b"); tg.addColorStop(0.5, "#e8431f"); tg.addColorStop(1, "#b3181a");
+      ctx.fillStyle = tg; ctx.fillText(ft.text, 0, 1);
+      // 좌우 별 반짝임
+      const sp = 0.55 + 0.45 * Math.abs(Math.sin(p * 20));
+      star4(-w / 2 - 9, -11, 6.5 * sp, "#ffe27a");
+      star4(w / 2 + 9, -8, 5.5 * (1.1 - sp * 0.5), "#fff2b0");
+      star4(-w / 2 + 9, h / 2 + 5, 4.5 * sp, "#ffd45e");
+      star4(w / 2 - 10, h / 2 + 6, 5 * (1.1 - sp * 0.4), "#ffe98a");
+      ctx.restore();
     }
 
     // 메인 60fps 렌더링 루프
@@ -2884,9 +3357,17 @@
                   tile.scale = 1 + 0.09 * Math.sin(Math.PI * Math.min(1, raw * 1.15));
                 }
               } else {
+                const dPrev = Math.max(Math.abs(targetRx - tile.rx), Math.abs(targetRy - tile.ry));
                 tile.rx += (targetRx - tile.rx) * 0.3;
                 tile.ry += (targetRy - tile.ry) * 0.3;
                 tile.scale += (targetScale - tile.scale) * 0.28;
+                const dNow = Math.max(Math.abs(targetRx - tile.rx), Math.abs(targetRy - tile.ry));
+                // v8.9: 낙하 착지·스왑 완료 순간 쫀득한 젤리 스쿼시 앤 스트레치
+                if (tile.moving && dNow < 0.07 && !tile.anim) {
+                  tile.moving = false;
+                  startTileSquash(tile, 0.65 + Math.min(0.55, dPrev * 0.6));
+                }
+                if (dNow > 0.2) tile.moving = true;
               }
             }
 
@@ -2895,6 +3376,49 @@
 
             ctx.save();
             ctx.globalAlpha = tile.alpha;
+
+            // v8.9: 라운드 타일 쿠션/받침 — 접촉 그림자 + 아래쪽 어두운 입체 림 + 크림 윗면 + 상단 하이라이트 광택
+            const rC = cs * 0.27;
+            ctx.fillStyle = "rgba(70, 42, 14, 0.12)";
+            drawRoundRect(ctx, cx - cs * 0.455, cy - cs * 0.37 + cs * 0.13, cs * 0.91, cs * 0.85, rC);
+            ctx.fill();
+            ctx.fillStyle = "rgba(70, 42, 14, 0.17)";
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.43 + cs * 0.105, cs * 0.88, cs * 0.82, rC);
+            ctx.fill();
+            // 아래쪽 어두운 입체 림(두툼한 쿠션 두께)
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44 + cs * 0.095, cs * 0.88, cs * 0.82, rC);
+            const rimG = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.48);
+            rimG.addColorStop(0, "#d9b074"); rimG.addColorStop(0.55, "#bd8d52"); rimG.addColorStop(1, "#9b6634");
+            ctx.fillStyle = rimG; ctx.fill();
+            // 쿠션 윗면 — 크림 + 동물 색 은은한 틴트
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+            const topG = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.38);
+            topG.addColorStop(0, "#fffef7"); topG.addColorStop(0.52, "#fdf2dc"); topG.addColorStop(1, "#efd7b0");
+            ctx.fillStyle = topG; ctx.fill();
+            ctx.fillStyle = hexA(ZODIAC_COLORS[tile.type] || "#f3c86a", 0.15);
+            ctx.fill();
+            // 밝은 테두리
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+            ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
+            ctx.lineWidth = Math.max(1, cs * 0.028);
+            ctx.stroke();
+            // 상단 글로시 하이라이트 + 유휴 미세 숨쉬기 광택
+            ctx.save();
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+            ctx.clip();
+            const gloss = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.04);
+            gloss.addColorStop(0, "rgba(255, 255, 255, 0.80)");
+            gloss.addColorStop(0.62, "rgba(255, 255, 255, 0.16)");
+            gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+            ctx.fillStyle = gloss;
+            drawRoundRect(ctx, cx - cs * 0.40, cy - cs * 0.41, cs * 0.80, cs * 0.45, rC * 0.8);
+            ctx.fill();
+            const breathe = 0.10 + 0.08 * Math.sin(now / 820 + tile.id * 1.7);
+            ctx.fillStyle = `rgba(255, 252, 235, ${breathe.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.ellipse(cx - cs * 0.13, cy - cs * 0.29, cs * 0.22, cs * 0.075, -0.35, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
 
             // 선택·힌트 하이라이트 링
             if (isSel) {
@@ -2932,10 +3456,26 @@
             ctx.fill();
 
             // 실제 12지신 일러스트 스프라이트 그리기 (100% 선명한 원색!)
+            // v8.9: 쿠션 위에 얹힌 입체 스티커 + 젤리 탄성(스쿼시 앤 스트레치)
+            let sqP = null;
+            if (tile.squash) {
+              sqP = (performance.now() - tile.squash.t0) / tile.squash.dur;
+              if (sqP >= 1) { tile.squash = null; sqP = null; }
+            }
+            let sqX = 1, sqY = 1;
+            if (sqP != null) { const q = squashScaleAt(sqP, tile.squash.amp); sqX = q[0]; sqY = q[1]; }
             const zPulse = tile.special === "zodiac" ? 1 + 0.05 * Math.sin(now / 190 + tile.id * 1.3) : 1;
-            const spSize = cs * 0.94 * tile.scale * zPulse;
+            const spSize = cs * 0.88 * tile.scale * zPulse;
             if (spriteReady[tile.type]) {
-              ctx.drawImage(sprites[tile.type], cx - spSize / 2, cy - spSize / 2, spSize, spSize);
+              if (sqP != null) {
+                ctx.save();
+                ctx.translate(cx, cy + cs * 0.30);
+                ctx.scale(sqX, sqY);
+                ctx.drawImage(sprites[tile.type], -spSize / 2, -spSize / 2 - cs * 0.30, spSize, spSize);
+                ctx.restore();
+              } else {
+                ctx.drawImage(sprites[tile.type], cx - spSize / 2, cy - spSize / 2, spSize, spSize);
+              }
             } else {
               ctx.fillStyle = ZODIAC_COLORS[tile.type] || "#999";
               ctx.beginPath();
@@ -2997,9 +3537,39 @@
               ctx.fillText(mark, bx, by + 0.5);
             }
 
+            // v8.9: 타일이 터지기 직전 짧은 하얀 임팩트 플래시 (hit-flash)
+            if (tile.flashAt != null) {
+              const fe = performance.now() - tile.flashAt;
+              if (fe < 120) {
+                const pk = fe < 26 ? fe / 26 : 1 - (fe - 26) / 94;
+                const a = Math.max(0, Math.min(1, pk));
+                ctx.save();
+                ctx.globalAlpha = a * 0.92;
+                ctx.fillStyle = "#ffffff";
+                drawRoundRect(ctx, cx - cs * 0.47, cy - cs * 0.47, cs * 0.94, cs * 0.94, cs * 0.28);
+                ctx.fill();
+                ctx.strokeStyle = "rgba(255, 255, 255, 0.9)";
+                ctx.lineWidth = 2;
+                const L = cs * 0.16 * a;
+                ctx.beginPath();
+                ctx.moveTo(cx - cs * 0.47 - L, cy); ctx.lineTo(cx - cs * 0.47, cy);
+                ctx.moveTo(cx + cs * 0.47 + L, cy); ctx.lineTo(cx + cs * 0.47, cy);
+                ctx.moveTo(cx, cy - cs * 0.47 - L); ctx.lineTo(cx, cy - cs * 0.47);
+                ctx.moveTo(cx, cy + cs * 0.47 + L); ctx.lineTo(cx, cy + cs * 0.47);
+                ctx.stroke();
+                ctx.restore();
+              } else tile.flashAt = null;
+            }
+
             ctx.restore();
           }
         }
+      }
+
+      // v8.9: 합체 가능 예고 — 상하좌우로 인접한 5매치 스킬 타일 2개의 금빛 글로우 + 사이 반짝임
+      if (grid.length === SIZE && active) {
+        const fusePairs = fusionAdjacentPairs();
+        if (fusePairs.length) drawFusionHints(fusePairs, now, cs);
       }
 
       // 파티클
@@ -3023,6 +3593,13 @@
       // 점수 팝업
       for (let i = floatTexts.length - 1; i >= 0; i--) {
         const ft = floatTexts[i];
+        if (ft.burst) {
+          // v8.9: 2연타 이상 콤보 팝업 (황금 테두리 · 회전 오버슈트)
+          const bp = (fxT - ft.t0) / ft.dur;
+          if (bp >= 1) { floatTexts.splice(i, 1); continue; }
+          drawComboBurst(ft, Math.max(0, bp));
+          continue;
+        }
         if (!frozen) { ft.y -= 0.75; ft.life -= 0.025; }
         if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
         ctx.save();
@@ -3125,6 +3702,7 @@
       if (busy || !active || moves <= 0) return;
       const cell = grid[r] && grid[r][c];
       if (!cell || !cell.special) return;
+      tensionMute = false;
       busy = true;
       hintPair = null;
       try {
@@ -3562,6 +4140,7 @@
       showSkillPopup(type, "", { mini: true });
       sfxSkill(type);
       haptic(35);
+      microShake(1.2); // v8.9: 스킬 폭발 미세 화면 흔들림
       const visited = new Set();
       const hits = [];
       const addHit = (rr, cc) => { hits.push(...triggerSpecial(rr, cc, visited)); };
@@ -5799,6 +6378,7 @@
       spawnFloat(midR, Math.max(0.4, midR - 0.9), info.banner, true, "#c2185b");
       sfxFusion();
       haptic([45, 30, 45]);
+      microShake(1.45); // v8.9: 합체 대폭발 미세 화면 흔들림
       await swait(160);
 
       try {
@@ -6145,6 +6725,7 @@
 
     async function trySwap(a, b) {
       if (b.r < 0 || b.r >= SIZE || b.c < 0 || b.c >= SIZE || moves <= 0) return;
+      tensionMute = false; // v8.9: 부활 직후 긴장 연출 잠금 해제
       busy = true; hintPair = null; sfxSwap();
       try {
         const tmp = grid[a.r][a.c];
@@ -6319,7 +6900,10 @@
         baseGain += tile.ice > 0 ? 90 : 60;
         spawnParticles(r, c, ZODIAC_COLORS[tile.type] || "#ffbe3d", parade ? 9 : 7);
         tile.scale = 1.24; tile.alpha = 0.25;
+        tile.flashAt = performance.now(); flashCount++; // v8.9: 터지기 직전 하얀 임팩트 플래시
       }
+      // v8.9: 4매치 이상 · 3연타 이상 미세 화면 흔들림 (120~180ms)
+      if (!parade && (uniqueHits.length >= 4 || chain >= 3)) microShake(chain >= 3 ? 1.25 : 0.95);
       baseGain += creations.length * 150;
       // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용) · v8.3 합체 중에는 ×1.5 추가
       const baseMult = mult === null ? (feverActive ? 2 : 1) : mult;
@@ -6327,11 +6911,17 @@
       const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35) * m);
       const multLabel = m === 1 ? "" : `x${Number.isInteger(m) ? m : Number(m.toFixed(2))} `;
       const gainLabel = `${multLabel}+${gained}`;
-      spawnFloat(
-        sumR / uniqueHits.length, sumC / uniqueHits.length,
-        chain >= 2 ? `${chain}연쇄! ${gainLabel}` : gainLabel,
-        chain >= 2 || parade, m > 1 ? "#d9342b" : (parade ? "#e8560f" : null)
-      );
+      if (chain >= 2 && !parade) {
+        // v8.9: 2연타 이상 — 커지며 튀어 오르는 금테 콤보 팝업 + 점수 팝업 분리
+        spawnComboBurst(comboBurstText(chain), gainLabel);
+        spawnFloat(sumR / uniqueHits.length, sumC / uniqueHits.length, gainLabel, false, m > 1 ? "#d9342b" : null);
+      } else {
+        spawnFloat(
+          sumR / uniqueHits.length, sumC / uniqueHits.length,
+          chain >= 2 ? `${chain}연쇄! ${gainLabel}` : gainLabel,
+          chain >= 2 || parade, m > 1 ? "#d9342b" : (parade ? "#e8560f" : null)
+        );
+      }
       if (chain >= 2) showToast(`🔥 ${chain}연쇄 콤보!`);
 
       await wait(115);
@@ -6503,6 +7093,7 @@
       if (note) note.textContent = "";
       adReviveBusy = false; adReviveToken++;
       stageResolved = false; active = true; busy = false; moves = 3;
+      tensionMute = true; // v8.9: 부활 직후에는 긴장 비네트를 즉시 해제(다음 이동 때부터 다시 표시)
       hammerMode = false;
       if (!findHint()) ensurePlayableBoard(true);
       spawnFloat(4, 3.5, source === "ad" ? "📺 광고 부활!" : "💖 부활!", true, "#d9342b");
@@ -6521,6 +7112,35 @@
       return applyRevive("item");
     }
 
+    // ===== v8.9: 다음 동물 해금 예고 바 (관문 선택 상단) =====
+    function stageUnlockPreviewInfo() {
+      const reached = Math.max(1, save.unlocked || 1);
+      const uc = unlockedCountAt(reached);
+      if (uc >= 12) {
+        return { complete: true, text: "12지신 전원 해금 완료!", icon: null, animal: null, pct: 100, remaining: 0, nextStage: null, nextType: null, prevStage: 60, reached };
+      }
+      const nextType = uc; // 5~11
+      const nextStage = unlockStageOf(nextType);
+      const prevStage = nextStage - UNLOCK_STEP;
+      const remaining = Math.max(0, nextStage - reached);
+      const pct = Math.max(0, Math.min(100, Math.round(((reached - prevStage) / UNLOCK_STEP) * 100)));
+      return { complete: false, text: `${ZODIAC_SKILLS[nextType].animal} 해금까지 ${remaining}관문!`, icon: nextType, animal: ZODIAC_SKILLS[nextType].animal, pct, remaining, nextStage, nextType, prevStage, reached };
+    }
+    function renderStageUnlockBar() {
+      const bar = document.getElementById("stageUnlockBar");
+      if (!bar) return null;
+      const info = stageUnlockPreviewInfo();
+      bar.classList.toggle("complete", info.complete);
+      const iconEl = document.getElementById("stageUnlockIcon");
+      if (iconEl) iconEl.innerHTML = info.complete ? `<span style="font-size:16px;line-height:1;">🎉</span>` : `<img src="assets/z${info.icon}.png" alt="${info.animal}" />`;
+      const txt = document.getElementById("stageUnlockText");
+      if (txt) txt.innerHTML = info.complete ? `12지신 전원 해금 완료!` : `${info.animal} 해금까지 <b>${info.remaining}관문!</b>`;
+      const fill = document.getElementById("stageUnlockFill");
+      if (fill) fill.style.width = info.pct + "%";
+      const cnt = document.getElementById("stageUnlockCount");
+      if (cnt) cnt.textContent = info.complete ? "12/12" : `${Math.max(0, save.unlocked - info.prevStage)}/10`;
+      return info;
+    }
     // ===== v8.7: 관문 목록(선택) 화면 — 300관문 전체 그리드 · 10관문 동물 해금 배지 =====
     const STAGE_TAB_RANGES = [[1, 50], [51, 100], [101, 150], [151, 200], [201, 250], [251, 300]];
     function stageAnimalFor(num) {
@@ -6608,6 +7228,7 @@
     }
     function openStagePicker() {
       buildStagePicker();
+      renderStageUnlockBar(); // v8.9: 다음 동물 해금 예고 바 갱신
       const sub = document.getElementById("stageModalSub");
       if (sub) sub.textContent = `${save.unlocked} / ${MAX_STAGE}관문 · ⭐ ${getTotalStars()}`;
       const enter = document.getElementById("stageEnterBtn");
@@ -6649,6 +7270,7 @@
       busy = false; active = true;
       stageResolved = false; paradeActive = false; paradeSkip = false;
       hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
+      tensionMute = false; // v8.9: 긴장 연출 잠금 초기화
       resetFeverAll();
       bgmSetTense(false);
 
@@ -6732,6 +7354,7 @@
         stageResolved = true;
         active = false;
         bgmSetTense(false);
+        updateTensionUI(); // v8.9: 클리어 즉시 긴장 연출 해제
         resetFeverAll();
         sfxWin();
         haptic([30, 40, 30, 40, 60]); // v8.6: 클리어 짧은 진동 패턴
@@ -6753,7 +7376,7 @@
         });
       } else if (moves <= 0) {
         stageResolved = true;
-        active = false; sfxBad(); bgmSetTense(false); resetFeverAll();
+        active = false; sfxBad(); bgmSetTense(false); updateTensionUI(); resetFeverAll();
         hammerMode = false; renderItemUI();
         stageFailCharged = false;
         // v8.5: 부활하지 않고 홈으로 나가거나 다시 도전할 때만 하트 1개 차감
@@ -6821,6 +7444,7 @@
         return;
       }
       if (moves <= 1) return;
+      tensionMute = false;
       moves--; shuffleBoardCells(); ensurePlayableBoard(false);
       showToast("보드를 섞었어요 (-1)"); sfxSwap(); updateHUD();
     };
@@ -7623,6 +8247,7 @@
         selected = null; hintPair = null; dragState = null;
         particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue = []; lastSkill = null;
         hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
+        tensionMute = false;
         renderActiveTypesUI();
         updateHUD();
         renderItemUI();
@@ -7795,6 +8420,29 @@
       linkGoogle: () => linkGoogleAccount(),
       popup: () => (skillPopup ? { title: skillPopup.title, t0: skillPopup.t0, phase1: skillPopup.phase1, dur: skillPopup.dur, mini: !!skillPopup.mini } : null),
       fusionBanner: () => (fusionBanner ? { text: fusionBanner.text, sub: fusionBanner.sub, t0: fusionBanner.t0, phase1: fusionBanner.phase1, dur: fusionBanner.dur } : null),
+      // ===== v8.9 검증용 훅 =====
+      v89: () => {
+        const bar = document.getElementById("stageUnlockBar");
+        const tray = boardTrayEl();
+        const ring = document.getElementById("movesRing");
+        const allTiles = [];
+        for (let r = 0; r < SIZE; r++) if (grid[r]) for (let c = 0; c < SIZE; c++) if (grid[r][c]) allTiles.push(grid[r][c]);
+        const petalEls = petalsWrap ? Array.from(petalsWrap.children) : [];
+        return {
+          version: GAME_VERSION,
+          shake: { count: shakeState.count, lastStrength: shakeState.lastStrength, active: document.body.classList.contains("zp-shake") },
+          squashCount, squashActive: allTiles.filter(t => t.squash).length,
+          flashCount, flashActive: allTiles.filter(t => t.flashAt != null).length,
+          comboBurstCount, lastComboBurst: lastComboBurst ? Object.assign({}, lastComboBurst) : null,
+          burstsOnBoard: floatTexts.filter(f => f.burst).length,
+          fusionPairs: fusionAdjacentPairs().map(p => [p.a.r, p.a.c, p.b.r, p.b.c]),
+          lowMoves: { moves, lowOn: !!(ring && ring.classList.contains("low")), tensionOn: !!(tray && tray.classList.contains("tension")), mute: tensionMute, stageResolved, active },
+          ambient: { petals: petalEls.length, petalInner: petalEls.filter(p => p.querySelector("i")).length, dust: dustWrap ? dustWrap.children.length : 0 },
+          stageUnlock: bar ? { text: (document.getElementById("stageUnlockText") || {}).textContent || "", count: (document.getElementById("stageUnlockCount") || {}).textContent || "", pct: (document.getElementById("stageUnlockFill") || {}).style.width || "", complete: bar.classList.contains("complete"), visible: bar.offsetParent !== null } : null,
+          boardPx: boardSizePx
+        };
+      },
+      poseBurst: (text = "3연타!", sub = "") => { spawnComboBurst(text, sub); return true; },
       // ===== v8.7 검증용 훅 =====
       stagePicker: (open = true) => {
         if (open) openStagePicker(); else document.getElementById("stageModal").classList.remove("open");
@@ -7816,6 +8464,21 @@
           scrollTop: g.scrollTop,
           milestones: Array.from(g.querySelectorAll(".st-cell.milestone")).map(el => ({ stage: Number(el.dataset.stage), name: (el.querySelector(".st-unlock span:last-child") || {}).textContent || "", locked: el.dataset.locked === "1" })),
           cleared: Array.from(g.querySelectorAll(".st-cell.cleared")).map(el => ({ stage: Number(el.dataset.stage), stars: Number(el.dataset.stars) })),
+          unlockBar: (() => {
+            const b = document.getElementById("stageUnlockBar");
+            if (!b) return null;
+            const info = stageUnlockPreviewInfo();
+            const iconImg = document.querySelector("#stageUnlockIcon img");
+            const bb = b.getBoundingClientRect();
+            return {
+              text: (document.getElementById("stageUnlockText") || {}).textContent || "",
+              count: (document.getElementById("stageUnlockCount") || {}).textContent || "",
+              pct: info.pct, complete: b.classList.contains("complete"),
+              icon: iconImg ? iconImg.getAttribute("src") : null,
+              remaining: info.remaining, nextStage: info.nextStage, nextType: info.nextType,
+              rect: { x: Math.round(bb.x), y: Math.round(bb.y), w: Math.round(bb.width), h: Math.round(bb.height) }
+            };
+          })(),
           lockedCount: g.querySelectorAll(".st-cell.locked").length,
           lockedAllDisabled: Array.from(g.querySelectorAll(".st-cell.locked")).every(el => el.disabled),
           tabs: Array.from(document.querySelectorAll("#stageTabs .stage-tab")).map(b => b.textContent + (b.classList.contains("on") ? "*" : ""))
