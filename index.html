@@ -1793,10 +1793,11 @@
     function saveSettings() { persistLegacyAudioKeys(); persist(); }
 
     function haptic(pattern = 12) {
-      hapticLog.push({ pattern: Array.isArray(pattern) ? pattern.slice() : pattern, at: Math.round(performance.now()) });
+      const supported = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+      hapticLog.push({ pattern: Array.isArray(pattern) ? pattern.slice() : pattern, at: Math.round(performance.now()), enabled: hapticOn, supported });
       if (hapticLog.length > 80) hapticLog.shift();
       if (!hapticOn) return false;
-      if (typeof navigator === "undefined" || !navigator.vibrate) return false;
+      if (!supported) return false;
       try { return navigator.vibrate(pattern); } catch { return false; }
     }
 
@@ -5945,10 +5946,14 @@
       };
       try {
         const payload = { reason: "settings_link", guest: !googleLinked(), savedAt: Date.now(), unlocked: save.unlocked, stars: getTotalStars(), stage: currentStage };
+        // 2인자(payload, done) 콜백형 훅은 반환값 true를 "시작됨"으로 보고 완료는 done()으로만 받는다
+        const usesCallback = hook.length >= 2;
         const ret = hook(payload, (completed, info) => finish(!!completed, info));
         if (ret && typeof ret.then === "function") ret.then((res) => finish(res === true || !!(res && res.ok), res && (res.info || res)), () => finish(false));
-        else if (ret === true) finish(true);
-        else if (ret === false) finish(false);
+        else if (!usesCallback) {
+          if (ret === true) finish(true);
+          else if (ret === false) finish(false);
+        }
       } catch (err) {
         finish(false);
       }
@@ -6212,6 +6217,9 @@
       }),
       haptics: () => hapticLog.slice(),
       clearHaptics: () => { hapticLog.length = 0; },
+      hapticTest: (pattern = 14) => haptic(pattern),
+      rawSave: () => JSON.parse(JSON.stringify(save)),
+      setCloud: (linked = false, name = null) => { save.cloud = { linked: !!linked, name: name || null, at: linked ? Date.now() : 0 }; persist(); renderSettingsUI(); return Object.assign({}, save.cloud); },
       google: () => ({
         linked: googleLinked(), cloud: save.cloud ? Object.assign({}, save.cloud) : null,
         status: (document.getElementById("googleStatus") || {}).textContent || "",
