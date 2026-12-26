@@ -2196,6 +2196,7 @@
     let hitstopUntil = 0;          // 히트스톱 종료 실제 시각(performance.now 기준)
     let skillCutin = null;         // 현재 표시 중인 동물 등장 컷인 (한 번에 하나만)
     let fxDebugNow = null;         // 검증용: 이펙트 시계 고정값 (__zp.pinFx)
+    let debugFreeze = false;       // 검증용: 보드·파티클 프레임 정지 (__zp.freeze, 스크린샷 포즈용)
     const cutinStats = { single: 0, fusion: 0, lastKind: null, lastHitstopMs: 0 };
     function fxNow() { return performance.now() - fxClockSkew; }
     function hitStop(ms = HITSTOP_MS) {
@@ -2503,7 +2504,7 @@
     function renderFrame(now) {
       const cs = cellPx();
       // v8.5: 히트스톱 중에는 보드·파티클을 잠시 멈추고(0.08~0.12초), 이펙트는 fxNow 시계로 그린다
-      const frozen = now < hitstopUntil;
+      const frozen = now < hitstopUntil || debugFreeze;
       const fxT = fxDebugNow != null ? fxDebugNow : now - fxClockSkew;
       ctx.clearRect(0, 0, boardSizePx, boardSizePx);
 
@@ -6173,6 +6174,18 @@
       cutinStats: () => Object.assign({}, cutinStats),
       pinFx: (elapsedMs = 320) => { if (!skillCutin) return null; fxDebugNow = skillCutin.t0 + Math.max(0, elapsedMs | 0); return elapsedMs; },
       unpinFx: () => { fxDebugNow = null; return true; },
+      // v8.6 검증·스크린샷용: 프레임 정지 / Phase 1 컷인 포즈 (실제 플레이에는 영향 없음)
+      freeze: (on = true) => { debugFreeze = !!on; if (debugFreeze) fxDebugNow = fxNow(); else fxDebugNow = null; return debugFreeze; },
+      fxParticles: () => particles.length,
+      posePhase1: (type = 2, elapsedMs = 230) => {
+        if (!document.getElementById("playScreen").classList.contains("active")) openPlayScreen();
+        skillCutin = null; fxDebugNow = null;
+        const c = startSkillCutin(type, null, `${skillsOf(type).animal} · ${skillsOf(type).name}!`, "", { r: 4, c: 4 });
+        showSkillPopup(type, "");
+        fxDebugNow = c.t0 + Math.max(0, elapsedMs | 0);
+        return { kind: c.kind, dur: Math.round(c.dur), elapsedMs, p: Number((elapsedMs / c.dur).toFixed(2)) };
+      },
+      poseClear: () => { fxDebugNow = null; debugFreeze = false; skillCutin = null; skillPopup = null; return true; },
       hitstop: () => ({ active: performance.now() < hitstopUntil, until: hitstopUntil, lastMs: cutinStats.lastHitstopMs }),
       fxNow: () => fxNow(),
       skillBookInfo: () => {
