@@ -8443,6 +8443,13 @@
         };
       },
       poseBurst: (text = "3연타!", sub = "") => { spawnComboBurst(text, sub); return true; },
+      tileAt: (r, c) => {
+        const t = grid[r] && grid[r][c];
+        if (!t) return null;
+        return { type: t.type, rx: Number(t.rx.toFixed(3)), ry: Number(t.ry.toFixed(3)), moving: !!t.moving, anim: !!t.anim,
+          squash: t.squash ? { p: Number(((performance.now() - t.squash.t0) / t.squash.dur).toFixed(2)), amp: Number(t.squash.amp.toFixed(3)) } : null,
+          flash: t.flashAt != null, alpha: t.alpha, scale: Number(t.scale.toFixed(2)) };
+      },
       // ===== v8.7 검증용 훅 =====
       stagePicker: (open = true) => {
         if (open) openStagePicker(); else document.getElementById("stageModal").classList.remove("open");
