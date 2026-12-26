@@ -3363,9 +3363,10 @@
                 tile.scale += (targetScale - tile.scale) * 0.28;
                 const dNow = Math.max(Math.abs(targetRx - tile.rx), Math.abs(targetRy - tile.ry));
                 // v8.9: 낙하 착지·스왑 완료 순간 쫀득한 젤리 스쿼시 앤 스트레치
-                if (tile.moving && dNow < 0.07 && !tile.anim) {
+                if (tile.moving && dNow < 0.1 && !tile.anim) {
                   tile.moving = false;
-                  startTileSquash(tile, 0.65 + Math.min(0.55, dPrev * 0.6));
+                  if (tile.squashHold) tile.squashHold = false;
+                  else startTileSquash(tile, 0.65 + Math.min(0.55, dPrev * 0.6));
                 }
                 if (dNow > 0.2) tile.moving = true;
               }
@@ -6732,6 +6733,11 @@
         grid[a.r][a.c] = grid[b.r][b.c];
         grid[b.r][b.c] = tmp;
         await wait(110);
+        // v8.9: 스왑 완료 순간 두 타일 모두 쫀득한 젤리 스쿼시 앤 스트레치 (착지 감지와 중복 방지)
+        startTileSquash(grid[a.r][a.c], 0.85);
+        startTileSquash(grid[b.r][b.c], 0.85);
+        if (grid[a.r][a.c]) grid[a.r][a.c].squashHold = true;
+        if (grid[b.r][b.c]) grid[b.r][b.c].squashHold = true;
 
         const ca = grid[a.r][a.c], cb = grid[b.r][b.c];
         const bothZodiac = ca.special === "zodiac" && cb.special === "zodiac";
