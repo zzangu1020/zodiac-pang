@@ -4,8 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.5" />
-  <!-- 십이지팡 v8.5: 하트는 실패 시에만 1개 차감(진입·클리어·다음 관문에 타이머 유지) + 하트 보상형 광고 하루 3회 + 10관문마다 12지신 해금 + 12지신 동물 직접 등장 컷인/시그니처 스킬 이펙트·대북/징 SFX -->
+  <meta name="game-version" content="v8.6" />
+  <!-- v8.6: 뽀짝하고 가독성 좋은 오픈 라이선스(SIL OFL) 한글 폰트 — Jua(메인 UI) · Gowun Dodum(작은 설명 문구) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Jua&display=swap" rel="stylesheet" />
+  <!-- 십이지팡 v8.6: 스킬 연출 2단계 분리(Phase 1 동물 얼굴 컷인 등장·퇴장 → Phase 2 맑은 보드에서 시그니처 이펙트·타일 폭발) + 한지/국악풍 MP3 BGM(bgm_main.mp3) + 통합 ⚙️ 설정 모달(BGM·효과음 볼륨/토글·진동·Google 계정 연동) -->
   <title>십이지팡 · Zodiac Pang</title>
   <style>
     :root {
@@ -34,7 +38,7 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+      font-family: "Jua", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
       color: var(--ink);
       background: #8fd0f5;
     }
@@ -566,10 +570,22 @@
     .modal-desc {
       margin: 0;
       color: var(--ink-soft);
+      font-family: "Gowun Dodum", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       font-size: 13.5px;
       font-weight: 700;
       line-height: 1.6;
       white-space: pre-line;
+    }
+    /* v8.6: 아주 작은 설명 문구는 고운돋움으로 가독성 유지 */
+    .fusion-guide, .sk-cell small, .sk-cell b, .set-name small, .google-note, .ad-revive-note,
+    .ach-info b .ach-cond, .ach-info small, .sk-lock, .chest-result, .sk-cell b,
+    .fever-label, .types-strip, .hud-label, .diff-dot, .title-sub, .pill-btn {
+      font-family: "Gowun Dodum", "Jua", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+    }
+    .title-logo, .title-badge, .play-cta, .modal-card h2, .hud-val, .moves-shield strong, .moves-shield span,
+    .dock-btn, .m-btn, .circle-btn, .title-gear-btn, .set-name b, .google-status, .m-btn.google {
+      font-family: "Jua", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      letter-spacing: 0;
     }
     .modal-actions {
       display: flex;
@@ -881,14 +897,178 @@
     }
     .chest-gift { font-size: 22px; margin-right: 4px; }
     @keyframes chestPop { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    /* ========== v8.6: 통합 ⚙️ 설정 버튼 · 설정 모달 ========== */
+    .title-gear-btn {
+      position: absolute;
+      top: calc(10px + env(safe-area-inset-top, 0px));
+      right: 12px;
+      z-index: 6;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      background: rgba(255, 250, 240, 0.94);
+      border: 2px solid #b98b55;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.2px;
+      box-shadow: 0 3px 0 #8a6235, 0 6px 14px rgba(60, 38, 16, 0.18);
+      cursor: pointer;
+    }
+    .title-gear-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6235; }
+    .settings-card {
+      max-width: 352px;
+      max-height: 88dvh;
+      padding: 16px 13px 13px;
+    }
+    .settings-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      padding: 2px;
+      text-align: left;
+    }
+    .set-row {
+      padding: 9px 10px;
+      border-radius: 16px;
+      background: #fffaf0;
+      border: 2px solid #d8bd94;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.12);
+      flex: none;
+    }
+    .set-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .set-ico {
+      width: 32px;
+      height: 32px;
+      flex: none;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      background: linear-gradient(180deg, #fff3c4 0%, #ffd45e 100%);
+      border: 1.5px solid #c98a12;
+      box-shadow: 0 2px 0 rgba(165, 106, 10, 0.35);
+    }
+    .set-name { flex: 1 1 auto; min-width: 0; }
+    .set-name b { display: block; font-size: 13px; font-weight: 900; color: var(--ink); line-height: 1.25; }
+    .set-name small { display: block; margin-top: 1px; font-size: 10px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; word-break: keep-all; }
+    .toggle-sw {
+      flex: none;
+      width: 52px;
+      height: 30px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid #b98b55;
+      background: #d9c8ad;
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(60, 38, 16, 0.18);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .toggle-sw::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #fffaf0;
+      border: 1.5px solid #b98b55;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.25);
+      transition: transform 0.15s ease;
+    }
+    .toggle-sw[aria-pressed="true"] { background: linear-gradient(180deg, #32cf98 0%, #15a67a 100%); border-color: #0e7c59; }
+    .toggle-sw[aria-pressed="true"]::after { transform: translateX(22px); border-color: #0e7c59; }
+    .toggle-sw:disabled { opacity: 0.45; cursor: not-allowed; }
+    .set-vol {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      padding: 0 2px;
+    }
+    .set-vol .vol-ico { flex: none; width: 16px; text-align: center; font-size: 13px; }
+    .set-vol input[type="range"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      height: 26px;
+      accent-color: #15a67a;
+      cursor: pointer;
+    }
+    .set-vol output {
+      flex: none;
+      width: 42px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 900;
+      color: #a3641a;
+      font-variant-numeric: tabular-nums;
+    }
+    .set-row.off { background: #f4ecdd; }
+    .set-row.off .set-vol { opacity: 0.45; }
+    .google-box {
+      background: #fff3d6;
+      border: 2px dashed #e2a83c;
+      box-shadow: none;
+    }
+    .google-status { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 900; color: #6b3c14; line-height: 1.35; }
+    .google-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: #c2a77c; box-shadow: 0 0 0 3px rgba(194, 167, 124, 0.22); }
+    .google-box.linked .google-dot { background: #15a67a; box-shadow: 0 0 0 3px rgba(21, 166, 122, 0.22); }
+    .google-note { margin: 6px 0 8px; font-size: 10.5px; font-weight: 700; color: #7a5c42; line-height: 1.45; word-break: keep-all; }
+    .google-note:empty { display: none; }
+    .m-btn.google {
+      flex: none;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      margin-top: 0;
+      padding: 10px 12px;
+      background: #fffdf8;
+      border-color: #c9a679;
+      font-size: 13.5px;
+    }
+    .m-btn.google:disabled { opacity: 0.6; cursor: default; }
+    .g-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #fff;
+      border: 2px solid #4285f4;
+      color: #4285f4;
+      font-size: 12px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .settings-card .modal-actions { margin-top: 10px; }
   </style>
 </head>
 <body>
   <div class="world-bg"></div>
   <div class="petals" id="petals"></div>
+  <!-- v8.6: 한지/국악풍 메인 BGM (80초 루프, 첫 터치 언락 · 실패 시 절차적 BGM 폴백) -->
+  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=86" loop preload="auto"></audio>
 
   <!-- 타이틀 화면 -->
   <section id="introScreen" class="screen title-screen active">
+    <button id="titleSettingsBtn" class="title-gear-btn" type="button" aria-label="설정">⚙️ 설정</button>
     <div class="title-top">
       <div class="title-badge">十二支神 · 퍼즐</div>
       <h1 class="title-logo">십이지팡</h1>
@@ -929,8 +1109,7 @@
       </button>
       <div class="top-toggles">
         <button id="skillBookBtn" class="circle-btn" aria-label="스킬 도감" title="스킬 도감">📖</button>
-        <button id="bgmBtn" class="circle-btn" aria-label="배경음악" aria-pressed="true" title="BGM">🎵</button>
-        <button id="soundBtn" class="circle-btn" aria-label="효과음" aria-pressed="true" title="효과음">🔊</button>
+        <button id="settingsBtn" class="circle-btn" aria-label="설정" title="설정">⚙️</button>
       </div>
     </div>
 
@@ -1071,6 +1250,54 @@
     </div>
   </div>
 
+  <!-- v8.6: 통합 ⚙️ 설정 모달 (배경음악 · 효과음 · 진동 · Google 계정 연동) -->
+  <div id="settingsModal" class="modal">
+    <div class="modal-card settings-card">
+      <h2>⚙️ 설정</h2>
+      <div class="settings-list">
+        <div class="set-row" id="setRowBgm">
+          <div class="set-head">
+            <div class="set-ico">🎵</div>
+            <div class="set-name"><b>배경음악 (BGM)</b><small id="bgmState">켜짐 · 볼륨 40%</small></div>
+            <button id="bgmToggle" class="toggle-sw" type="button" aria-label="배경음악 켜기/끄기" aria-pressed="true"></button>
+          </div>
+          <div class="set-vol">
+            <span class="vol-ico">🔈</span>
+            <input id="bgmVolRange" type="range" min="0" max="100" step="1" value="40" aria-label="배경음악 볼륨" />
+            <output id="bgmVolOut" for="bgmVolRange">40%</output>
+          </div>
+        </div>
+        <div class="set-row" id="setRowSfx">
+          <div class="set-head">
+            <div class="set-ico">🔊</div>
+            <div class="set-name"><b>효과음 (SFX)</b><small id="sfxState">켜짐 · 볼륨 85%</small></div>
+            <button id="sfxToggle" class="toggle-sw" type="button" aria-label="효과음 켜기/끄기" aria-pressed="true"></button>
+          </div>
+          <div class="set-vol">
+            <span class="vol-ico">🔉</span>
+            <input id="sfxVolRange" type="range" min="0" max="100" step="1" value="85" aria-label="효과음 볼륨" />
+            <output id="sfxVolOut" for="sfxVolRange">85%</output>
+          </div>
+        </div>
+        <div class="set-row" id="setRowHaptic">
+          <div class="set-head">
+            <div class="set-ico">📳</div>
+            <div class="set-name"><b>진동 (Haptic)</b><small id="hapticState">켜짐 · 스왑·매치·스킬·합체·클리어</small></div>
+            <button id="hapticToggle" class="toggle-sw" type="button" aria-label="진동 켜기/끄기" aria-pressed="true"></button>
+          </div>
+        </div>
+        <div class="set-row google-box" id="googleBox">
+          <div class="google-status"><span class="google-dot"></span><span id="googleStatus">게스트 플레이 중 · 이 기기에만 저장됨</span></div>
+          <p class="google-note" id="googleNote">구글 계정을 연동하면 다른 기기에서도 이어서 플레이할 수 있어요.</p>
+          <button id="googleLinkBtn" class="m-btn google" type="button"><span class="g-mark">G</span><span id="googleLinkLabel">Google 계정으로 저장</span></button>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="settingsCloseBtn" class="m-btn primary">닫기</button>
+      </div>
+    </div>
+  </div>
+
   <script>
     const SIZE = 8;
     const MAX_STAGE = 300;
@@ -1097,6 +1324,9 @@
       "#36b88e", "#87c454", "#f0b93e", "#d4cbbd",
       "#ad7c55", "#e8544e", "#dfa055", "#ec8aa9"
     ];
+    // v8.6: 캔버스 폰트 — Jua(메인 UI) · Gowun Dodum(작은 설명). 로드 실패 시 시스템 폰트로 폴백
+    const UI_FONT = "'Jua', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
+    const BODY_FONT = "'Gowun Dodum', 'Jua', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif";
     const sprites = [];
     const spriteReady = [];
     for (let i = 0; i < 12; i++) {
@@ -1148,11 +1378,17 @@
       return { kind: "synergy", a: t1, b: t2, name: "합체", banner: `${skillsOf(t1).animal} × ${skillsOf(t2).animal} 합체!`, sub: "합체 점수 ×1.5 · 피버 +25" };
     }
 
-    // ===== 사운드 엔진 (효과음 + 전통 5음계 절차적 BGM) =====
-    let soundOn = localStorage.getItem("zodiac_pang_sound") !== "0";
-    let bgmOn = localStorage.getItem("zodiac_pang_bgm") !== "0";
+    // ===== 사운드 엔진 (효과음 + v8.6: MP3 BGM + 실패 시 절차적 BGM 폴백) =====
+    // v8.6: 통합 설정값은 save.settings에 저장. 아래 변수는 코드 호환을 위한 미러.
+    let soundOn = true;        // settings.sfxOn 미러
+    let bgmOn = true;          // settings.bgmOn 미러
+    let sfxVol = 0.85;         // 효과음 볼륨 (0~1)
+    let bgmVol = 0.40;         // 배경음악 볼륨 (0~1)
+    let hapticOn = true;       // 진동 ON/OFF
     let audioCtx = null;
+    let sfxMaster = null;      // 효과음 마스터 게인 (sfxVol 연동)
     let feverActive = false;
+    let hapticLog = [];        // 검증용: 진동 호출 기록
 
     function getAudioCtx() {
       if (!audioCtx) {
@@ -1162,16 +1398,27 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
+    // 모든 효과음은 이 마스터 게인을 거쳐 나간다 (sfxVol 일괄 적용)
+    function sfxOut(ac) {
+      if (!ac) return null;
+      if (!sfxMaster || sfxMaster.context !== ac) {
+        sfxMaster = ac.createGain();
+        sfxMaster.gain.value = Math.max(0, Math.min(1, sfxVol));
+        sfxMaster.connect(ac.destination);
+      }
+      return sfxMaster;
+    }
     function ensureAudio() {
       const ac = getAudioCtx();
-      if (ac && bgmOn) startBgm();
+      bgmUnlocked = true;
+      if (bgmOn) startBgm();
       return ac;
     }
     function unlockAudio() {
+      bgmUnlocked = true;
       const ac = getAudioCtx();
-      if (!ac) return;
-      if (ac.state === "running") { if (bgmOn) startBgm(); }
-      else ac.resume().then(() => { if (bgmOn) startBgm(); }).catch(() => {});
+      if (ac && ac.state === "suspended") ac.resume().catch(() => {});
+      if (bgmOn) startBgm();
     }
     window.addEventListener("pointerdown", unlockAudio, { capture: true });
     window.addEventListener("keydown", unlockAudio);
@@ -1190,7 +1437,7 @@
       gain.gain.linearRampToValueAtTime(gainPeak, now + 0.012);
       gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
       osc.connect(gain);
-      gain.connect(ac.destination);
+      gain.connect(sfxOut(ac));
       osc.start(now);
       osc.stop(now + dur + 0.01);
     }
@@ -1232,7 +1479,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ac.destination);
+      o.connect(g); g.connect(sfxOut(ac));
       o.start(t); o.stop(t + dur + 0.02);
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
       const lp = ac.createBiquadFilter(); lp.type = "lowpass";
@@ -1241,7 +1488,7 @@
       ng.gain.setValueAtTime(0.0001, t);
       ng.gain.linearRampToValueAtTime(peak * 0.55, t + 0.004);
       ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      src.connect(lp); lp.connect(ng); ng.connect(ac.destination);
+      src.connect(lp); lp.connect(ng); ng.connect(sfxOut(ac));
       src.start(t); src.stop(t + 0.16);
     }
     // 징 울림: 비화성 배음 여러 개의 긴 여운 + 금속성 쉬머
@@ -1255,7 +1502,7 @@
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime((peak / partials.length) * (1.9 - k * 0.22), t + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(g); g.connect(ac.destination);
+        o.connect(g); g.connect(sfxOut(ac));
         o.start(t); o.stop(t + d + 0.04);
       });
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
@@ -1264,7 +1511,7 @@
       g2.gain.setValueAtTime(0.0001, t);
       g2.gain.linearRampToValueAtTime(peak * 0.32, t + 0.01);
       g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.5);
-      src.connect(hp); hp.connect(g2); g2.connect(ac.destination);
+      src.connect(hp); hp.connect(g2); g2.connect(sfxOut(ac));
       src.start(t); src.stop(t + dur * 0.6);
     }
     // 베기: 대역 통과 노이즈 스윕
@@ -1277,7 +1524,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(ac.destination);
+      src.connect(bp); bp.connect(g); g.connect(sfxOut(ac));
       src.start(t); src.stop(t + dur + 0.02);
     }
     // 휘익: 컷인 돌진/불꽃 바람 소리
@@ -1291,7 +1538,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + dur * 0.38);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(ac.destination);
+      src.connect(bp); bp.connect(g); g.connect(sfxOut(ac));
       src.start(t); src.stop(t + dur + 0.02);
     }
     function sfxBlipAt(ac, t, freq, dur = 0.06, type = "triangle", peak = 0.08, slideTo = null) {
@@ -1302,7 +1549,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(ac.destination);
+      o.connect(g); g.connect(sfxOut(ac));
       o.start(t); o.stop(t + dur + 0.02);
     }
     function sfxHeartCharge() {
@@ -1442,58 +1689,115 @@
       }
     }
 
-    function startBgm() {
+    function startBgmProc() {
       if (!bgmOn || BGM.timer) return;
       const ac = getAudioCtx();
       if (!ac) return;
       if (!BGM.master) {
         BGM.master = ac.createGain();
-        BGM.master.gain.value = 0.85;
         BGM.master.connect(ac.destination);
       }
+      BGM.master.gain.value = 0.85 * Math.max(0, Math.min(1, bgmVol));
       if (BGM.nextTime < ac.currentTime) BGM.nextTime = ac.currentTime + 0.08;
       BGM.timer = setInterval(scheduleBgm, 60);
     }
-    function stopBgm() {
+    function stopBgmProc() {
       if (BGM.timer) { clearInterval(BGM.timer); BGM.timer = null; }
       BGM.step = 0;
       BGM.nextTime = 0;
     }
+
+    // ===== v8.6: HTML5 <audio> 메인 MP3 BGM + 첫 터치 언락 + 실패 시 절차적 폴백 =====
+    const bgmAudio = document.getElementById("bgmAudio");
+    let bgmFallback = false;    // MP3 로드/재생 불가 시에만 절차적 BGM으로 폴백
+    let bgmUnlocked = false;    // 첫 사용자 제스처로 재생 허용됨
+    let bgmAudioFailed = false;
+
+    function bgmAudioActive() { return !!(bgmAudio && !bgmFallback && !bgmAudioFailed); }
+    function applyBgmVolume() {
+      if (bgmAudio) { try { bgmAudio.volume = Math.max(0, Math.min(1, bgmVol)); } catch {} }
+      if (BGM.master) BGM.master.gain.value = 0.85 * Math.max(0, Math.min(1, bgmVol));
+    }
+    function applySfxVolume() {
+      if (sfxMaster) sfxMaster.gain.value = Math.max(0, Math.min(1, sfxVol));
+    }
+    function startBgm() {
+      if (!bgmOn) return;
+      if (bgmAudioActive()) {
+        try {
+          bgmAudio.loop = true;
+          bgmAudio.volume = Math.max(0, Math.min(1, bgmVol));
+          if (!bgmAudio.paused) return;
+          const pr = bgmAudio.play();
+          if (pr && typeof pr.catch === "function") {
+            pr.catch((err) => {
+              const name = err && err.name;
+              if (name === "NotAllowedError") { bgmUnlocked = false; return; } // 다음 터치에서 다시 시도
+              if (name === "AbortError") return;
+              bgmFallback = true; bgmAudioFailed = true;                 // 네트워크·디코딩 실패 → 절차적 폴백
+              if (bgmOn) startBgmProc();
+            });
+          }
+          return;
+        } catch (e) {
+          bgmFallback = true; bgmAudioFailed = true;
+        }
+      }
+      startBgmProc();
+    }
+    function stopBgm() {
+      if (bgmAudio) { try { bgmAudio.pause(); } catch {} }
+      stopBgmProc();
+    }
+    if (bgmAudio) {
+      bgmAudio.addEventListener("error", () => {
+        bgmFallback = true; bgmAudioFailed = true;
+        if (bgmOn) startBgmProc();
+      });
+    }
+    // 탭이 숨겨지면 BGM 일시정지, 돌아오면 재개
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) {
+        if (bgmAudio && !bgmAudio.paused) { try { bgmAudio.pause(); } catch {} }
+        if (BGM.timer) stopBgmProc();
+      } else if (bgmOn && bgmUnlocked) {
+        startBgm();
+      }
+    });
+
     function bgmSetTense(on) {
       const next = !!on;
       if (BGM.tense === next) return;
       BGM.tense = next;
+      if (bgmAudio && bgmAudioActive()) { try { bgmAudio.playbackRate = next ? 1.12 : 1.0; } catch {} }
       if (next) showToast("⚡ 막판! 남은 수 5개 이하");
     }
 
-    const soundBtn = document.getElementById("soundBtn");
-    const bgmBtn = document.getElementById("bgmBtn");
-    function renderSoundBtn() {
-      soundBtn.textContent = soundOn ? "🔊" : "🔇";
-      soundBtn.classList.toggle("off", !soundOn);
-      soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
-      soundBtn.title = soundOn ? "효과음 켜짐" : "효과음 꺼짐";
-      bgmBtn.textContent = "🎵";
-      bgmBtn.classList.toggle("off", !bgmOn);
-      bgmBtn.setAttribute("aria-pressed", bgmOn ? "true" : "false");
-      bgmBtn.title = bgmOn ? "BGM 켜짐" : "BGM 꺼짐";
+    // ===== v8.6: 통합 ⚙️ 설정 (save.settings) =====
+    function clampVol(v, d) { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : d; }
+    function applySettingsToAudio() {
+      const s = save.settings;
+      soundOn = !!s.sfxOn;
+      bgmOn = !!s.bgmOn;
+      sfxVol = clampVol(s.sfxVol, 0.85);
+      bgmVol = clampVol(s.bgmVol, 0.40);
+      hapticOn = s.hapticOn !== false;
+      applyBgmVolume(); applySfxVolume();
     }
-    soundBtn.onclick = () => {
-      soundOn = !soundOn;
-      try { localStorage.setItem("zodiac_pang_sound", soundOn ? "1" : "0"); } catch {}
-      renderSoundBtn();
-      if (soundOn) sfxSwap();
-    };
-    bgmBtn.onclick = () => {
-      bgmOn = !bgmOn;
-      try { localStorage.setItem("zodiac_pang_bgm", bgmOn ? "1" : "0"); } catch {}
-      renderSoundBtn();
-      if (bgmOn) { ensureAudio(); startBgm(); } else stopBgm();
-    };
-    renderSoundBtn();
+    function persistLegacyAudioKeys() {
+      try {
+        localStorage.setItem("zodiac_pang_sound", save.settings.sfxOn ? "1" : "0");
+        localStorage.setItem("zodiac_pang_bgm", save.settings.bgmOn ? "1" : "0");
+      } catch {}
+    }
+    function saveSettings() { persistLegacyAudioKeys(); persist(); }
 
-    function haptic(ms = 12) {
-      if (navigator.vibrate) try { navigator.vibrate(ms); } catch {}
+    function haptic(pattern = 12) {
+      hapticLog.push({ pattern: Array.isArray(pattern) ? pattern.slice() : pattern, at: Math.round(performance.now()) });
+      if (hapticLog.length > 80) hapticLog.shift();
+      if (!hapticOn) return false;
+      if (typeof navigator === "undefined" || !navigator.vibrate) return false;
+      try { return navigator.vibrate(pattern); } catch { return false; }
     }
 
     // 저장 데이터
@@ -1501,6 +1805,12 @@
       return { byType: new Array(12).fill(0), fusions: 0, legendary: 0, awakenings: 0, iceBroken: 0, maxCombo: 0 };
     }
     function defaultItems() { return { revive: 1, hammer: 1, freeShuffle: 1 }; }
+    // v8.6: 통합 설정 기본값 (기존 localStorage 토글 키가 있으면 그 값을 이어받는다)
+    function defaultSettings() {
+      let lb = null, ls = null;
+      try { lb = localStorage.getItem("zodiac_pang_bgm"); ls = localStorage.getItem("zodiac_pang_sound"); } catch {}
+      return { bgmOn: lb !== "0", sfxOn: ls !== "0", bgmVol: 0.40, sfxVol: 0.85, hapticOn: true };
+    }
     function loadSave() {
       try {
         const d = JSON.parse(localStorage.getItem(SAVE_KEY) || localStorage.getItem("zodiac_pang_canvas_v2") || localStorage.getItem("zodiac_pang_canvas_v1") || "{}");
@@ -1520,6 +1830,17 @@
         } : defaultItems();
         const da = d.ach && typeof d.ach === "object" ? d.ach : {};
         const dah = d.adHearts && typeof d.adHearts === "object" ? d.adHearts : null;
+        const dset = d.settings && typeof d.settings === "object" ? d.settings : {};
+        const dflt = defaultSettings();
+        const settings = {
+          bgmOn: typeof dset.bgmOn === "boolean" ? dset.bgmOn : dflt.bgmOn,
+          sfxOn: typeof dset.sfxOn === "boolean" ? dset.sfxOn : dflt.sfxOn,
+          bgmVol: dset.bgmVol != null ? clampVol(dset.bgmVol, 0.40) : 0.40,
+          sfxVol: dset.sfxVol != null ? clampVol(dset.sfxVol, 0.85) : 0.85,
+          hapticOn: typeof dset.hapticOn === "boolean" ? dset.hapticOn : true
+        };
+        const dc = d.cloud && typeof d.cloud === "object" ? d.cloud : null;
+        const cloud = { linked: !!(dc && dc.linked), name: dc && typeof dc.name === "string" ? dc.name : null, at: dc && Number(dc.at) || 0 };
         return {
           unlocked: Math.max(1, Math.min(MAX_STAGE, d.unlocked || 1)),
           stars: d.stars && typeof d.stars === "object" ? d.stars : {},
@@ -1527,14 +1848,15 @@
           lastHeartAt: d.lastHeartAt || Date.now(),
           adHearts: { date: dah && typeof dah.date === "string" ? dah.date : "", used: dah ? Math.max(0, Math.min(AD_HEART_DAILY_MAX, Math.floor(Number(dah.used) || 0))) : 0 },
           items, chestClaimedStars: Math.max(0, Math.floor(Number(d.chestClaimedStars) || 0)),
-          stats,
+          stats, settings, cloud,
           ach: { claimed: (da.claimed && typeof da.claimed === "object") ? da.claimed : {}, title: typeof da.title === "string" ? da.title : null }
         };
       } catch {
-        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), ach: { claimed: {}, title: null } };
+        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), settings: defaultSettings(), cloud: { linked: false, name: null, at: 0 }, ach: { claimed: {}, title: null } };
       }
     }
     let save = loadSave();
+    applySettingsToAudio();
     function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
 
     function syncHearts() {
@@ -1860,9 +2182,14 @@
     let skillPopup = null;         // 스킬명 팝업 배너
     let lastSkill = null;          // 마지막 발동 스킬 기록(검증·디버그용)
     // v8.5: 동물 직접 등장 컷인 · 히트스톱 · 시그니처 이펙트 상태
-    const CUTIN_MS = 780;          // 단일 동물 컷인 기준 길이(ms)
-    const FUSION_CUTIN_MS = 900;   // 합체 교차 컷인 기준 길이(ms)
+    // v8.6: 2단계 시퀀스 — Phase 1(컷인 등장·퇴장 420~480ms, 이 동안 보드 타일은 아직 터지지 않음)
+    //                      → Phase 2(얼굴·어둠 완전히 치우고 맑은 보드에서 시그니처 이펙트·타일 폭발 520~650ms)
+    const CUTIN_MS = 460;          // Phase 1 · 단일 동물 컷인 등장·퇴장(ms)
+    const FUSION_CUTIN_MS = 500;   // Phase 1 · 합체 교차 컷인 등장·퇴장(ms)
+    const SKILL_FX_MS = 560;       // Phase 2 · 보드 스킬 발동·시그니처 이펙트(ms)
+    const FUSION_FX_MS = 620;      // Phase 2 · 합체 대폭발(ms)
     const HITSTOP_MS = 95;         // 스킬 발동 순간 짧은 히트스톱(0.08~0.12초)
+    const CUTIN_POPUP_EASE = 1;
     let fxClockSkew = 0;           // 히트스톱 누적(ms): 이펙트 시계(fxNow)를 그만큼 뒤로 민다
     let hitstopUntil = 0;          // 히트스톱 종료 실제 시각(performance.now 기준)
     let skillCutin = null;         // 현재 표시 중인 동물 등장 컷인 (한 번에 하나만)
@@ -1886,7 +2213,9 @@
         a, b: isFusion ? b : null,
         aName: skillsOf(a).animal, bName: isFusion ? skillsOf(b).animal : null,
         label: label || "", sub: sub || "",
+        phase: 1,
         t0: fxNow(), dur: (dur || (isFusion ? FUSION_CUTIN_MS : CUTIN_MS)) * skillTimingMult,
+        phase2Ms: Math.round((isFusion ? FUSION_FX_MS : SKILL_FX_MS) * skillTimingMult),
         seed: Math.random() * Math.PI * 2,
         ar: anchor && typeof anchor.r === "number" ? anchor.r : 3.5,
         ac: anchor && typeof anchor.c === "number" ? anchor.c : 3.5
@@ -2274,7 +2603,7 @@
                 drawRoundRect(ctx, PAD + c * cs + 4, PAD + r * cs + 4, 15, 15, 5);
                 ctx.fill();
                 ctx.fillStyle = "#fff";
-                ctx.font = "900 10px sans-serif";
+                ctx.font = "400 10px " + UI_FONT;
                 ctx.textAlign = "center";
                 ctx.textBaseline = "middle";
                 ctx.fillText("2", PAD + c * cs + 11.5, PAD + r * cs + 12);
@@ -2294,7 +2623,7 @@
               ctx.lineWidth = Math.max(1.6, cs * 0.03);
               ctx.stroke();
               ctx.fillStyle = "#fff4bd";
-              ctx.font = `900 ${Math.round(br * 1.15)}px sans-serif`;
+              ctx.font = `400 ${Math.round(br * 1.15)}px ` + UI_FONT;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
               ctx.fillText(sk.glyph, bx, by + 0.5);
@@ -2309,7 +2638,7 @@
               ctx.lineWidth = 1.6;
               ctx.stroke();
               ctx.fillStyle = "#fff4bd";
-              ctx.font = "900 10px sans-serif";
+              ctx.font = "400 10px " + UI_FONT;
               ctx.textAlign = "center";
               ctx.textBaseline = "middle";
               ctx.fillText(mark, bx, by + 0.5);
@@ -2345,7 +2674,7 @@
         if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-        ctx.font = ft.big ? "900 19px sans-serif" : "900 15px sans-serif";
+        ctx.font = (ft.big ? "400 20px " : "400 16px ") + UI_FONT;
         ctx.textAlign = "center";
         ctx.strokeStyle = "#fffaf0";
         ctx.lineWidth = 4;
@@ -2673,9 +3002,24 @@
       }
     }
     function skillsOf(type) { return ZODIAC_SKILLS[type] || ZODIAC_SKILLS[0]; }
-    function showSkillPopup(type, sub = "") {
+    function showSkillPopup(type, sub = "", opts = {}) {
       const sk = skillsOf(type);
-      skillPopup = { type, title: `${sk.animal} · ${sk.name}!`, sub, glyph: sk.glyph, t0: fxNow(), dur: 1150 * skillTimingMult };
+      // v8.6: Phase 1 동안 한지 금박 배너가 같이 등장 → Phase 2 시작과 함께 상단 테두리로 작게 올라가 빠르게 페이드아웃
+      const mini = !!opts.mini;
+      const p1 = mini ? 0 : CUTIN_MS * skillTimingMult;
+      skillPopup = {
+        type, title: `${sk.animal} · ${sk.name}!`, sub, glyph: sk.glyph, t0: fxNow(), mini,
+        phase1: p1, dur: mini ? 420 * skillTimingMult : (CUTIN_MS + 360) * skillTimingMult
+      };
+    }
+    // v8.6: Phase 1 컷인 등장 효과음 — 휘익 + 짧은 대북 한 방 (Phase 2에서 본격 타격음이 울린다)
+    function sfxSkillCutin(type) {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const t = ac.currentTime + 0.005;
+      const m = feverActive ? 1.1 : 1;
+      sfxDrumAt(ac, t, 74, 0.11, 0.2, 130);
+      sfxWhooshAt(ac, t, 0.09, 0.26, 320, 2200 * m);
     }
     function pushSkillFx(fx) { fx.t0 = fxNow(); fx.dur = (fx.dur || 520) * skillTimingMult; skillFx.push(fx); }
     function addFeverGauge(n) {
@@ -2692,6 +3036,14 @@
       sfxJingAt(ac, t + 0.012, jing, 0.95, 150 * m);
       sfxWhooshAt(ac, t, whoosh, 0.22, 420, 2800 * m);
       sfxSlashAt(ac, t + 0.02, slash, 0.18, 3200 * m, 520);
+    }
+    // v8.6: 합체 Phase 1(컷인 교차 등장)용 가벼운 휘익·북소리 — Phase 2에서 본격 합체 타격음이 울린다
+    function sfxFusionCutin() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const t = ac.currentTime + 0.005;
+      sfxWhooshAt(ac, t, 0.11, 0.3, 300, 2600);
+      sfxDrumAt(ac, t + 0.02, 70, 0.12, 0.22, 140);
     }
     function sfxFusion() {
       if (!soundOn) return;
@@ -2741,7 +3093,7 @@
             g.gain.setValueAtTime(0.0001, t + 0.02);
             g.gain.linearRampToValueAtTime(0.12, t + 0.07);
             g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-            o.connect(g); g.connect(ac.destination);
+            o.connect(g); g.connect(sfxOut(ac));
             o.start(t + 0.02); o.stop(t + 0.54);
           })();
           sfxWhooshAt(ac, t + 0.1, 0.13, 0.36, 260, 1500);
@@ -2781,7 +3133,7 @@
             g.gain.linearRampToValueAtTime(0.085, t + 0.09);
             g.gain.setValueAtTime(0.075, t + 0.34);
             g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-            o.connect(g); g.connect(ac.destination);
+            o.connect(g); g.connect(sfxOut(ac));
             o.start(t + 0.03); o.stop(t + 0.64);
           })();
           break;
@@ -2809,14 +3161,30 @@
       if (!inFusion) { bumpSkillStat(type); persist(); }
       lastSkill = { type, animal: sk.animal, name: sk.name, anchor: { r: ar, c: ac }, targets: [], meta: {} };
       if (!inFusion) {
-        // v8.5: 짧은 히트스톱(0.08~0.12초) → 배경 어둡게·집중선 → 동물 일러스트가 큼직하게 튀어나오는 컷인
+        // ===== Phase 1 (약 460ms): 히트스톱 → 보드 살짝 어둡게·집중선 → 동물 얼굴 컷인 + 한지 금박 배너가 빠르게 등장·퇴장 =====
+        //   이 동안 보드 타일은 아직 하나도 터지지 않는다.
         lastSkill.hitstopMs = hitStop(HITSTOP_MS);
-        startSkillCutin(type, null, `${sk.animal} · ${sk.name}!`, "", { r: ar, c: ac });
-        lastSkill.cutin = { kind: "single", a: type, b: null, aAnimal: sk.animal, dur: Math.round(skillCutin.dur), hitstopMs: lastSkill.hitstopMs };
+        const myCutin = startSkillCutin(type, null, `${sk.animal} · ${sk.name}!`, "", { r: ar, c: ac });
+        lastSkill.cutin = {
+          kind: "single", a: type, b: null, aAnimal: sk.animal,
+          dur: Math.round(myCutin.dur), hitstopMs: lastSkill.hitstopMs,
+          phase1Ms: Math.round(myCutin.dur), phase2Ms: myCutin.phase2Ms
+        };
+        lastSkill.phase1Start = Math.round(fxNow());
+        showSkillPopup(type, "");
+        sfxSkillCutin(type);
+        haptic(18);
+        await swait(CUTIN_MS);
+        // Phase 1 종료: 동물 얼굴·어두운 비네트·배너를 완전히 치운다
+        if (skillCutin === myCutin) skillCutin = null;
+        skillPopup = null;
       }
-      showSkillPopup(type, "");
+      // ===== Phase 2 (약 560ms): 맑고 선명해진 보드 위에서 시그니처 이펙트 + 실제 타일 삭제·변환 폭발 =====
+      lastSkill.phase2Start = Math.round(fxNow());
+      lastSkill.phase2Ms = Math.round(SKILL_FX_MS * skillTimingMult);
+      showSkillPopup(type, "", { mini: true });
       sfxSkill(type);
-      haptic(28);
+      haptic(35);
       const visited = new Set();
       const hits = [];
       const addHit = (rr, cc) => { hits.push(...triggerSpecial(rr, cc, visited)); };
@@ -3119,7 +3487,7 @@
       const el = now - cutin.t0;
       const p = cutin.pinnedAt != null ? cutin.pinnedAt : el / cutin.dur;
       const inP = Math.min(1, p / 0.16);
-      const outP = p > 0.80 ? (p - 0.80) / 0.20 : 0;
+      const outP = p > 0.74 ? (p - 0.74) / 0.26 : 0;
       return { el, p, inP, outP, life: inP * (1 - outP) };
     }
 
@@ -3193,7 +3561,7 @@
         ctx.fillStyle = ZODIAC_COLORS[type] || "#999";
         ctx.beginPath(); ctx.arc(0, 0, size * 0.38, 0, Math.PI * 2); ctx.fill();
         ctx.fillStyle = "#fff";
-        ctx.font = `900 ${Math.round(size * 0.34)}px sans-serif`;
+        ctx.font = `400 ${Math.round(size * 0.34)}px ` + UI_FONT;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillText(skillsOf(type).animal.charAt(0), 0, 0);
       }
@@ -3203,7 +3571,7 @@
       if (alpha <= 0.02) return;
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.font = "900 12px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      ctx.font = "400 12.5px " + UI_FONT;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       const w = ctx.measureText(text).width + 24, h = 21;
       drawRoundRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
@@ -3227,11 +3595,14 @@
         const sx = PAD + (skillCutin.ac + 0.5) * cs, sy = PAD + (skillCutin.ar + 0.5) * cs;
         const ex = W / 2, ey = W * 0.50;
         const mv = easeOutCubic(Math.min(1, p / 0.42));
+        // v8.6 Phase 1 퇴장: 얼굴이 아래로 슬라이드하며 빠르게 축소·페이드아웃 (곹바로 보드가 맑아짐)
+        const exitY = outP * W * 0.11;
+        const exitS = 1 - outP * 0.24;
         const x = sx + (ex - sx) * mv;
-        const y = sy + (ey - sy) * mv - Math.sin(Math.min(1, p / 0.42) * Math.PI) * cs * 0.35;
+        const y = sy + (ey - sy) * mv - Math.sin(Math.min(1, p / 0.42) * Math.PI) * cs * 0.35 + exitY;
         const pop = p < 0.34 ? 0.35 + 0.92 * easeOutBack(p / 0.34) : 1.27 - 0.27 * Math.min(1, (p - 0.34) / 0.22);
         const shake = el < 220 ? Math.sin(el * 0.09) * 3 * (1 - el / 220) : 0;
-        const size = W * 0.66 * Math.max(0.2, pop);
+        const size = W * 0.66 * Math.max(0.2, pop) * exitS;
         const rot = (1 - mv) * -0.24 + (1 - outP) * 0.03 + Math.sin(el * 0.02) * 0.015;
         // 잔상 2겹 (돌진 궤적 뒤쪽)
         for (let k = 2; k >= 1; k--) {
@@ -3262,12 +3633,15 @@
         const a = skillCutin.a, b = skillCutin.b;
         const A = ZODIAC_COLORS[a] || "#f08a38", B = ZODIAC_COLORS[b] || "#36b88e";
         const mv = easeOutCubic(Math.min(1, p / 0.48));
-        const size = W * 0.56 * (0.4 + 0.66 * easeOutBack(Math.min(1, p / 0.32)));
+        // v8.6 Phase 1 퇴장: 두 동물이 교차 후 좌우로 슬라이드·축소·페이드아웃
+        const exitY = outP * W * 0.10;
+        const exitS = 1 - outP * 0.26;
+        const size = W * 0.56 * (0.4 + 0.66 * easeOutBack(Math.min(1, p / 0.32))) * exitS;
         const shake = el < 200 ? Math.sin(el * 0.1) * 3 * (1 - el / 200) : 0;
         const ax0 = -W * 0.26, ay0 = W * 0.26, ax1 = W * 0.68, ay1 = W * 0.58;
         const bx0 = W * 1.26, by0 = W * 0.74, bx1 = W * 0.32, by1 = W * 0.42;
-        const ax = ax0 + (ax1 - ax0) * mv + shake, ay = ay0 + (ay1 - ay0) * mv;
-        const bx = bx0 + (bx1 - bx0) * mv + shake, by = by0 + (by1 - by0) * mv;
+        const ax = ax0 + (ax1 - ax0) * mv + shake - outP * W * 0.10, ay = ay0 + (ay1 - ay0) * mv + exitY;
+        const bx = bx0 + (bx1 - bx0) * mv + shake + outP * W * 0.10, by = by0 + (by1 - by0) * mv + exitY;
         const rotA = (1 - mv) * -0.4 + 0.10, rotB = (1 - mv) * 0.4 - 0.10;
         for (let k = 2; k >= 1; k--) {
           const mvg = easeOutCubic(Math.max(0, Math.min(1, p / 0.48 - k * 0.09)));
@@ -3361,84 +3735,116 @@
     }
 
     // v8.5: 합체 배너 — 한지 두루마리 + 금박 제목 + 붉은 인장 (용호상박! · 호랑이 각성! · 합체!)
+    // v8.6: Phase 1 동안만 크게 표시 → Phase 2 시작과 함께 상단 테두리로 작게 올라가 빠르게 페이드아웃
     function drawFusionBanner(now) {
       if (!fusionBanner) return;
       const el = now - fusionBanner.t0;
       if (el < 0) return;
       if (el > fusionBanner.dur) { fusionBanner = null; return; }
-      const p = el / fusionBanner.dur;
-      const inP = Math.min(1, el / 180);
-      const outP = p > 0.82 ? (p - 0.82) / 0.18 : 0;
-      const alpha = inP * (1 - outP);
-      const scale = 0.72 + 0.28 * Math.min(1, el / 190) + outP * 0.08;
-      const text = fusionBanner.text, sub = fusionBanner.sub || "";
+      const p1 = fusionBanner.phase1 != null ? fusionBanner.phase1 : fusionBanner.dur * 0.5;
       const W = boardSizePx;
+      const text = fusionBanner.text, sub = fusionBanner.sub || "";
+      const fontTitle = "400 26px " + UI_FONT;
+      const fontSub = "400 11px " + BODY_FONT;
+      let alpha, scale, centerY, topPinned = false;
+      if (el < p1) {
+        const p = p1 > 0 ? el / p1 : 1;
+        const inP = Math.min(1, el / 170);
+        const outP = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+        alpha = inP * (1 - outP);
+        scale = 0.72 + 0.28 * Math.min(1, el / 190) + outP * 0.06;
+        centerY = W * 0.25 + outP * 12;
+      } else {
+        const el2 = el - p1;
+        const fadeDur = Math.max(120, fusionBanner.dur - p1);
+        alpha = Math.max(0, 1 - el2 / fadeDur);
+        scale = 0.56;
+        centerY = 0; topPinned = true;
+      }
+      if (alpha <= 0.01) return;
       ctx.save();
-      ctx.globalAlpha = alpha;
-      ctx.translate(W / 2, W * 0.25);
+      ctx.translate(W / 2, centerY);
       ctx.scale(scale, scale);
-      const fontTitle = "900 26px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
       ctx.font = fontTitle;
       const tw = ctx.measureText(text).width;
-      const w = Math.min(W - 14, Math.max(tw + 68, 196));
+      const w = Math.min((W - 14) / scale, Math.max(tw + 68, 196));
       const h = sub ? 68 : 54;
-      const x = -w / 2, y = -h / 2;
-      hanjiStrip(x, y, w, h, 1);
+      const x = -w / 2, y = topPinned ? 2 / scale : -h / 2;
+      hanjiStrip(x, y, w, h, alpha);
       // 좌우 붉은 인장
+      const my = y + h / 2;
       ctx.save();
+      ctx.globalAlpha = alpha;
       ctx.fillStyle = "#c8261c";
-      ctx.beginPath(); ctx.arc(x + 22, 0, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + 22, my, 13, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(x + 22, 0, 10.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + 22, my, 10.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#fff2c0";
-      ctx.font = "900 10px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      ctx.font = "400 10px " + UI_FONT;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText("합체", x + 22, 0.5);
+      ctx.fillText("합체", x + 22, my + 0.5);
       ctx.fillStyle = "#c8261c";
-      ctx.beginPath(); ctx.arc(x + w - 22, 0, 13, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(x + w - 22, my, 13, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 1.8;
-      ctx.beginPath(); ctx.arc(x + w - 22, 0, 10.5, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x + w - 22, my, 10.5, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#fff2c0";
-      ctx.font = "900 12px sans-serif";
-      ctx.fillText("★", x + w - 22, 1);
+      ctx.font = "400 12px " + UI_FONT;
+      ctx.fillText("★", x + w - 22, my + 1);
       ctx.restore();
       ctx.font = fontTitle;
-      goldFoilText(text, 0, sub ? -8 : 1, fontTitle, 1);
+      goldFoilText(text, 0, y + (sub ? 26 : h / 2 + 1), fontTitle, alpha);
       if (sub) {
-        ctx.font = "800 11px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+        ctx.globalAlpha = alpha;
+        ctx.font = fontSub;
         ctx.textAlign = "center"; ctx.textBaseline = "middle";
         ctx.fillStyle = "#6b4420";
-        ctx.fillText(sub, 0, 19);
+        ctx.fillText(sub, 0, y + 53);
       }
       ctx.restore();
     }
 
     // v8.5: 한지 금박 스킬명 배너 — 스킬 발동 순간 보드 상단에 두루마리 띠처럼 내려온다
+    // v8.6: Phase 1 동안 크게 표시 → Phase 2 시작과 함께 상단 테두리로 작게 올라가 빠르게 페이드아웃 (보드를 가리지 않음)
     function drawSkillPopup(now) {
       if (!skillPopup) return;
       const el = now - skillPopup.t0;
       if (el < 0) return;
       if (el > skillPopup.dur) { skillPopup = null; return; }
-      const p = el / skillPopup.dur;
-      const inP = Math.min(1, el / 150);
-      const outP = p > 0.82 ? (p - 0.82) / 0.18 : 0;
-      const alpha = inP * (1 - outP);
+      const p1 = skillPopup.phase1 || 0;
+      const W = boardSizePx;
+      let alpha, scale, anchorY;
+      if (p1 > 0 && el < p1) {
+        const p = el / p1;
+        const inP = Math.min(1, el / 130);
+        const outP = p > 0.78 ? (p - 0.78) / 0.22 : 0;
+        alpha = inP * (1 - outP);
+        scale = 1 - outP * 0.08;
+        anchorY = 8 - (1 - inP) * 20 - outP * 16;
+      } else {
+        const el2 = p1 > 0 ? el - p1 : el;
+        const fadeDur = p1 > 0 ? Math.max(140, skillPopup.dur - p1) : skillPopup.dur;
+        alpha = Math.max(0, 1 - el2 / fadeDur) * 0.95;
+        scale = 0.62;
+        anchorY = 2;
+      }
+      if (alpha <= 0.01) return;
       const title = skillPopup.title, sub = skillPopup.sub || "";
-      const fontTitle = "900 17px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
-      const fontSub = "800 11px -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif";
+      const fontTitle = "400 17px " + UI_FONT;
+      const fontSub = "400 11px " + BODY_FONT;
       ctx.save();
       ctx.font = fontTitle;
       const tw = ctx.measureText(title).width;
       let sw = 0;
       if (sub) { ctx.font = fontSub; sw = ctx.measureText(sub).width; }
-      const sealW = 30;
-      const w = Math.min(boardSizePx - 10, Math.max(tw + sealW + 24, sw + 26));
+      const sealW = 34;
+      const w = Math.min((W - 8) / scale, Math.max(tw + sealW + 26, sw + 26));
       const h = sub ? 50 : 38;
-      const x = (boardSizePx - w) / 2;
-      const y = 6 - (1 - inP) * 18 - outP * 14;
+      ctx.translate(W / 2, anchorY);
+      ctx.scale(scale, scale);
+      const x = -w / 2, y = 0;
       hanjiStrip(x, y, w, h, alpha);
       // 붉은 인장(도장) 원 + 글리프
-      const sx = x + 21, sy = y + h / 2;
+      const sx = x + 23, sy = y + h / 2;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.fillStyle = "#c8261c";
@@ -3446,12 +3852,12 @@
       ctx.strokeStyle = "#ffd76a"; ctx.lineWidth = 1.6;
       ctx.beginPath(); ctx.arc(sx, sy, 9.6, 0, Math.PI * 2); ctx.stroke();
       ctx.fillStyle = "#fff2c0";
-      ctx.font = "900 12px sans-serif";
+      ctx.font = "400 12px " + UI_FONT;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(skillPopup.glyph, sx, sy + 0.5);
       ctx.restore();
       // 스킬명 금박 텍스트 (왼쪽 정렬)
-      const tx = x + sealW + 12;
+      const tx = x + sealW + 10;
       const ty = y + (sub ? 17 : h / 2 + 0.5);
       ctx.save();
       ctx.globalAlpha = alpha;
@@ -4073,7 +4479,7 @@
             ctx.fillRect(-cs0 * 0.1, -cs0 * 0.22, cs0 * 0.2, cs0 * 0.055);
             ctx.beginPath(); ctx.arc(0, -cs0 * 0.22, cs0 * 0.055, 0, Math.PI * 2); ctx.fill();
             ctx.fillStyle = "rgba(255, 226, 120, 0.95)";
-            ctx.font = `900 ${Math.round(cs0 * 0.2)}px sans-serif`;
+            ctx.font = `400 ${Math.round(cs0 * 0.2)}px ` + UI_FONT;
             ctx.textAlign = "center"; ctx.textBaseline = "middle";
             ctx.fillText("복", 0, cs0 * 0.045);
             ctx.restore();
@@ -4330,16 +4736,29 @@
       // 공통 시너지: 합체 점수 ×1.5 · 피버 게이지 +25 · 합체 광채 링 + 굵은 배너
       fusionBuff = 1.5;
       addFeverGauge(25);
-      // v8.5: 합체 컷인 — 두 동물이 좌우에서 마주 튀어나와 화면 중앙에서 교차!
+      // ===== Phase 1 (약 500ms): 합체 교차 컷인 — 두 동물이 좌우에서 마주 튀어나와 중앙에서 교차 후 퇴장 =====
+      //   이 동안 보드 타일은 아직 터지지 않는다.
       lastFusion.hitstopMs = hitStop(HITSTOP_MS);
-      startSkillCutin(ta, tb, info.banner, info.sub || "", { r: midR, c: midC });
-      lastFusion.cutin = { kind: "fusion", a: ta, b: tb, aAnimal: lastFusion.aAnimal, bAnimal: lastFusion.bAnimal, dur: Math.round(skillCutin.dur), hitstopMs: lastFusion.hitstopMs };
-      pushSkillFx({ kind: "fusion", dur: 820, r: midR, c: midC, seed: Math.random() * 6.28 });
-      fusionBanner = { text: info.banner, sub: info.sub || "", t0: fxNow(), dur: 1500 * skillTimingMult };
-      spawnFloat(midR, Math.max(0.4, midR - 0.9), info.banner, true, "#c2185b");
-      sfxFusion(); haptic(34);
+      const myCutin = startSkillCutin(ta, tb, info.banner, info.sub || "", { r: midR, c: midC });
+      lastFusion.cutin = {
+        kind: "fusion", a: ta, b: tb, aAnimal: lastFusion.aAnimal, bAnimal: lastFusion.bAnimal,
+        dur: Math.round(myCutin.dur), hitstopMs: lastFusion.hitstopMs,
+        phase1Ms: Math.round(myCutin.dur), phase2Ms: myCutin.phase2Ms
+      };
+      lastFusion.phase1Start = Math.round(fxNow());
+      fusionBanner = { text: info.banner, sub: info.sub || "", t0: fxNow(), phase1: FUSION_CUTIN_MS * skillTimingMult, dur: (FUSION_CUTIN_MS + 380) * skillTimingMult };
+      sfxFusionCutin();
+      haptic([20, 20]);
       showToast(info.banner + (info.kind === "synergy" ? " 점수 ×1.5 · 피버 +25" : " 시너지! 점수 ×1.5 · 피버 +25"));
-      await swait(220);
+      await swait(FUSION_CUTIN_MS);
+      if (skillCutin === myCutin) skillCutin = null;
+      // ===== Phase 2 (약 620ms): 얼굴·어둠이 완전히 빠진 맑은 보드에서 합체 대폭발 =====
+      lastFusion.phase2Start = Math.round(fxNow());
+      pushSkillFx({ kind: "fusion", dur: FUSION_FX_MS - 30, r: midR, c: midC, seed: Math.random() * 6.28 });
+      spawnFloat(midR, Math.max(0.4, midR - 0.9), info.banner, true, "#c2185b");
+      sfxFusion();
+      haptic([45, 30, 45]);
+      await swait(160);
 
       try {
         if (info.kind === "synergy") {
@@ -4729,6 +5148,7 @@
             return;
           }
           moves--;
+          haptic(8); // v8.6: 스왑(가벼운 8ms)
           await resolveMatches(horiz, vert, b, 1, squares);
         }
 
@@ -4849,6 +5269,7 @@
       let baseGain = 0, sumR = 0, sumC = 0;
 
       sfxPop(chain);
+      haptic(14); // v8.6: 매치(14ms)
       if (chain >= 2) haptic(16);
       for (const { r, c } of uniqueHits) {
         const tile = grid[r][c];
@@ -5191,6 +5612,7 @@
         bgmSetTense(false);
         resetFeverAll();
         sfxWin();
+        haptic([30, 40, 30, 40, 60]); // v8.6: 클리어 짧은 진동 패턴
         return runClearParade().then((bonus) => {
           const finalStars = Math.max(1, calcStars(score, config));
           save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
@@ -5446,6 +5868,123 @@
     document.getElementById("chestOpenBtn").onclick = () => { openLuckyBag(); };
     document.getElementById("chestModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) document.getElementById("chestModal").classList.remove("open"); });
 
+    // ===== v8.6: 통합 ⚙️ 설정 모달 (BGM · 효과음 · 진동 · Google 계정 연동) =====
+    let googleLinkBusy = false;
+    function googleLinked() { return !!(save.cloud && save.cloud.linked); }
+    function renderGoogleStatus() {
+      const linked = googleLinked();
+      const box = document.getElementById("googleBox");
+      if (box) box.classList.toggle("linked", linked);
+      const st = document.getElementById("googleStatus");
+      if (st) st.textContent = linked ? `Google 계정 연동됨 · ${save.cloud.name || "Google 계정"}` : "게스트 플레이 중 · 이 기기에만 저장됨";
+      const lbl = document.getElementById("googleLinkLabel");
+      if (lbl) lbl.textContent = linked ? "Google 계정 다시 동기화" : "Google 계정으로 저장";
+    }
+    function renderSettingsUI(opts = {}) {
+      const s = save.settings;
+      const syncRanges = opts.syncRanges !== false;
+      const hapticSupported = typeof navigator !== "undefined" && typeof navigator.vibrate === "function";
+      const bgmT = document.getElementById("bgmToggle");
+      const sfxT = document.getElementById("sfxToggle");
+      const hapT = document.getElementById("hapticToggle");
+      if (bgmT) bgmT.setAttribute("aria-pressed", s.bgmOn ? "true" : "false");
+      if (sfxT) sfxT.setAttribute("aria-pressed", s.sfxOn ? "true" : "false");
+      if (hapT) { hapT.setAttribute("aria-pressed", (hapticSupported && s.hapticOn) ? "true" : "false"); hapT.disabled = !hapticSupported; }
+      const bgmPct = Math.round(s.bgmVol * 100), sfxPct = Math.round(s.sfxVol * 100);
+      if (syncRanges) {
+        const br = document.getElementById("bgmVolRange"); if (br) br.value = String(bgmPct);
+        const sr = document.getElementById("sfxVolRange"); if (sr) sr.value = String(sfxPct);
+      }
+      document.getElementById("bgmVolOut").textContent = bgmPct + "%";
+      document.getElementById("sfxVolOut").textContent = sfxPct + "%";
+      document.getElementById("bgmState").textContent = (s.bgmOn ? "켜짐" : "꺼짐") + " · 볼륨 " + bgmPct + "%";
+      document.getElementById("sfxState").textContent = (s.sfxOn ? "켜짐" : "꺼짐") + " · 볼륨 " + sfxPct + "%";
+      document.getElementById("setRowBgm").classList.toggle("off", !s.bgmOn);
+      document.getElementById("setRowSfx").classList.toggle("off", !s.sfxOn);
+      document.getElementById("hapticState").textContent = !hapticSupported
+        ? "이 기기에서는 진동을 지원하지 않아요"
+        : (s.hapticOn ? "켜짐 · 스왑·매치·스킬·합체·클리어" : "꺼짐");
+      document.getElementById("setRowHaptic").classList.toggle("off", !(hapticSupported && s.hapticOn));
+      renderGoogleStatus();
+    }
+    function openSettingsModal() {
+      renderSettingsUI({ syncRanges: true });
+      const note = document.getElementById("googleNote");
+      if (note && !googleLinked()) note.textContent = "구글 계정을 연동하면 다른 기기에서도 이어서 플레이할 수 있어요.";
+      document.getElementById("settingsModal").classList.add("open");
+    }
+    function closeSettingsModal() { document.getElementById("settingsModal").classList.remove("open"); }
+    // v8.6: Google 계정 연동 훅 — 앱(구글플레이/Firebase)에서 window.__ZP_LINK_GOOGLE(payload, done) 또는 Promise<boolean|{ok,info}> 구현
+    function linkGoogleAccount() {
+      if (googleLinkBusy) return false;
+      const note = document.getElementById("googleNote");
+      const hook = window.__ZP_LINK_GOOGLE;
+      if (typeof hook !== "function") {
+        if (note) note.textContent = "구글플레이 출시 버전에서 계정 연동·기기 간 이어하기가 지원됩니다";
+        return false;
+      }
+      googleLinkBusy = true;
+      const btn = document.getElementById("googleLinkBtn");
+      const lbl = document.getElementById("googleLinkLabel");
+      if (btn) btn.disabled = true;
+      if (lbl) lbl.textContent = "Google 계정 연결 중...";
+      let settled = false;
+      const finish = (ok, info) => {
+        if (settled) return;
+        settled = true;
+        googleLinkBusy = false;
+        if (btn) btn.disabled = false;
+        if (ok) {
+          save.cloud = { linked: true, name: (info && (info.name || info.email)) || "Google 계정", at: Date.now() };
+          if (note) note.textContent = "계정 연동 완료! 다른 기기에서도 이어서 플레이할 수 있어요.";
+          persist(); sfxWin(); haptic([20, 30]);
+        } else {
+          if (note) note.textContent = "계정 연동이 취소되었습니다. 게스트로 이 기기에만 저장됩니다.";
+        }
+        renderSettingsUI();
+      };
+      try {
+        const payload = { reason: "settings_link", guest: !googleLinked(), savedAt: Date.now(), unlocked: save.unlocked, stars: getTotalStars(), stage: currentStage };
+        const ret = hook(payload, (completed, info) => finish(!!completed, info));
+        if (ret && typeof ret.then === "function") ret.then((res) => finish(res === true || !!(res && res.ok), res && (res.info || res)), () => finish(false));
+        else if (ret === true) finish(true);
+        else if (ret === false) finish(false);
+      } catch (err) {
+        finish(false);
+      }
+      return true;
+    }
+    document.getElementById("titleSettingsBtn").onclick = () => { ensureAudio(); openSettingsModal(); };
+    document.getElementById("settingsBtn").onclick = () => { ensureAudio(); openSettingsModal(); };
+    document.getElementById("settingsCloseBtn").onclick = closeSettingsModal;
+    document.getElementById("settingsModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) closeSettingsModal(); });
+    document.getElementById("bgmToggle").onclick = () => {
+      save.settings.bgmOn = !save.settings.bgmOn;
+      saveSettings(); applySettingsToAudio(); renderSettingsUI({ syncRanges: false });
+      if (save.settings.bgmOn) { ensureAudio(); startBgm(); } else stopBgm();
+    };
+    document.getElementById("sfxToggle").onclick = () => {
+      save.settings.sfxOn = !save.settings.sfxOn;
+      saveSettings(); applySettingsToAudio(); renderSettingsUI({ syncRanges: false });
+      if (save.settings.sfxOn) sfxSpecial();
+    };
+    document.getElementById("bgmVolRange").addEventListener("input", (e) => {
+      save.settings.bgmVol = clampVol(Number(e.target.value) / 100, 0.40);
+      applySettingsToAudio(); saveSettings(); renderSettingsUI({ syncRanges: false });
+    });
+    document.getElementById("sfxVolRange").addEventListener("input", (e) => {
+      save.settings.sfxVol = clampVol(Number(e.target.value) / 100, 0.85);
+      applySettingsToAudio(); saveSettings(); renderSettingsUI({ syncRanges: false });
+    });
+    document.getElementById("sfxVolRange").addEventListener("change", () => { if (save.settings.sfxOn) sfxSwap(); haptic(8); });
+    document.getElementById("bgmVolRange").addEventListener("change", () => { haptic(8); });
+    document.getElementById("hapticToggle").onclick = () => {
+      save.settings.hapticOn = !save.settings.hapticOn;
+      saveSettings(); applySettingsToAudio(); renderSettingsUI({ syncRanges: false });
+      if (save.settings.hapticOn) haptic(14);
+    };
+    document.getElementById("googleLinkBtn").onclick = () => linkGoogleAccount();
+
     // ===== v8: 검증·디버그용 훅 (게임 진행에는 영향 없음) =====
     window.__zp = {
       version: GAME_VERSION,
@@ -5461,7 +6000,8 @@
         adReviveUsed, adReviveBusy,
         stageFailCharged,
         hearts: save.hearts, lastHeartAt: save.lastHeartAt, adHearts: adHeartStatus(),
-        cutin: skillCutin ? { kind: skillCutin.kind, a: skillCutin.a, b: skillCutin.b, aName: skillCutin.aName, bName: skillCutin.bName, p: Math.min(1, ((fxDebugNow != null ? fxDebugNow : performance.now() - fxClockSkew) - skillCutin.t0) / skillCutin.dur), dur: Math.round(skillCutin.dur) } : null,
+        cutin: skillCutin ? { kind: skillCutin.kind, a: skillCutin.a, b: skillCutin.b, aName: skillCutin.aName, bName: skillCutin.bName, p: Math.min(1, ((fxDebugNow != null ? fxDebugNow : performance.now() - fxClockSkew) - skillCutin.t0) / skillCutin.dur), dur: Math.round(skillCutin.dur), phase2Ms: skillCutin.phase2Ms || 0, phase: skillCutin.phase || 1 } : null,
+        settings: JSON.parse(JSON.stringify(save.settings)), popupInfo: skillPopup ? { title: skillPopup.title, mini: !!skillPopup.mini } : null, fusionBannerInfo: fusionBanner ? { text: fusionBanner.text } : null,
         cutinStats: Object.assign({}, cutinStats), hitstopActive: performance.now() < hitstopUntil,
         stageResolved, paradeActive, zodiacQueue: zodiacQueue.length,
         fx: skillFx.map(f => f.kind), popup: skillPopup ? skillPopup.title : null,
@@ -5639,13 +6179,56 @@
           progressText: (document.getElementById("skillProgress") || {}).textContent || "",
           cells: Array.from(document.querySelectorAll("#skillGrid .sk-cell")).map(el => ({ type: Number(el.dataset.type), locked: el.dataset.locked, lockText: (el.querySelector(".sk-lock") || {}).textContent || "" }))
         };
-      }
+      },
+      // ===== v8.6 검증용 훅 =====
+      settings: () => JSON.parse(JSON.stringify(save.settings)),
+      setSettings: (patch = {}) => {
+        const s = save.settings;
+        if (typeof patch.bgmOn === "boolean") s.bgmOn = patch.bgmOn;
+        if (typeof patch.sfxOn === "boolean") s.sfxOn = patch.sfxOn;
+        if (patch.bgmVol != null) s.bgmVol = clampVol(patch.bgmVol, 0.40);
+        if (patch.sfxVol != null) s.sfxVol = clampVol(patch.sfxVol, 0.85);
+        if (typeof patch.hapticOn === "boolean") s.hapticOn = patch.hapticOn;
+        saveSettings(); applySettingsToAudio(); renderSettingsUI();
+        if (!s.bgmOn) stopBgm(); else if (bgmUnlocked) startBgm();
+        return JSON.parse(JSON.stringify(s));
+      },
+      settingsModal: (open = true) => { if (open) openSettingsModal(); else closeSettingsModal(); return document.getElementById("settingsModal").classList.contains("open"); },
+      audio: () => ({
+        src: (bgmAudio && (bgmAudio.currentSrc || bgmAudio.src)) || "",
+        paused: bgmAudio ? bgmAudio.paused : null,
+        currentTime: bgmAudio ? Number(bgmAudio.currentTime.toFixed(2)) : null,
+        volume: bgmAudio ? bgmAudio.volume : null,
+        loop: bgmAudio ? bgmAudio.loop : null,
+        readyState: bgmAudio ? bgmAudio.readyState : null,
+        duration: bgmAudio && isFinite(bgmAudio.duration) ? Number(bgmAudio.duration.toFixed(2)) : null,
+        playbackRate: bgmAudio ? bgmAudio.playbackRate : null,
+        fallback: bgmFallback, unlocked: bgmUnlocked, audioFailed: bgmAudioFailed,
+        procBgmRunning: !!BGM.timer,
+        bgmOn, sfxOn: soundOn, bgmVol, sfxVol, hapticOn,
+        sfxMasterGain: sfxMaster ? Number(sfxMaster.gain.value.toFixed(2)) : null,
+        audioCtxState: audioCtx ? audioCtx.state : null,
+        visible: !document.hidden
+      }),
+      haptics: () => hapticLog.slice(),
+      clearHaptics: () => { hapticLog.length = 0; },
+      google: () => ({
+        linked: googleLinked(), cloud: save.cloud ? Object.assign({}, save.cloud) : null,
+        status: (document.getElementById("googleStatus") || {}).textContent || "",
+        note: (document.getElementById("googleNote") || {}).textContent || "",
+        label: (document.getElementById("googleLinkLabel") || {}).textContent || "",
+        hasHook: typeof window.__ZP_LINK_GOOGLE === "function"
+      }),
+      linkGoogle: () => linkGoogleAccount(),
+      popup: () => (skillPopup ? { title: skillPopup.title, t0: skillPopup.t0, phase1: skillPopup.phase1, dur: skillPopup.dur, mini: !!skillPopup.mini } : null),
+      fusionBanner: () => (fusionBanner ? { text: fusionBanner.text, sub: fusionBanner.sub, t0: fusionBanner.t0, phase1: fusionBanner.phase1, dur: fusionBanner.dur } : null)
     };
 
     renderHeartUI();
     renderFeverUI();
     updateProgressUI();
     renderItemUI();
+    renderSettingsUI();
   </script>
 </body>
 </html>
