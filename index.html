@@ -836,19 +836,18 @@
       box-shadow: 0 2px 0 rgba(110, 74, 34, 0.2);
     }
     .sk-preview-overlay {
-      position: absolute;
-      inset: 0;
       display: none;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 12px 10px;
-      border-radius: 23px;
-      background: linear-gradient(180deg, #fffdf8 0%, #f3e6cf 100%);
-      z-index: 5;
+      width: 100%;
+      padding: 2px 0 0;
     }
     .sk-preview-overlay.open { display: flex; }
+    /* v8.7: 미리보기 중에는 도감 목록을 숨기고 카드를 미리보기 크기로 줄인다 */
+    .skill-card.previewing > *:not(.sk-preview-overlay) { display: none !important; }
+    .skill-card.previewing { height: auto; max-height: 94dvh; }
     .pv-head {
       width: 100%;
       display: flex;
@@ -6479,6 +6478,8 @@
       const title = document.getElementById("pvTitle");
       if (title) title.textContent = `${sk.animal} · ${sk.name}`;
       document.getElementById("skillPreviewOverlay").classList.add("open");
+      const cardEl = document.querySelector(".skill-card");
+      if (cardEl) cardEl.classList.add("previewing");
       pv.replayCount = 0;
       pvReplay();
       pv.raf = requestAnimationFrame(pvRenderFrame);
@@ -6490,6 +6491,8 @@
       pv.open = false; skillPreviewOpen = false; pv.pinned = null;
       const ov = document.getElementById("skillPreviewOverlay");
       if (ov) ov.classList.remove("open");
+      const cardEl = document.querySelector(".skill-card");
+      if (cardEl) cardEl.classList.remove("previewing");
       // 본편 캔버스 컨텍스트·보드 크기·연출 목록 복원 (grid·score·hearts·moves는 건드린 적 없음)
       ctx = pv.mainCtx || canvas.getContext("2d");
       boardSizePx = pv.mainBoardPx || boardSizePx;
