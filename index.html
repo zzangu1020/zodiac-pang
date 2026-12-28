@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v8.9" />
+  <meta name="game-version" content="v9.0" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,11 +24,14 @@
       --wood-hi: #c88d52;
       --wood-lo: #8e592b;
       --wood-edge: #613a18;
+      /* v9.0: 한지·목재 미세 그레인(자체 생성 인라인 SVG 노이즈) */
+      --hanji-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.41 0 0 0 0 0.29 0 0 0 0 0.14 0 0 0 0.10 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E");
     }
 
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-touch-callout: none;
       user-select: none;
     }
 
@@ -38,10 +41,13 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
       font-family: "Bagel Fat One", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
       color: var(--ink);
       background: #8fd0f5;
     }
+    button:focus-visible { outline: 3px solid rgba(25, 169, 140, 0.85); outline-offset: 2px; }
 
     /* 전체화면 한옥 하늘 배경 */
     .world-bg {
@@ -85,9 +91,12 @@
       display: none;
       width: 100%;
       max-width: 440px;
+      height: 100%;
+      height: 100vh;
+      height: 100svh;
       height: 100dvh;
       margin: 0 auto;
-      padding: calc(10px + env(safe-area-inset-top, 0px)) 12px calc(14px + env(safe-area-inset-bottom, 0px));
+      padding: calc(10px + env(safe-area-inset-top, 0px)) calc(12px + env(safe-area-inset-right, 0px)) calc(14px + env(safe-area-inset-bottom, 0px)) calc(12px + env(safe-area-inset-left, 0px));
       flex-direction: column;
     }
     .screen.active { display: flex; }
@@ -336,6 +345,7 @@
       font-variant-numeric: tabular-nums;
     }
     .bar-track {
+      position: relative;
       width: 100%;
       height: 8px;
       border-radius: 999px;
@@ -343,6 +353,18 @@
       overflow: hidden;
       border: 1px solid rgba(110, 74, 34, 0.2);
       margin-top: 2px;
+    }
+    /* v9.0: 1·2·3성 기준 틱 + 달성 강조 (게이지는 3성 목표 기준으로 채워진다) */
+    .bar-tick {
+      position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px;
+      background: rgba(255, 255, 255, 0.88);
+      box-shadow: 0 0 0 1px rgba(120, 80, 30, 0.16);
+      border-radius: 1px; pointer-events: none;
+    }
+    .bar-tick.b3 { background: rgba(255, 240, 180, 0.95); }
+    .bar-fill.done {
+      background: linear-gradient(90deg, #ffd34d 0%, #ff9a2e 55%, #e8431f 100%);
+      box-shadow: 0 0 8px rgba(255, 170, 50, 0.85);
     }
     .bar-fill {
       height: 100%;
@@ -435,6 +457,13 @@
       white-space: nowrap;
     }
     .fever-strip.active .combo-chip { background: #ffe0d0; border-color: #ee5c54; color: #c0261c; }
+    /* v9.0: 피버 게이지 임박 신호 */
+    .fever-strip.ready .fever-label { color: #d93a12; animation: feverBlink 0.45s ease-in-out infinite alternate; }
+    .fever-strip.ready .fever-fill { animation: feverReady 0.6s ease-in-out infinite alternate; }
+    @keyframes feverReady {
+      from { box-shadow: 0 0 3px rgba(255, 130, 40, 0.45); filter: brightness(1); }
+      to { box-shadow: 0 0 11px rgba(255, 120, 30, 0.95); filter: brightness(1.16); }
+    }
 
     .ice-chip {
       display: inline-flex;
@@ -468,6 +497,27 @@
         0 8px 0 var(--wood-edge),
         0 18px 34px rgba(35, 20, 6, 0.34),
         inset 0 3px 0 rgba(255, 232, 196, 0.55);
+      touch-action: none;
+    }
+    /* v9.0: 보드 틀 안쪽 베벨 마감(나무 홈 + 안쪽 그림자) */
+    .board-tray::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 21px;
+      pointer-events: none;
+      z-index: 2;
+      box-shadow:
+        inset 0 2px 3px rgba(40, 20, 4, 0.36),
+        inset 0 -1px 0 rgba(255, 228, 180, 0.26),
+        0 0 0 1.5px rgba(255, 226, 176, 0.22);
+    }
+    /* v9.0: 오이동(매치 실패) 붉은 섬광 피드백 */
+    .board-tray.miss { animation: missFlash 0.26s ease; }
+    @keyframes missFlash {
+      0% { box-shadow: 0 8px 0 var(--wood-edge), 0 0 0 0 rgba(226, 60, 48, 0); }
+      35% { box-shadow: 0 8px 0 var(--wood-edge), 0 0 0 5px rgba(226, 60, 48, 0.65), inset 0 0 18px rgba(226, 60, 48, 0.3); }
+      100% { box-shadow: 0 8px 0 var(--wood-edge), 0 0 0 0 rgba(226, 60, 48, 0); }
     }
     .board-tray.fever, .board-tray.parade {
       border-color: #ffd044;
@@ -496,6 +546,8 @@
       height: 360px;
       border-radius: 17px;
       touch-action: none;
+      -webkit-user-select: none;
+      user-select: none;
       background: rgba(247, 236, 217, 0.96);
     }
     .toast {
@@ -560,13 +612,15 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 18px;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) calc(18px + env(safe-area-inset-right, 0px)) calc(18px + env(safe-area-inset-bottom, 0px)) calc(18px + env(safe-area-inset-left, 0px));
       z-index: 40;
+      overscroll-behavior: contain;
     }
     .modal.open { display: flex; }
     .modal-card {
       width: 100%;
       max-width: 340px;
+      max-height: 82vh;
       max-height: 82dvh;
       overflow-y: auto;
       display: flex;
@@ -635,7 +689,7 @@
       box-shadow: 0 3px 0 #0a5e43;
     }
     /* ========== v8.7: 관문 목록(선택) 화면 — 300관문 그리드 ========== */
-    .stage-modal { padding: 10px; }
+    .stage-modal { padding: calc(10px + env(safe-area-inset-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) calc(10px + env(safe-area-inset-bottom, 0px)) calc(10px + env(safe-area-inset-left, 0px)); }
     .stage-card {
       position: relative;
       width: 100%;
@@ -828,6 +882,7 @@
     .skill-card {
       position: relative;
       max-width: 352px;
+      max-height: 90vh;
       max-height: 90dvh;
       padding: 16px 14px 14px;
     }
@@ -869,7 +924,7 @@
     .sk-preview-overlay.open { display: flex; }
     /* v8.7: 미리보기 중에는 도감 목록을 숨기고 카드를 미리보기 크기로 줄인다 */
     .skill-card.previewing > *:not(.sk-preview-overlay) { display: none !important; }
-    .skill-card.previewing { height: auto; max-height: 94dvh; }
+    .skill-card.previewing { height: auto; max-height: 94vh; max-height: 94dvh; }
     .pv-head {
       width: 100%;
       display: flex;
@@ -1133,7 +1188,7 @@
       background: #e2367a; color: #fff; font-size: 12px; font-weight: 900; line-height: 1;
       border: 1.5px solid #fff6e0;
     }
-    .ach-card { max-width: 356px; max-height: 90dvh; padding: 15px 11px 11px; }
+    .ach-card { max-width: 356px; max-height: 90vh; max-height: 90dvh; padding: 15px 11px 11px; }
     .ach-list {
       display: flex; flex-direction: column; gap: 6px;
       overflow-y: auto; flex: 1 1 auto; min-height: 0;
@@ -1210,6 +1265,7 @@
     .title-gear-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #8a6235; }
     .settings-card {
       max-width: 352px;
+      max-height: 88vh;
       max-height: 88dvh;
       padding: 16px 13px 13px;
     }
@@ -1483,6 +1539,7 @@
       outline: 1.5px solid rgba(255, 248, 232, 0.55);
       outline-offset: -5px;
       background:
+        var(--hanji-grain),
         radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.9) 0%, rgba(255, 255, 255, 0) 46%),
         radial-gradient(circle at 86% 92%, rgba(206, 168, 112, 0.22) 0%, rgba(206, 168, 112, 0) 52%),
         repeating-linear-gradient(0deg, rgba(150, 110, 60, 0.035) 0 1px, transparent 1px 3px),
@@ -1507,8 +1564,11 @@
     }
     .board-tray {
       background:
-        radial-gradient(ellipse at 30% 0%, rgba(255, 236, 200, 0.35) 0%, rgba(255, 236, 200, 0) 55%),
-        repeating-linear-gradient(92deg, rgba(70, 40, 10, 0.07) 0 2px, transparent 2px 11px),
+        var(--hanji-grain),
+        radial-gradient(ellipse at 30% 0%, rgba(255, 236, 200, 0.38) 0%, rgba(255, 236, 200, 0) 55%),
+        radial-gradient(ellipse at 85% 100%, rgba(60, 30, 8, 0.22) 0%, rgba(60, 30, 8, 0) 60%),
+        repeating-linear-gradient(92deg, rgba(70, 40, 10, 0.08) 0 2px, transparent 2px 11px),
+        repeating-linear-gradient(88deg, rgba(255, 222, 172, 0.055) 0 1px, transparent 1px 17px),
         linear-gradient(180deg, var(--wood-hi) 0%, var(--wood-lo) 100%);
       box-shadow:
         inset 0 3px 0 rgba(255, 232, 196, 0.6),
@@ -1518,8 +1578,18 @@
         0 22px 36px rgba(35, 20, 6, 0.34);
     }
     .pv-tray {
+      background:
+        var(--hanji-grain),
+        radial-gradient(ellipse at 30% 0%, rgba(255, 236, 200, 0.35) 0%, rgba(255, 236, 200, 0) 55%),
+        repeating-linear-gradient(92deg, rgba(70, 40, 10, 0.08) 0 2px, transparent 2px 11px),
+        linear-gradient(180deg, var(--wood-hi) 0%, var(--wood-lo) 100%);
       box-shadow: inset 0 2px 0 rgba(255, 232, 196, 0.6), 0 6px 0 var(--wood-edge), 0 10px 0 rgba(60, 34, 12, 0.22), 0 16px 26px rgba(35, 20, 6, 0.3);
     }
+    .pv-tray::before {
+      content: ""; position: absolute; inset: 4px; border-radius: 18px; pointer-events: none; z-index: 2;
+      box-shadow: inset 0 2px 3px rgba(40, 20, 4, 0.34), inset 0 -1px 0 rgba(255, 228, 180, 0.24), 0 0 0 1.5px rgba(255, 226, 176, 0.2);
+    }
+    .pv-tray { position: relative; }
 
     /* [A3] 살아 있는 배경 — 바람에 흔들리며 회전하는 벚꽃잎 + 골든 햇살 먼지 */
     .petal {
@@ -1539,15 +1609,19 @@
     }
     .petal:nth-child(3n) i { border-radius: 50% 0 55% 40%; }
     .petal:nth-child(3n+1) i { border-radius: 60% 20% 70% 0; background: linear-gradient(135deg, #fff0f5 0%, #ffbdd4 60%, #f78bb0 100%); }
+    .petal:nth-child(5n+2) i { filter: blur(0.6px); opacity: 0.72; }
+    .petal:nth-child(7n+3) i { border-radius: 70% 10% 60% 10%; background: linear-gradient(135deg, #fff5f8 0%, #ffc9dc 55%, #f79cbc 100%); }
     @keyframes petalSway {
       0% { transform: translateX(-16px) rotate(-5deg); }
       100% { transform: translateX(20px) rotate(6deg); }
     }
     @keyframes petalFall {
       0% { transform: translate3d(0, -10px, 0) rotate3d(1, 0.6, 0.2, 0deg) rotateY(0deg); opacity: 0; }
-      9% { opacity: 0.92; }
-      50% { transform: translate3d(9px, 54vh, 0) rotate3d(1, 0.6, 0.2, 190deg) rotateY(170deg); opacity: 0.85; }
-      100% { transform: translate3d(-10px, 114vh, 0) rotate3d(1, 0.6, 0.2, 430deg) rotateY(360deg); opacity: 0; }
+      8% { opacity: 0.92; }
+      32% { transform: translate3d(calc(var(--drift, 14px) * 0.55), 34vh, 0) rotate3d(1, 0.6, 0.2, 120deg) rotateY(90deg); opacity: 0.88; }
+      55% { transform: translate3d(calc(var(--drift, 14px) * -0.35), 62vh, 0) rotate3d(1, 0.6, 0.2, 235deg) rotateY(175deg); opacity: 0.8; }
+      78% { transform: translate3d(calc(var(--drift, 14px) * 0.3), 88vh, 0) rotate3d(1, 0.6, 0.2, 345deg) rotateY(285deg); opacity: 0.6; }
+      100% { transform: translate3d(calc(var(--drift, 14px) * -0.5), 114vh, 0) rotate3d(1, 0.6, 0.2, 440deg) rotateY(360deg); opacity: 0; }
     }
     .ambient-dust { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 1; }
     .dust {
@@ -1658,6 +1732,25 @@
       font-family: "Gowun Dodum", sans-serif; font-size: 10px; font-weight: 800;
       color: #8a5a16; font-variant-numeric: tabular-nums;
     }
+
+    /* =========================================================
+       v9.0: prefers-reduced-motion 존중 — 반복 모션·장식 애니메이션 정지
+       ========================================================= */
+    @media (prefers-reduced-motion: reduce) {
+      .petal { display: none !important; }
+      .dust { animation: none !important; opacity: 0.22 !important; }
+      .mascot-row img, .moves-shield.low, .board-tray.tension, .board-tray.tension::after,
+      .board-tray.fever, .board-tray.parade, .board-tray.miss, .board-tray.shake,
+      .st-cell.current, .pill-dot, .fever-strip.active .fever-label, .fever-strip.ready .fever-fill,
+      .stage-unlock-icon, .chest-result {
+        animation: none !important;
+      }
+      body.zp-shake .screen.active { animation: none !important; }
+      .bar-fill, .fever-fill, .toggle-sw, .toggle-sw::after, .play-cta, .pill-btn, .dock-btn, .m-btn, .st-cell {
+        transition-duration: 0.01ms !important;
+      }
+      .board-tray.tension::after { opacity: 0.55; }
+    }
   </style>
 </head>
 <body>
@@ -1666,7 +1759,7 @@
   <!-- v8.9: 골든 햇살 먼지(보케 입자) — 살아 숨 쉬는 한지 마을 배경 -->
   <div class="ambient-dust" id="ambientDust"></div>
   <!-- v8.6: 한지/국악풍 메인 BGM (80초 루프, 첫 터치 언락 · 실패 시 절차적 BGM 폴백) -->
-  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=89" loop preload="auto"></audio>
+  <audio id="bgmAudio" src="assets/bgm_main.mp3?v=90" loop preload="auto"></audio>
 
   <!-- 타이틀 화면 -->
   <section id="introScreen" class="screen title-screen active">
@@ -1721,7 +1814,7 @@
           <span id="diffBadge" class="diff-dot normal">일반</span>
         </div>
         <div class="hud-val" id="scoreEl">0</div>
-        <div class="bar-track"><div id="barFill" class="bar-fill"></div></div>
+        <div class="bar-track" id="starBar" title="별 1~3성 기준"><div id="barFill" class="bar-fill"></div><i id="starTick1" class="bar-tick" style="left:66.7%"></i><i id="starTick2" class="bar-tick b3" style="left:83.3%"></i></div>
       </div>
 
       <div class="moves-shield" id="movesRing">
@@ -1933,25 +2026,30 @@
     const AD_HEART_DAILY_MAX = 3; // v8.5: 하트 보상형 광고 하루 최대 3회
     const SAVE_KEY = "zodiac_pang_canvas_v3";
 
-    // v8.9: 살아 있는 배경 — 바람에 흔들리며 회전하는 벚꽃잎 + 골든 햇살 먼지(보케 입자)
+    // v9.0: prefers-reduced-motion 존중 플래그
+    const reducedMotionQuery = (typeof window.matchMedia === "function") ? window.matchMedia("(prefers-reduced-motion: reduce)") : null;
+    function prefersReducedMotion() { return !!(reducedMotionQuery && reducedMotionQuery.matches); }
+
+    // v9.0: 살아 있는 배경 — 바람에 흔들리며 회전하는 벚꽃잎 18개 + 골든 햇살 먼지(보케 입자) 20개
     const petalsWrap = document.getElementById("petals");
-    for (let i = 0; i < 14; i++) {
+    for (let i = 0; i < 18; i++) {
       const p = document.createElement("div");
       p.className = "petal";
       const inner = document.createElement("i");
-      const w = 9 + Math.random() * 7;
+      const w = 8 + Math.random() * 8;
       inner.style.width = w.toFixed(1) + "px";
       inner.style.height = (w * (0.6 + Math.random() * 0.2)).toFixed(1) + "px";
       p.style.left = (Math.random() * 104 - 2) + "%";
-      p.style.setProperty("--fall", (8 + Math.random() * 7).toFixed(1) + "s");
-      p.style.setProperty("--delay", (-Math.random() * 14).toFixed(1) + "s");
-      p.style.setProperty("--sway", (4.5 + Math.random() * 4).toFixed(1) + "s");
+      p.style.setProperty("--fall", (9 + Math.random() * 8).toFixed(1) + "s");
+      p.style.setProperty("--delay", (-Math.random() * 17).toFixed(1) + "s");
+      p.style.setProperty("--sway", (4 + Math.random() * 4.5).toFixed(1) + "s");
+      p.style.setProperty("--drift", ((Math.random() * 42 - 14)).toFixed(1) + "px");
       p.appendChild(inner);
       petalsWrap.appendChild(p);
     }
     const dustWrap = document.getElementById("ambientDust");
     if (dustWrap) {
-      for (let i = 0; i < 16; i++) {
+      for (let i = 0; i < 20; i++) {
         const d = document.createElement("span");
         d.className = "dust";
         const size = 5 + Math.random() * 9;
@@ -1987,7 +2085,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v8.9";
+    const GAME_VERSION = "v9.0";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -2069,6 +2167,9 @@
     }
     window.addEventListener("pointerdown", unlockAudio, { capture: true });
     window.addEventListener("keydown", unlockAudio);
+    // v9.0: iOS/Android 오디오 잠금 해제 호환 — pointer 이벤트가 늦거나 없는 환경을 위해 touchend·click도 보조로 사용
+    window.addEventListener("touchend", unlockAudio, { capture: true, passive: true });
+    window.addEventListener("click", unlockAudio, { capture: true, passive: true });
 
     function playTone(freq, dur = 0.08, type = "triangle", gainPeak = 0.08, slideTo = null) {
       if (!soundOn) return;
@@ -2411,7 +2512,19 @@
         startBgm();
       }
     }
-    document.addEventListener("visibilitychange", () => handleBgmVisibility(document.hidden));
+    document.addEventListener("visibilitychange", () => {
+      handleBgmVisibility(document.hidden);
+      if (!document.hidden) {
+        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        if (bgmOn && bgmUnlocked) startBgm();
+      }
+    });
+    // v9.0: bfcache 복원(pageshow) · 창 포커스 복귀 시에도 BGM·오디오 컨텍스트 재개
+    window.addEventListener("pageshow", () => { if (bgmOn && bgmUnlocked && !document.hidden) startBgm(); });
+    window.addEventListener("focus", () => {
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      if (bgmOn && bgmUnlocked && !document.hidden) startBgm();
+    });
 
     function bgmSetTense(on) {
       const next = !!on;
@@ -2796,6 +2909,14 @@
     let nextTileId = 1;
     let selected = null;
     let hintPair = null;
+    // v9.0: 자동 힌트(무입력 9초) · 마지막 입력 시각
+    let hintAuto = false;
+    let hintShownAt = 0;
+    let lastActivityAt = performance.now();
+    function noteUserActivity() {
+      lastActivityAt = performance.now();
+      if (hintAuto) { hintPair = null; hintAuto = false; }
+    }
     let dragState = null;
     let score = 0;
     let moves = 0;
@@ -2851,6 +2972,8 @@
     const shakeState = { count: 0, lastAt: 0, lastStrength: 0 };
     let shakeTimer = null;
     function microShake(strength = 1) {
+      // v9.0: prefers-reduced-motion 환경에서는 화면 흔들림 생략
+      if (prefersReducedMotion()) { shakeState.lastSkipped = true; return; }
       const st = Math.max(0.5, Math.min(1.6, strength));
       shakeState.count++; shakeState.lastAt = performance.now(); shakeState.lastStrength = st;
       document.documentElement.style.setProperty("--zp-shk", st.toFixed(2));
@@ -2861,7 +2984,7 @@
       shakeTimer = setTimeout(() => document.body.classList.remove("zp-shake"), 185);
     }
     function startTileSquash(tile, strength = 1) {
-      if (!tile) return;
+      if (!tile || prefersReducedMotion()) return;
       tile.squash = { t0: performance.now(), dur: 190, amp: 0.12 * Math.max(0.55, Math.min(1.2, strength)) };
       squashCount++;
     }
@@ -3033,7 +3156,15 @@
       updateTensionUI(); // v8.9: moves <= 5 긴장 배지 맥동 + 보드 외곽 붉은 비네트 (클리어·부활 시 즉시 해제)
       const st = calcStars(score, config);
       document.getElementById("liveStarEl").textContent = "⭐".repeat(st) + "☆".repeat(3 - st);
-      document.getElementById("barFill").style.width = Math.min(100, (score / config.target) * 100) + "%";
+      // v9.0: 게이지를 3성 목표(목표의 150%) 기준으로 채우고, 1성·2성 경계 틱을 표시해 별 기준을 직관적으로
+      const starMax = Math.max(1, config.star3 || Math.round(config.target * 1.5));
+      const barFill = document.getElementById("barFill");
+      barFill.style.width = Math.min(100, (score / starMax) * 100) + "%";
+      barFill.classList.toggle("done", score >= config.target);
+      const t1 = document.getElementById("starTick1"), t2 = document.getElementById("starTick2"), bar = document.getElementById("starBar");
+      if (t1) t1.style.left = Math.min(99.5, (config.target / starMax) * 100) + "%";
+      if (t2) t2.style.left = Math.min(99.5, (config.star2 / starMax) * 100) + "%";
+      if (bar) bar.title = `1성 ${config.target.toLocaleString()} · 2성 ${config.star2.toLocaleString()} · 3성 ${config.star3.toLocaleString()}`;
       const iceEl = document.getElementById("iceEl");
       const iceLeft = countRemainingIce();
       if (iceLeft > 0) { iceEl.style.display = "inline-flex"; iceEl.textContent = `❄️ ${iceLeft}`; }
@@ -3107,6 +3238,7 @@
     function boardTrayEl() { return document.querySelector(".board-tray"); }
     function comboPraise(n) { return n >= 5 ? "신났다!" : n === 4 ? "대박!" : "좋아!"; }
     function shakeBoard() {
+      if (prefersReducedMotion()) return;
       const tray = boardTrayEl();
       if (!tray) return;
       tray.classList.remove("shake");
@@ -3114,15 +3246,28 @@
       tray.classList.add("shake");
       setTimeout(() => tray.classList.remove("shake"), 380);
     }
+    // v9.0: 오이동(무효 스왑) 피드백 — 보드 가장자리 붉은 섬광
+    function flashBoardMiss() {
+      if (prefersReducedMotion()) return;
+      const tray = boardTrayEl();
+      if (!tray) return;
+      tray.classList.remove("miss");
+      void tray.offsetWidth;
+      tray.classList.add("miss");
+      setTimeout(() => tray.classList.remove("miss"), 300);
+    }
     function renderFeverUI() {
       const strip = document.getElementById("feverStrip");
       const fill = document.getElementById("feverFill");
       const label = document.getElementById("feverLabel");
       const chip = document.getElementById("comboChip");
       if (!strip) return;
-      fill.style.width = (feverActive ? 100 : Math.max(0, Math.min(100, (feverGauge / FEVER_MAX) * 100))) + "%";
+      // v9.0: 피버 게이지 퍼센트 표시 + 80% 이상 임박(ready) 맥동 피드백
+      const pct = Math.max(0, Math.min(100, Math.round((feverGauge / FEVER_MAX) * 100)));
+      fill.style.width = (feverActive ? 100 : pct) + "%";
       strip.classList.toggle("active", feverActive);
-      label.textContent = feverActive ? `🔥 피버 x2 · ${feverTurns}수` : "🔥 피버";
+      strip.classList.toggle("ready", !feverActive && pct >= 80);
+      label.textContent = feverActive ? `🔥 피버 x2 · ${feverTurns}수` : (pct > 0 ? `🔥 피버 ${pct}%` : "🔥 피버");
       if (combo >= 2) { chip.style.display = "inline-block"; chip.textContent = `${combo}콤보`; }
       else chip.style.display = "none";
     }
@@ -3306,25 +3451,283 @@
       ctx.restore();
     }
 
+    // ===== v9.0: 보드·타일 쿠션 오프스크린 캐시 =====
+    //   프레임마다 타일 64개 × 그라데이션 3개(≈192개/프레임)를 새로 만드는 비용을 없애 저사양 폰에서도 부드럽게 유지하고,
+    //   그 자리에 한지 그레인·내부 베벨·내려앉은 접촉 그림자 디테일을 미리 구워 넣는다.
+    const CUSHION_H = 1.2; // 쿠션 캐시 캔버스 세로 배율(아래쪽 접촉 그림자 여유)
+    let boardCacheKey = "";
+    let boardBgCache = null;
+    let cushionCache = [];
+    function lcgRand(seed) {
+      let s = (seed >>> 0) || 1;
+      return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+    }
+    function buildCushionTile(type, cs, dpr) {
+      const cv = document.createElement("canvas");
+      const W = cs, H = cs * CUSHION_H;
+      cv.width = Math.max(2, Math.round(W * dpr));
+      cv.height = Math.max(2, Math.round(H * dpr));
+      const c = cv.getContext("2d");
+      if (!c) return null;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const cx = cs / 2, cy = cs / 2;
+      const rC = cs * 0.27;
+      // 1) 접촉 그림자 2겹
+      c.fillStyle = "rgba(70, 42, 14, 0.10)";
+      drawRoundRect(c, cx - cs * 0.455, cy - cs * 0.37 + cs * 0.13, cs * 0.91, cs * 0.85, rC); c.fill();
+      c.fillStyle = "rgba(70, 42, 14, 0.16)";
+      drawRoundRect(c, cx - cs * 0.44, cy - cs * 0.43 + cs * 0.105, cs * 0.88, cs * 0.82, rC); c.fill();
+      // 2) 아래쪽 입체 림(두툼한 쿠션 두께) + 어두운 외곽선
+      drawRoundRect(c, cx - cs * 0.44, cy - cs * 0.44 + cs * 0.095, cs * 0.88, cs * 0.82, rC);
+      const rimG = c.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.48);
+      rimG.addColorStop(0, "#e0ba80"); rimG.addColorStop(0.55, "#c08f56"); rimG.addColorStop(1, "#90582a");
+      c.fillStyle = rimG; c.fill();
+      c.strokeStyle = "rgba(74, 44, 16, 0.5)"; c.lineWidth = Math.max(1, cs * 0.022); c.stroke();
+      // 3) 쿠션 윗면 — 크림 그라데이션 + 동물 색 은은한 틴트
+      drawRoundRect(c, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+      const topG = c.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.38);
+      topG.addColorStop(0, "#fffef8"); topG.addColorStop(0.52, "#fdf3de"); topG.addColorStop(1, "#ead0a6");
+      c.fillStyle = topG; c.fill();
+      c.fillStyle = hexA(ZODIAC_COLORS[type] || "#f3c86a", 0.17); c.fill();
+      c.save();
+      drawRoundRect(c, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+      c.clip();
+      // 한지 섬유 미세 점·결 (시드 고정 — 매 프레임 동일)
+      const rnd = lcgRand(type * 977 + 31);
+      c.fillStyle = "rgba(120, 84, 40, 0.09)";
+      for (let i = 0; i < 16; i++) {
+        const gx = cx - cs * 0.42 + rnd() * cs * 0.84, gy = cy - cs * 0.42 + rnd() * cs * 0.78;
+        const gr = cs * (0.012 + rnd() * 0.02);
+        c.beginPath(); c.arc(gx, gy, gr, 0, Math.PI * 2); c.fill();
+      }
+      c.strokeStyle = "rgba(120, 84, 40, 0.075)"; c.lineWidth = Math.max(0.6, cs * 0.014);
+      for (let i = 0; i < 3; i++) {
+        const sy = cy - cs * 0.34 + i * cs * 0.26 + rnd() * cs * 0.06;
+        c.beginPath(); c.moveTo(cx - cs * 0.42, sy);
+        c.bezierCurveTo(cx - cs * 0.12, sy + cs * 0.03, cx + cs * 0.14, sy - cs * 0.03, cx + cs * 0.42, sy + cs * 0.01);
+        c.stroke();
+      }
+      // 상단 글로시 하이라이트
+      const gloss = c.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.04);
+      gloss.addColorStop(0, "rgba(255, 255, 255, 0.82)");
+      gloss.addColorStop(0.62, "rgba(255, 255, 255, 0.16)");
+      gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
+      c.fillStyle = gloss;
+      drawRoundRect(c, cx - cs * 0.40, cy - cs * 0.41, cs * 0.80, cs * 0.45, rC * 0.8); c.fill();
+      // 내부 베벨: 위쪽 밝은 선 + 아래쪽 안쪽 그림자
+      c.strokeStyle = "rgba(255, 255, 255, 0.85)"; c.lineWidth = Math.max(1, cs * 0.026);
+      c.beginPath(); c.moveTo(cx - cs * 0.30, cy - cs * 0.40); c.quadraticCurveTo(cx, cy - cs * 0.45, cx + cs * 0.30, cy - cs * 0.40); c.stroke();
+      const inSh = c.createLinearGradient(0, cy + cs * 0.10, 0, cy + cs * 0.38);
+      inSh.addColorStop(0, "rgba(120, 78, 30, 0)"); inSh.addColorStop(1, "rgba(120, 78, 30, 0.16)");
+      c.fillStyle = inSh; drawRoundRect(c, cx - cs * 0.44, cy + cs * 0.06, cs * 0.88, cs * 0.32, rC * 0.8); c.fill();
+      c.restore();
+      // 4) 밝은 테두리
+      drawRoundRect(c, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+      c.strokeStyle = "rgba(255, 255, 255, 0.78)";
+      c.lineWidth = Math.max(1, cs * 0.028);
+      c.stroke();
+      return cv;
+    }
+    function buildBoardCache() {
+      const total = boardSizePx;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const cs = (total - PAD * 2) / SIZE;
+      const bg = document.createElement("canvas");
+      bg.width = Math.round(total * dpr); bg.height = Math.round(total * dpr);
+      const b = bg.getContext("2d");
+      if (!b) return null;
+      b.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const rad = Math.min(17, total * 0.047);
+      drawRoundRect(b, 0, 0, total, total, rad);
+      b.save(); b.clip();
+      const baseG = b.createLinearGradient(0, 0, 0, total);
+      baseG.addColorStop(0, "#fbf4e4"); baseG.addColorStop(1, "#eadcc2");
+      b.fillStyle = baseG; b.fillRect(0, 0, total, total);
+      const cr = Math.max(5, cs * 0.205);
+      const rnd = lcgRand(20261228);
+      for (let r = 0; r < SIZE; r++) {
+        for (let c = 0; c < SIZE; c++) {
+          const x = PAD + c * cs, y = PAD + r * cs;
+          const light = (r + c) % 2 === 0;
+          drawRoundRect(b, x + 1.4, y + 1.4, cs - 2.8, cs - 2.8, cr);
+          const cg = b.createLinearGradient(0, y, 0, y + cs);
+          if (light) { cg.addColorStop(0, "#fffbf1"); cg.addColorStop(0.55, "#fdf5e4"); cg.addColorStop(1, "#f6ecd7"); }
+          else { cg.addColorStop(0, "#f3e8d2"); cg.addColorStop(0.55, "#efe1c8"); cg.addColorStop(1, "#e7d5b7"); }
+          b.fillStyle = cg; b.fill();
+          b.save();
+          drawRoundRect(b, x + 1.4, y + 1.4, cs - 2.8, cs - 2.8, cr); b.clip();
+          // 칸 안쪽 베벨(위 밝게·아래 어둡게)
+          b.fillStyle = light ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.34)";
+          b.fillRect(x + 1.4, y + 1.4, cs - 2.8, cs * 0.16);
+          b.fillStyle = "rgba(125, 86, 40, 0.06)";
+          b.fillRect(x + 1.4, y + cs - 1.4 - cs * 0.14, cs - 2.8, cs * 0.14);
+          // 한지 섬유 미세 점
+          for (let i = 0; i < 4; i++) {
+            b.fillStyle = `rgba(120, 86, 44, ${(0.035 + rnd() * 0.035).toFixed(3)})`;
+            b.beginPath();
+            b.arc(x + 4 + rnd() * (cs - 8), y + 4 + rnd() * (cs - 8), cs * (0.014 + rnd() * 0.02), 0, Math.PI * 2);
+            b.fill();
+          }
+          b.strokeStyle = "rgba(255, 255, 255, 0.5)"; b.lineWidth = Math.max(0.8, cs * 0.02);
+          b.beginPath(); b.moveTo(x + cr + 1.5, y + 3); b.lineTo(x + cs - cr - 1.5, y + 3); b.stroke();
+          b.restore();
+        }
+      }
+      // 보드 가장자리 안쪽 그림자(깊이감)
+      const edge = b.createLinearGradient(0, 0, 0, total);
+      edge.addColorStop(0, "rgba(82, 48, 14, 0.20)"); edge.addColorStop(0.05, "rgba(82, 48, 14, 0)");
+      edge.addColorStop(0.95, "rgba(82, 48, 14, 0)"); edge.addColorStop(1, "rgba(82, 48, 14, 0.16)");
+      b.fillStyle = edge; b.fillRect(0, 0, total, total);
+      const edgeH = b.createLinearGradient(0, 0, total, 0);
+      edgeH.addColorStop(0, "rgba(82, 48, 14, 0.14)"); edgeH.addColorStop(0.05, "rgba(82, 48, 14, 0)");
+      edgeH.addColorStop(0.95, "rgba(82, 48, 14, 0)"); edgeH.addColorStop(1, "rgba(82, 48, 14, 0.12)");
+      b.fillStyle = edgeH; b.fillRect(0, 0, total, total);
+      b.restore();
+      return bg;
+    }
+    function ensureBoardCaches() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const key = boardSizePx.toFixed(2) + "@" + dpr;
+      if (key === boardCacheKey && boardBgCache && cushionCache.length === 12) return;
+      const cs = cellPx();
+      boardCacheKey = key;
+      boardBgCache = buildBoardCache();
+      cushionCache = [];
+      for (let t = 0; t < 12; t++) cushionCache[t] = buildCushionTile(t, cs, dpr);
+    }
+
+    // v9.0: 얼음 타일 — 반투명 글레이즈 + 대각선 광택 + 균열 + 서리 + 트인클
+    function drawIceTile(cx, cy, cs, ice, seed, now) {
+      const rC = cs * 0.26;
+      const x = cx - cs * 0.44, y = cy - cs * 0.44, w = cs * 0.88, h = cs * 0.82;
+      ctx.save();
+      drawRoundRect(ctx, x, y, w, h, rC);
+      const ig = ctx.createLinearGradient(x, y, x + w * 0.35, y + h);
+      if (ice > 1) { ig.addColorStop(0, "rgba(214, 242, 255, 0.78)"); ig.addColorStop(0.5, "rgba(132, 208, 250, 0.58)"); ig.addColorStop(1, "rgba(74, 164, 228, 0.62)"); }
+      else { ig.addColorStop(0, "rgba(232, 248, 255, 0.68)"); ig.addColorStop(0.5, "rgba(168, 226, 255, 0.44)"); ig.addColorStop(1, "rgba(116, 198, 248, 0.46)"); }
+      ctx.fillStyle = ig; ctx.fill();
+      ctx.save(); ctx.clip();
+      // 대각선 유리 광택 띠 2개
+      ctx.fillStyle = "rgba(255, 255, 255, 0.34)";
+      ctx.beginPath();
+      ctx.moveTo(x - w * 0.05, y + h * 0.10); ctx.lineTo(x + w * 0.30, y - h * 0.05); ctx.lineTo(x + w * 0.52, y - h * 0.05); ctx.lineTo(x + w * 0.04, y + h * 0.42); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.52, y + h * 0.58); ctx.lineTo(x + w * 1.02, y + h * 0.22); ctx.lineTo(x + w * 1.05, y + h * 0.50); ctx.lineTo(x + w * 0.70, y + h * 0.98); ctx.closePath(); ctx.fill();
+      // 균열 — 타일 시드 고정, 프레임마다 같은 모양
+      const rnd = lcgRand(Math.floor(seed * 7919) + 17);
+      const px0 = x + w * (0.38 + rnd() * 0.24), py0 = y + h * (0.36 + rnd() * 0.24);
+      const rays = ice > 1 ? 4 : 3;
+      ctx.lineCap = "round";
+      for (let k = 0; k < rays; k++) {
+        const ang = (Math.PI * 2 * k) / rays + rnd() * 0.9 + 0.4;
+        let px = px0, py = py0, a = ang;
+        ctx.beginPath(); ctx.moveTo(px, py);
+        for (let s = 0; s < 3; s++) {
+          const len = cs * (0.10 + rnd() * 0.10);
+          a += (rnd() - 0.5) * 0.9;
+          px += Math.cos(a) * len; py += Math.sin(a) * len * 0.85;
+          ctx.lineTo(px, py);
+        }
+        ctx.strokeStyle = "rgba(32, 110, 160, 0.34)"; ctx.lineWidth = Math.max(1.4, cs * 0.052); ctx.stroke();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.88)"; ctx.lineWidth = Math.max(0.8, cs * 0.028); ctx.stroke();
+      }
+      // 서리 결정(모서리)
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.62)"; ctx.lineWidth = Math.max(0.8, cs * 0.024);
+      ctx.beginPath();
+      ctx.moveTo(x + w * 0.14, y + h * 0.22); ctx.lineTo(x + w * 0.20, y + h * 0.16); ctx.lineTo(x + w * 0.24, y + h * 0.22);
+      ctx.moveTo(x + w * 0.78, y + h * 0.86); ctx.lineTo(x + w * 0.84, y + h * 0.80); ctx.lineTo(x + w * 0.88, y + h * 0.86);
+      ctx.stroke();
+      ctx.restore();
+      // 이중 테두리
+      drawRoundRect(ctx, x, y, w, h, rC);
+      ctx.strokeStyle = ice > 1 ? "rgba(38, 140, 206, 0.95)" : "rgba(116, 198, 244, 0.92)";
+      ctx.lineWidth = ice > 1 ? Math.max(2.2, cs * 0.062) : Math.max(1.6, cs * 0.044);
+      ctx.stroke();
+      drawRoundRect(ctx, x + 1.6, y + 1.6, w - 3.2, h - 3.2, Math.max(3, rC - 1.4));
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.62)";
+      ctx.lineWidth = Math.max(0.8, cs * 0.022);
+      ctx.stroke();
+      // 반짝임(상단 우측)
+      const tw = 0.35 + 0.55 * Math.abs(Math.sin(now / 620 + seed * 1.3));
+      star4(x + w * 0.76, y + h * 0.22, cs * 0.10 * (0.7 + tw * 0.5), `rgba(255, 255, 255, ${(0.55 + tw * 0.45).toFixed(3)})`);
+      // 2겹 얼음 숫자 배지
+      if (ice > 1) {
+        const bx = x + cs * 0.04, by = y + cs * 0.04, bs = Math.max(14, cs * 0.34);
+        drawRoundRect(ctx, bx, by, bs, bs, bs * 0.32);
+        ctx.fillStyle = "rgba(14, 106, 163, 0.94)"; ctx.fill();
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
+        ctx.fillStyle = "#fff";
+        ctx.font = `400 ${Math.round(bs * 0.72)}px ` + UI_FONT;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText("2", bx + bs / 2, by + bs / 2 + 0.5);
+      }
+      ctx.restore();
+    }
+
+    // v9.0: 힌트 타일 사이 스왑 방향 안내 — 왕복하는 청록 구슬 + 점선 흐름
+    function drawHintFlow(hp, now, cs) {
+      if (!hp || hp.length < 2) return;
+      const a = hp[0], b = hp[1];
+      const ax = PAD + (a.c + 0.5) * cs, ay = PAD + (a.r + 0.5) * cs;
+      const bx = PAD + (b.c + 0.5) * cs, by = PAD + (b.r + 0.5) * cs;
+      const mx = (ax + bx) / 2, my = (ay + by) / 2;
+      const dx = bx - ax, dy = by - ay, len = Math.hypot(dx, dy) || 1;
+      const ux = dx / len, uy = dy / len;
+      const ph = ((now / 1050) % 1 + 1) % 1;
+      const t = ph < 0.5 ? easeOutCubic(ph * 2) : 1 - easeOutCubic((ph - 0.5) * 2);
+      const px = ax + dx * t, py = ay + dy * t;
+      ctx.save();
+      const gr = ctx.createRadialGradient(mx, my, 0, mx, my, len * 0.46);
+      gr.addColorStop(0, "rgba(110, 240, 210, 0.30)"); gr.addColorStop(1, "rgba(110, 240, 210, 0)");
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(mx, my, len * 0.46, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.6)"; ctx.lineWidth = Math.max(1.2, cs * 0.03);
+      ctx.setLineDash([cs * 0.08, cs * 0.10]); ctx.lineDashOffset = -(now / 42) % 1000; ctx.lineCap = "round";
+      ctx.beginPath(); ctx.moveTo(ax + ux * cs * 0.20, ay + uy * cs * 0.20); ctx.lineTo(bx - ux * cs * 0.20, by - uy * cs * 0.20); ctx.stroke();
+      ctx.setLineDash([]);
+      const br = cs * (0.085 + 0.015 * Math.sin(now / 150));
+      ctx.fillStyle = "rgba(25, 169, 140, 0.95)";
+      ctx.beginPath(); ctx.arc(px, py, br, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.95)";
+      ctx.beginPath(); ctx.arc(px, py, br * 0.42, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     // 메인 60fps 렌더링 루프
+    let lastFrameNow = 0, lastFrameDt = 16.667, lastFrameF = 1, frameCount = 0;
+    let lastHintTryAt = 0;
     function renderFrame(now) {
       const cs = cellPx();
+      // v9.0: dt 정규화(클램프) — 60Hz/120Hz·저사양 프레임 드롭에서도 감속·파티클 속도 일정
+      let dt = lastFrameNow ? now - lastFrameNow : 16.667;
+      lastFrameNow = now;
+      if (!(dt > 0) || !isFinite(dt)) dt = 16.667;
+      dt = Math.max(4, Math.min(50, dt));
+      lastFrameDt = dt;
+      const f = dt / 16.667; // 60Hz 기준 배율
+      lastFrameF = f;
+      frameCount++;
+      const easeK = 1 - Math.pow(1 - 0.3, f);    // rx/ry 감속(프레임률 독립)
+      const scaleK = 1 - Math.pow(1 - 0.28, f);  // scale 보간(프레임률 독립)
       // v8.5: 히트스톱 중에는 보드·파티클을 잠시 멈추고(0.08~0.12초), 이펙트는 fxNow 시계로 그린다
       const frozen = now < hitstopUntil || debugFreeze;
       const fxT = fxDebugNow != null ? fxDebugNow : now - fxClockSkew;
       ctx.clearRect(0, 0, boardSizePx, boardSizePx);
+      // v9.0: 보드 체크무늬·한지 그레인·안쪽 그림자를 미리 구운 캐시 1장으로 블릿
+      ensureBoardCaches();
+      if (boardBgCache) ctx.drawImage(boardBgCache, 0, 0, boardSizePx, boardSizePx);
 
-      // 따뜻한 크림 보드 체크무늬
-      for (let r = 0; r < SIZE; r++) {
-        for (let c = 0; c < SIZE; c++) {
-          const x = PAD + c * cs, y = PAD + r * cs;
-          ctx.fillStyle = (r + c) % 2 === 0 ? "#fff9ed" : "#efe1c8";
-          drawRoundRect(ctx, x + 1.5, y + 1.5, cs - 3, cs - 3, 9);
-          ctx.fill();
-        }
+      // v9.0: 무입력 9초 이상이면 자연스럽게 자동 힌트 표시 (입력이 들어오면 즉시 해제)
+      if (active && !busy && !stageResolved && !hammerMode && !skillPreviewOpen && !hintPair && now - lastActivityAt > 9000 && now - lastHintTryAt > 1200) {
+        lastHintTryAt = now;
+        hintPair = findHint();
+        if (!hintPair) ensurePlayableBoard(true);
+        hintAuto = !!hintPair;
+        hintShownAt = now;
       }
 
       const pulse = 0.5 + 0.5 * Math.sin(now / 170);
+      const hintPulse = 0.5 + 0.5 * Math.sin(now / 480);
 
       if (grid.length === SIZE) {
         for (let r = 0; r < SIZE; r++) {
@@ -3339,28 +3742,33 @@
             }
             const isSel = selected && selected.r === r && selected.c === c;
             const isHint = hintPair && ((hintPair[0].r === r && hintPair[0].c === c) || (hintPair[1].r === r && hintPair[1].c === c));
-            const targetScale = isSel ? 1.12 : isHint ? (1.03 + pulse * 0.06) : 1;
+            const targetScale = isSel ? 1.12 : isHint ? (1.02 + hintPulse * 0.055) : 1;
             if (!frozen) {
               if (tile.anim) {
                 // v8.7: 소 황소 줄밀기 — 실제로 해당 방향으로 230ms 슬라이드 후 튕기듯 안착(easeOutBack)
+                // v9.0: 오이동 되돌리기(bounce-back) 스프링도 같은 anim 파이프라인(an.spring)을 쓴다
                 const an = tile.anim;
                 const raw = (now - an.t0) / an.dur;
                 if (raw <= 0) {
                   tile.rx = an.x0; tile.ry = an.y0;
                 } else if (raw >= 1) {
                   tile.rx = an.x1; tile.ry = an.y1; tile.anim = null;
-                  tile.scale += (targetScale - tile.scale) * 0.28;
+                  tile.scale += (targetScale - tile.scale) * scaleK;
+                  if (an.spring) {
+                    tile.moving = false; tile.squashHold = false;
+                    startTileSquash(tile, 0.5);
+                  }
                 } else {
                   const e = easeOutBack(raw);
                   tile.rx = an.x0 + (an.x1 - an.x0) * e;
                   tile.ry = an.y0 + (an.y1 - an.y0) * e;
-                  tile.scale = 1 + 0.09 * Math.sin(Math.PI * Math.min(1, raw * 1.15));
+                  tile.scale = 1 + (an.spring ? 0.05 : 0.09) * Math.sin(Math.PI * Math.min(1, raw * 1.15));
                 }
               } else {
                 const dPrev = Math.max(Math.abs(targetRx - tile.rx), Math.abs(targetRy - tile.ry));
-                tile.rx += (targetRx - tile.rx) * 0.3;
-                tile.ry += (targetRy - tile.ry) * 0.3;
-                tile.scale += (targetScale - tile.scale) * 0.28;
+                tile.rx += (targetRx - tile.rx) * easeK;
+                tile.ry += (targetRy - tile.ry) * easeK;
+                tile.scale += (targetScale - tile.scale) * scaleK;
                 const dNow = Math.max(Math.abs(targetRx - tile.rx), Math.abs(targetRy - tile.ry));
                 // v8.9: 낙하 착지·스왑 완료 순간 쫀득한 젤리 스쿼시 앤 스트레치
                 if (tile.moving && dNow < 0.1 && !tile.anim) {
@@ -3378,42 +3786,20 @@
             ctx.save();
             ctx.globalAlpha = tile.alpha;
 
-            // v8.9: 라운드 타일 쿠션/받침 — 접촉 그림자 + 아래쪽 어두운 입체 림 + 크림 윗면 + 상단 하이라이트 광택
-            const rC = cs * 0.27;
-            ctx.fillStyle = "rgba(70, 42, 14, 0.12)";
-            drawRoundRect(ctx, cx - cs * 0.455, cy - cs * 0.37 + cs * 0.13, cs * 0.91, cs * 0.85, rC);
-            ctx.fill();
-            ctx.fillStyle = "rgba(70, 42, 14, 0.17)";
-            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.43 + cs * 0.105, cs * 0.88, cs * 0.82, rC);
-            ctx.fill();
-            // 아래쪽 어두운 입체 림(두툼한 쿠션 두께)
-            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44 + cs * 0.095, cs * 0.88, cs * 0.82, rC);
-            const rimG = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.48);
-            rimG.addColorStop(0, "#d9b074"); rimG.addColorStop(0.55, "#bd8d52"); rimG.addColorStop(1, "#9b6634");
-            ctx.fillStyle = rimG; ctx.fill();
-            // 쿠션 윗면 — 크림 + 동물 색 은은한 틴트
-            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
-            const topG = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.38);
-            topG.addColorStop(0, "#fffef7"); topG.addColorStop(0.52, "#fdf2dc"); topG.addColorStop(1, "#efd7b0");
-            ctx.fillStyle = topG; ctx.fill();
-            ctx.fillStyle = hexA(ZODIAC_COLORS[tile.type] || "#f3c86a", 0.15);
-            ctx.fill();
-            // 밝은 테두리
-            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
-            ctx.strokeStyle = "rgba(255, 255, 255, 0.72)";
-            ctx.lineWidth = Math.max(1, cs * 0.028);
-            ctx.stroke();
-            // 상단 글로시 하이라이트 + 유휴 미세 숨쉬기 광택
+            // v9.0: 라운드 타일 쿠션/받침 — 오프스크린 캐시 블릿 (한지 그레인·내부 베벨·접촉 그림자·입체 림 포함)
+            const cush = cushionCache[tile.type];
+            if (cush) {
+              ctx.drawImage(cush, cx - cs / 2, cy - cs / 2, cs, cs * CUSHION_H);
+            } else {
+              // 캐시 생성 실패 시 최소 폴백
+              ctx.fillStyle = "#fdf2dc";
+              drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, cs * 0.27);
+              ctx.fill();
+            }
+            // 유휴 미세 숨쉬기 광택 (동적)
             ctx.save();
-            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, rC);
+            drawRoundRect(ctx, cx - cs * 0.44, cy - cs * 0.44, cs * 0.88, cs * 0.82, cs * 0.27);
             ctx.clip();
-            const gloss = ctx.createLinearGradient(0, cy - cs * 0.44, 0, cy + cs * 0.04);
-            gloss.addColorStop(0, "rgba(255, 255, 255, 0.80)");
-            gloss.addColorStop(0.62, "rgba(255, 255, 255, 0.16)");
-            gloss.addColorStop(1, "rgba(255, 255, 255, 0)");
-            ctx.fillStyle = gloss;
-            drawRoundRect(ctx, cx - cs * 0.40, cy - cs * 0.41, cs * 0.80, cs * 0.45, rC * 0.8);
-            ctx.fill();
             const breathe = 0.10 + 0.08 * Math.sin(now / 820 + tile.id * 1.7);
             ctx.fillStyle = `rgba(255, 252, 235, ${breathe.toFixed(3)})`;
             ctx.beginPath();
@@ -3430,8 +3816,13 @@
               ctx.fill();
               ctx.stroke();
             } else if (isHint) {
-              ctx.strokeStyle = `rgba(25, 169, 140, ${0.5 + pulse * 0.5})`;
+              // v9.0: 힌트 링은 더 천천히(480ms) 호흡 + 은은한 외곽 글로우
+              ctx.strokeStyle = `rgba(25, 169, 140, ${(0.45 + hintPulse * 0.5).toFixed(3)})`;
               ctx.lineWidth = 3;
+              drawRoundRect(ctx, PAD + c * cs + 2.5, PAD + r * cs + 2.5, cs - 5, cs - 5, 11);
+              ctx.stroke();
+              ctx.strokeStyle = `rgba(25, 169, 140, ${(0.10 + hintPulse * 0.16).toFixed(3)})`;
+              ctx.lineWidth = 6.5;
               drawRoundRect(ctx, PAD + c * cs + 2.5, PAD + r * cs + 2.5, cs - 5, cs - 5, 11);
               ctx.stroke();
             }
@@ -3458,25 +3849,42 @@
 
             // 실제 12지신 일러스트 스프라이트 그리기 (100% 선명한 원색!)
             // v8.9: 쿠션 위에 얹힌 입체 스티커 + 젤리 탄성(스쿼시 앤 스트레치)
+            // v9.0: 섞기 스핀(spinAt)을 같은 변환 파이프라인에 합침
             let sqP = null;
             if (tile.squash) {
               sqP = (performance.now() - tile.squash.t0) / tile.squash.dur;
               if (sqP >= 1) { tile.squash = null; sqP = null; }
             }
+            let spinP = null;
+            if (tile.spinAt != null) {
+              spinP = (now - tile.spinAt) / 320;
+              if (spinP >= 1) { tile.spinAt = null; spinP = null; }
+            }
             let sqX = 1, sqY = 1;
-            if (sqP != null) { const q = squashScaleAt(sqP, tile.squash.amp); sqX = q[0]; sqY = q[1]; }
             const zPulse = tile.special === "zodiac" ? 1 + 0.05 * Math.sin(now / 190 + tile.id * 1.3) : 1;
             const spSize = cs * 0.88 * tile.scale * zPulse;
-            if (spriteReady[tile.type]) {
-              if (sqP != null) {
+            if (sqP != null || spinP != null) {
+              if (sqP != null) { const q = squashScaleAt(sqP, tile.squash.amp); sqX = q[0]; sqY = q[1]; }
+              const spE = spinP != null ? easeOutCubic(Math.max(0, spinP)) : 0;
+              const spRot = spE * Math.PI * 2;
+              const spSc = spinP != null ? 1 - 0.16 * Math.sin(Math.PI * Math.min(1, Math.max(0, spinP) * 1.2)) : 1;
+              if (spriteReady[tile.type]) {
                 ctx.save();
                 ctx.translate(cx, cy + cs * 0.30);
                 ctx.scale(sqX, sqY);
-                ctx.drawImage(sprites[tile.type], -spSize / 2, -spSize / 2 - cs * 0.30, spSize, spSize);
+                ctx.translate(0, -cs * 0.30);
+                ctx.rotate(spRot);
+                ctx.scale(spSc, spSc);
+                ctx.drawImage(sprites[tile.type], -spSize / 2, -spSize / 2, spSize, spSize);
                 ctx.restore();
               } else {
-                ctx.drawImage(sprites[tile.type], cx - spSize / 2, cy - spSize / 2, spSize, spSize);
+                ctx.fillStyle = ZODIAC_COLORS[tile.type] || "#999";
+                ctx.beginPath();
+                ctx.arc(cx, cy, spSize * 0.36 * spSc, 0, Math.PI * 2);
+                ctx.fill();
               }
+            } else if (spriteReady[tile.type]) {
+              ctx.drawImage(sprites[tile.type], cx - spSize / 2, cy - spSize / 2, spSize, spSize);
             } else {
               ctx.fillStyle = ZODIAC_COLORS[tile.type] || "#999";
               ctx.beginPath();
@@ -3484,25 +3892,8 @@
               ctx.fill();
             }
 
-            // 얼음 덮개
-            if (tile.ice > 0) {
-              ctx.fillStyle = tile.ice > 1 ? "rgba(110, 204, 255, 0.45)" : "rgba(180, 234, 255, 0.32)";
-              ctx.strokeStyle = tile.ice > 1 ? "#2b97d9" : "#78c8f5";
-              ctx.lineWidth = tile.ice > 1 ? 2.6 : 1.8;
-              drawRoundRect(ctx, PAD + c * cs + 2, PAD + r * cs + 2, cs - 4, cs - 4, 10);
-              ctx.fill();
-              ctx.stroke();
-              if (tile.ice > 1) {
-                ctx.fillStyle = "#0e6aa3";
-                drawRoundRect(ctx, PAD + c * cs + 4, PAD + r * cs + 4, 15, 15, 5);
-                ctx.fill();
-                ctx.fillStyle = "#fff";
-                ctx.font = "400 10px " + UI_FONT;
-                ctx.textAlign = "center";
-                ctx.textBaseline = "middle";
-                ctx.fillText("2", PAD + c * cs + 11.5, PAD + r * cs + 12);
-              }
-            }
+            // 얼음 덮개 (v9.0: 반투명 글레이즈 + 대각선 광택 + 균열 + 서리 + 트인클)
+            if (tile.ice > 0) drawIceTile(cx, cy, cs, tile.ice, tile.id * 0.37 + 1.1, now);
 
             // 스페셜 배지 (v8: 5매치 스킬 타일은 스킬 타입 배지)
             if (tile.special === "zodiac") {
@@ -3572,11 +3963,13 @@
         const fusePairs = fusionAdjacentPairs();
         if (fusePairs.length) drawFusionHints(fusePairs, now, cs);
       }
+      // v9.0: 힌트(수동 💡 또는 무입력 9초 자동) — 두 타일 사이 스왑 방향 안내
+      if (grid.length === SIZE && active && hintPair && !busy) drawHintFlow(hintPair, now, cs);
 
-      // 파티클
+      // 파티클 (v9.0: dt 정규화)
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
-        if (!frozen) { p.x += p.vx; p.y += p.vy; p.vy += 0.15; p.life -= 0.045; }
+        if (!frozen) { p.x += p.vx * f; p.y += p.vy * f; p.vy += 0.15 * f; p.life -= 0.045 * f; }
         if (p.life <= 0) { particles.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = p.life;
@@ -3601,7 +3994,7 @@
           drawComboBurst(ft, Math.max(0, bp));
           continue;
         }
-        if (!frozen) { ft.y -= 0.75; ft.life -= 0.025; }
+        if (!frozen) { ft.y -= 0.75 * f; ft.life -= 0.025 * f; }
         if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = Math.min(1, ft.life * 1.4);
@@ -3625,44 +4018,56 @@
 
     function startLoop() { if (!rafId) rafId = requestAnimationFrame(renderFrame); }
 
-    // 조작 (즉각 스와이프 + 탭)
+    // 조작 (즉각 스와이프 + 탭) — v9.0: PAD 보정 · 멀티터치 보호 · preventDefault · 자동 힌트 해제
     function cellFromPoint(e) {
       const rect = canvas.getBoundingClientRect();
+      if (rect.width <= 0) return null;
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      const cs = rect.width / SIZE;
-      const c = Math.floor(px / cs), r = Math.floor(py / cs);
+      // v9.0: 캔버스 가장자리 PAD(5px)를 보정해 손끝 위치와 타일 칸이 정확히 맞도록
+      const cs = (rect.width - PAD * 2) / SIZE;
+      const c = Math.floor((px - PAD) / cs), r = Math.floor((py - PAD) / cs);
       if (r < 0 || r >= SIZE || c < 0 || c >= SIZE) return null;
       return { r, c, x: px, y: py, cs };
     }
 
     canvas.addEventListener("pointerdown", (e) => {
       ensureAudio();
+      noteUserActivity();
+      if (e.pointerType === "mouse" && e.button !== 0) return;
       if (busy || !active) return;
+      if (dragState) return; // v9.0: 두 번째 손가락(멀티터치)은 무시해 첫 드래그를 보호
+      if (e.cancelable) e.preventDefault();
       const pt = cellFromPoint(e);
       if (!pt) return;
       try { canvas.setPointerCapture(e.pointerId); } catch {}
-      dragState = { r: pt.r, c: pt.c, startX: pt.x, startY: pt.y, dx: 0, dy: 0, cs: pt.cs, triggered: false };
+      dragState = { id: e.pointerId, r: pt.r, c: pt.c, startX: pt.x, startY: pt.y, dx: 0, dy: 0, cs: pt.cs, triggered: false };
     });
 
     canvas.addEventListener("pointermove", (e) => {
-      if (!dragState || dragState.triggered || busy || !active || hammerMode) return;
+      if (!dragState || dragState.id !== e.pointerId || dragState.triggered || busy || !active || hammerMode) return;
+      if (e.cancelable) e.preventDefault();
       const rect = canvas.getBoundingClientRect();
       const dx = (e.clientX - rect.left) - dragState.startX;
       const dy = (e.clientY - rect.top) - dragState.startY;
       dragState.dx = dx; dragState.dy = dy;
       if (Math.hypot(dx, dy) >= dragState.cs * 0.28) {
-        dragState.triggered = true;
-        const dr = Math.abs(dy) > Math.abs(dx) ? Math.sign(dy) : 0;
-        const dc = Math.abs(dx) >= Math.abs(dy) ? Math.sign(dx) : 0;
+        // 대각선 오입력 방지: 더 크게 움직인 축 하나만 인정
+        const horizontal = Math.abs(dx) >= Math.abs(dy);
+        const dr = horizontal ? 0 : Math.sign(dy);
+        const dc = horizontal ? Math.sign(dx) : 0;
         const a = { r: dragState.r, c: dragState.c };
         const b = { r: dragState.r + dr, c: dragState.c + dc };
+        if (b.r < 0 || b.r >= SIZE || b.c < 0 || b.c >= SIZE) return; // 보드 밖으로 미는 스와이프는 무시
+        dragState.triggered = true;
         selected = null; dragState = null;
+        hintAuto = false;
         trySwap(a, b);
       }
     });
 
-    canvas.addEventListener("pointerup", () => {
-      if (!dragState) return;
+    canvas.addEventListener("pointerup", (e) => {
+      if (!dragState || dragState.id !== e.pointerId) return;
+      if (e.cancelable) e.preventDefault();
       if (hammerMode) {
         const up = { r: dragState.r, c: dragState.c };
         dragState = null;
@@ -3686,6 +4091,7 @@
           }
         } else if (Math.abs(selected.r - up.r) + Math.abs(selected.c - up.c) === 1) {
           const a = selected; selected = null; dragState = null;
+          hintAuto = false;
           trySwap(a, up); return;
         } else {
           selected = up;
@@ -3696,7 +4102,10 @@
       }
       dragState = null;
     });
-    canvas.addEventListener("pointercancel", () => { dragState = null; });
+    canvas.addEventListener("pointercancel", (e) => { if (dragState && dragState.id === e.pointerId) dragState = null; });
+    canvas.addEventListener("lostpointercapture", (e) => { if (dragState && dragState.id === e.pointerId && !dragState.triggered) dragState = null; });
+    // v9.0: 플레이 중 어느 곳을 누르든 마지막 입력 시각 갱신 → 자동 힌트 리셋
+    window.addEventListener("pointerdown", () => { if (active) noteUserActivity(); }, true);
 
     // 아이템 단독 사용 (선택 후 한 번 더 탭)
     async function activateSpecialSolo(r, c) {
@@ -3855,28 +4264,44 @@
     }
 
     function shuffleBoardCells() {
-      const movable = [];
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) movable.push(grid[r][c].type);
-      for (let i = movable.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [movable[i], movable[j]] = [movable[j], movable[i]]; }
-      let idx = 0;
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) grid[r][c].type = movable[idx++];
+      const cells = [];
+      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && !grid[r][c].ice && !grid[r][c].special) cells.push(grid[r][c]);
+      const types = cells.map(t => t.type);
+      for (let i = types.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [types[i], types[j]] = [types[j], types[i]]; }
+      const now = performance.now();
+      // v9.0: 타입이 바뀐 타일은 320ms 스핀으로 새 동물로 바뀌는 것이 보이게
+      cells.forEach((t, i) => { if (t.type !== types[i]) { t.type = types[i]; t.spinAt = now + (i % 4) * 12; } });
     }
-
+    function clearBoardMatches(limit = 10) {
+      let m = findMatches(), inner = 0;
+      while ((m.horiz.length || m.vert.length || m.squares.length) && inner++ < limit) {
+        for (const line of [...m.horiz, ...m.vert]) {
+          const p = line[1];
+          if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
+        }
+        for (const sq of m.squares) {
+          const p = sq.cells[0];
+          if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
+        }
+        m = findMatches();
+      }
+    }
     function ensurePlayableBoard(notify = true) {
       let guard = 0;
       while (!findHint() && guard++ < 15) {
         shuffleBoardCells();
-        let m = findMatches(), inner = 0;
-        while ((m.horiz.length || m.vert.length || m.squares.length) && inner++ < 10) {
-          for (const line of [...m.horiz, ...m.vert]) {
-            const p = line[1];
-            if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
+        clearBoardMatches(10);
+      }
+      if (guard > 0 && !findHint()) {
+        // v9.0: 최후 안전망 — 타입 분포가 뭉쳐 섞기만으로 해결되지 않으면 새 동물로 재배치
+        let tries = 0;
+        while (!findHint() && tries++ < 12) {
+          const now = performance.now();
+          for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+            const t = grid[r][c];
+            if (t && !t.ice && !t.special) { t.type = randType(); t.spinAt = now + ((r + c) % 4) * 12; }
           }
-          for (const sq of m.squares) {
-            const p = sq.cells[0];
-            if (grid[p.r][p.c]) grid[p.r][p.c].type = nextActiveType(grid[p.r][p.c].type);
-          }
-          m = findMatches();
+          clearBoardMatches(12);
         }
       }
       if (guard > 0 && notify) showToast("자동으로 섞었어요!");
@@ -6762,17 +7187,21 @@
           const { horiz, vert, squares } = findMatches();
           if (!horiz.length && !vert.length && !squares.length) {
             // v8.2: 매치도 스페셜 발동도 없는 무효 스왑(오이동) → 원위치로 튕겨 돌아가고 남은 수 −1 차감
+            // v9.0: 즉시 스냅 대신 230ms 스프링 감속(bounce-back) + 보드 붉은 섬광 피드백
             sfxBad(); haptic(10);
             resetCombo();
             grid[b.r][b.c] = grid[a.r][a.c];
             grid[a.r][a.c] = tmp;
+            const ta = grid[a.r][a.c], tb = grid[b.r][b.c];
+            if (ta) { ta.anim = { t0: performance.now(), dur: 230, x0: ta.rx, y0: ta.ry, x1: a.c, y1: a.r, spring: true }; ta.moving = false; ta.spinAt = null; }
+            if (tb) { tb.anim = { t0: performance.now(), dur: 230, x0: tb.rx, y0: tb.ry, x1: b.c, y1: b.r, spring: true }; tb.moving = false; tb.spinAt = null; }
             moves = Math.max(0, moves - 1);
             invalidSwaps++;
             spawnFloat((a.r + b.r) / 2, (a.c + b.c) / 2, "-1", true, "#d9342b");
-            shakeBoard();
+            flashBoardMiss();
             showToast("매치 실패! 이동 -1");
             updateHUD();
-            await wait(115);
+            await wait(230);
             await checkEnd(); // 이동 수가 0이 되면 즉시 '이동 횟수 소진' 판정으로 이어진다
             return;
           }
@@ -7272,6 +7701,8 @@
       stageFailCharged = false; // v8.5: 이번 판 실패 하트 차감 여부 초기화
       adReviveUsed = false; adReviveBusy = false; adReviveToken++;  // v8.4: 관문마다 광고 부활 1회 제한 초기화
       selected = null; hintPair = null; dragState = null;
+      hintAuto = false; lastActivityAt = performance.now(); lastHintTryAt = 0; // v9.0: 자동 힌트 타이머 초기화
+      const bf = document.getElementById("barFill"); if (bf) bf.classList.remove("done");
       particles = []; floatTexts = [];
       busy = false; active = true;
       stageResolved = false; paradeActive = false; paradeSkip = false;
@@ -7305,7 +7736,9 @@
       const perStep = Math.ceil(totalTiles / steps);
       const tray = boardTrayEl();
       tray.classList.add("parade");
-      showToast("🎉 클리어 보너스 퍼레이드! (탭하면 건너뛰기)");
+      // v9.0: 남은 이동이 보너스 퍼레이드로 이어진다는 점을 문구로 분명하게
+      const remainForToast = Math.max(0, moves);
+      showToast(`🎉 남은 ${remainForToast}수 보너스 퍼레이드! (탭=스킵)`);
       await wait(140);
       const spKinds = ["bomb", "box", "row", "col"];
       for (let s = 0; s < steps; s++) {
@@ -7364,6 +7797,7 @@
         resetFeverAll();
         sfxWin();
         haptic([30, 40, 30, 40, 60]); // v8.6: 클리어 짧은 진동 패턴
+        const remainMoves = Math.max(0, moves); // v9.0: 남은 이동 보너스 수를 결과에 명시
         return runClearParade().then((bonus) => {
           const finalStars = Math.max(1, calcStars(score, config));
           save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
@@ -7375,7 +7809,7 @@
           showModal(
             `${currentStage}관문 클리어!`,
             "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
-            `점수 ${score.toLocaleString()}점\n클리어 퍼레이드 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${bagNote}`,
+            `점수 ${score.toLocaleString()}점\n남은 이동 ${remainMoves}수 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${bagNote}`,
             "재도전", () => startStage(currentStage),
             currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
           );
@@ -7422,7 +7856,7 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 직접 등장해 시그니처 이펙트를 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 직접 등장해 시그니처 이펙트를 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 8초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
       "닫기", null,
       "플레이", () => { ensureAudio(); openStagePicker(); }
     );
@@ -7442,6 +7876,7 @@
     };
     document.getElementById("shuffleBtn").onclick = () => {
       if (busy || !active || paradeActive) return;
+      selected = null; hintPair = null; hintAuto = false;
       // v8.3: 무료 섞기 보유 시 이동 소모 0으로 우선 사용
       if ((save.items.freeShuffle || 0) > 0) {
         save.items.freeShuffle--; persist();
@@ -7718,13 +8153,14 @@
     }
     function pvDemoTile(cx, cy, type, alpha, sc, rot) {
       const cs = cellPx();
-      const size = cs * 0.94 * sc;
+      const size = cs * 0.88 * sc;
       ctx.save();
       ctx.globalAlpha = alpha;
       ctx.translate(cx, cy);
       if (rot) ctx.rotate(rot);
-      ctx.fillStyle = "rgba(92, 60, 24, 0.18)";
-      ctx.beginPath(); ctx.ellipse(0, cs * 0.34, cs * 0.29, cs * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+      // v9.0: 미리보기도 본편과 같은 쿠션 받침 캐시를 사용해 실제 보드와 통일
+      const cush = cushionCache[type];
+      if (cush) ctx.drawImage(cush, -cs / 2, -cs / 2, cs, cs * CUSHION_H);
       if (spriteReady[type]) ctx.drawImage(sprites[type], -size / 2, -size / 2, size, size);
       else { ctx.fillStyle = ZODIAC_COLORS[type] || "#999"; ctx.beginPath(); ctx.arc(0, 0, size * 0.36, 0, Math.PI * 2); ctx.fill(); }
       ctx.restore();
@@ -7769,12 +8205,9 @@
     }
     function pvDrawBoard(now, el) {
       const cs = cellPx();
-      for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
-        const x = PAD + c * cs, y = PAD + r * cs;
-        ctx.fillStyle = (r + c) % 2 === 0 ? "#fff9ed" : "#efe1c8";
-        drawRoundRect(ctx, x + 1.2, y + 1.2, cs - 2.4, cs - 2.4, 7);
-        ctx.fill();
-      }
+      // v9.0: 본편과 같은 보드 캐시(체크무늬 + 한지 그레인 + 안쪽 그림자)
+      ensureBoardCaches();
+      if (boardBgCache) ctx.drawImage(boardBgCache, 0, 0, boardSizePx, boardSizePx);
       const pm = pvScale();
       const el2 = el - CUTIN_MS * pm; // Phase 2 경과(ms)
       if (pv.phase === 2 && pv.type === 8 && pv.monkeyPlan) {
@@ -7803,24 +8236,15 @@
           if (alpha <= 0.02) continue;
         }
         const cx = PAD + (rx + 0.5) * cs, cy = PAD + (ry + 0.5) * cs;
-        const size = cs * 0.94 * sc;
+        const size = cs * 0.88 * sc;
         ctx.save();
         ctx.globalAlpha = alpha;
-        ctx.fillStyle = "rgba(92, 60, 24, 0.18)";
-        ctx.beginPath(); ctx.ellipse(cx, cy + cs * 0.34, cs * 0.29, cs * 0.085, 0, 0, Math.PI * 2); ctx.fill();
+        const cush = cushionCache[t.type];
+        if (cush) ctx.drawImage(cush, cx - cs / 2, cy - cs / 2, cs, cs * CUSHION_H);
         if (spriteReady[t.type]) ctx.drawImage(sprites[t.type], cx - size / 2, cy - size / 2, size, size);
         else { ctx.fillStyle = ZODIAC_COLORS[t.type] || "#999"; ctx.beginPath(); ctx.arc(cx, cy, size * 0.36, 0, Math.PI * 2); ctx.fill(); }
-        // v8.8: 쥐 미리보기 얼음칸 표시 (갉아먹기 전까지 서리 덮인 칸)
-        if (t.ice > 0) {
-          drawRoundRect(ctx, cx - size * 0.46, cy - size * 0.46, size * 0.92, size * 0.92, cs * 0.14);
-          ctx.fillStyle = "rgba(176, 226, 255, 0.48)"; ctx.fill();
-          ctx.strokeStyle = "rgba(240, 252, 255, 0.95)"; ctx.lineWidth = Math.max(1.6, cs * 0.045); ctx.stroke();
-          ctx.strokeStyle = "rgba(255, 255, 255, 0.8)"; ctx.lineWidth = Math.max(1.2, cs * 0.03);
-          ctx.beginPath();
-          ctx.moveTo(cx - size * 0.26, cy - size * 0.1); ctx.lineTo(cx - size * 0.06, cy - size * 0.26);
-          ctx.moveTo(cx + size * 0.05, cy + size * 0.26); ctx.lineTo(cx + size * 0.24, cy + size * 0.08);
-          ctx.stroke();
-        }
+        // v9.0: 미리보기 얼음도 본편과 같은 글레이즈·균열·트인클 연출 공유
+        if (t.ice > 0) drawIceTile(cx, cy, cs, t.ice, (r * 8 + c + 1) * 0.37 + 1.1, now);
         ctx.restore();
       }
     }
@@ -7830,6 +8254,7 @@
       const pm = pvScale();
       const p1 = CUTIN_MS * pm;
       const el = now - pv.t0;
+      ensureBoardCaches(); // v9.0: 미리보기 캔버스 크기(288)에 맞는 보드/쿠션 캐시 준비
       ctx.clearRect(0, 0, PREVIEW_BOARD, PREVIEW_BOARD);
       if (el < 0) {
         pvDrawBoard(now, 0);
@@ -8251,6 +8676,7 @@
           for (const sq of m.squares) { const p = sq.cells[0]; const t = grid[p.r][p.c]; if (t) t.type = nextActiveType(t.type); }
         }
         selected = null; hintPair = null; dragState = null;
+        hintAuto = false; lastActivityAt = performance.now(); lastHintTryAt = 0;
         particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue = []; lastSkill = null;
         hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
         tensionMute = false;
@@ -8448,6 +8874,38 @@
           boardPx: boardSizePx
         };
       },
+      // ===== v9.0 검증용 훅 =====
+      v90: () => {
+        const strip = document.getElementById("feverStrip");
+        const barFill = document.getElementById("barFill");
+        const t1 = document.getElementById("starTick1"), t2 = document.getElementById("starTick2");
+        const scr = document.querySelector(".screen.active");
+        const allTiles = [];
+        for (let r = 0; r < SIZE; r++) if (grid[r]) for (let c = 0; c < SIZE; c++) if (grid[r][c]) allTiles.push(grid[r][c]);
+        return {
+          version: GAME_VERSION,
+          reducedMotion: prefersReducedMotion(),
+          hint: hintPair ? [{ r: hintPair[0].r, c: hintPair[0].c }, { r: hintPair[1].r, c: hintPair[1].c }] : null,
+          hintAuto, idleMs: Math.round(performance.now() - lastActivityAt), hintShownFor: hintAuto ? Math.round(performance.now() - hintShownAt) : 0,
+          bar: { fill: barFill ? barFill.style.width : "", done: !!(barFill && barFill.classList.contains("done")), tick1: t1 ? t1.style.left : "", tick2: t2 ? t2.style.left : "", title: (document.getElementById("starBar") || {}).title || "", target: config.target, star2: config.star2, star3: config.star3 },
+          fever: { pct: Math.round((feverGauge / FEVER_MAX) * 100), active: feverActive, label: (document.getElementById("feverLabel") || {}).textContent || "", ready: !!(strip && strip.classList.contains("ready")) },
+          cache: { key: boardCacheKey, boardBg: boardBgCache ? [boardBgCache.width, boardBgCache.height] : null, cushions: cushionCache.filter(Boolean).length, cushionSize: cushionCache[0] ? [cushionCache[0].width, cushionCache[0].height] : null, cs: Number(cellPx().toFixed(2)) },
+          dt: { lastMs: Number(lastFrameDt.toFixed(2)), lastF: Number(lastFrameF.toFixed(3)), frames: frameCount },
+          spinCount: allTiles.filter(t => t.spinAt != null).length,
+          iceTiles: allTiles.filter(t => t.ice > 0).length,
+          missActive: !!(boardTrayEl() && boardTrayEl().classList.contains("miss")),
+          springActive: allTiles.filter(t => t.anim && t.anim.spring).length,
+          layout: scr ? { screenH: Math.round(scr.getBoundingClientRect().height), innerH: innerHeight, innerW: innerWidth, docScrollW: document.documentElement.scrollWidth, docClientW: document.documentElement.clientWidth, bodyScrollH: document.body.scrollHeight, docClientH: document.documentElement.clientHeight, overflowX: document.documentElement.scrollWidth > document.documentElement.clientWidth + 1, overflowY: document.body.scrollHeight > document.documentElement.clientHeight + 1 } : null,
+          supports: { dvh: typeof CSS !== "undefined" && CSS.supports && CSS.supports("height", "100dvh"), svh: typeof CSS !== "undefined" && CSS.supports && CSS.supports("height", "100svh"), safeArea: typeof CSS !== "undefined" && CSS.supports && CSS.supports("padding-top", "env(safe-area-inset-top)") },
+          touchAction: canvas ? getComputedStyle(canvas).touchAction : "",
+          pointerDrag: dragState ? { r: dragState.r, c: dragState.c, id: dragState.id, triggered: dragState.triggered } : null,
+          selected: selected ? { r: selected.r, c: selected.c } : null,
+          audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
+        };
+      },
+      hitCell: (clientX, clientY) => cellFromPoint({ clientX, clientY }),
+      resetHintTimer: () => { lastActivityAt = performance.now() - 9001; hintAuto = false; return Math.round(performance.now() - lastActivityAt); },
+      forceShuffleTest: () => { shuffleBoardCells(); return true; },
       poseBurst: (text = "3연타!", sub = "") => { spawnComboBurst(text, sub); return true; },
       tileAt: (r, c) => {
         const t = grid[r] && grid[r][c];
