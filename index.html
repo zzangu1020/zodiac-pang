@@ -4454,7 +4454,7 @@
       const p1 = mini ? 0 : CUTIN_MS * skillTimingMult;
       skillPopup = {
         type, title: `${sk.animal} · ${sk.name}!`, sub, glyph: sk.glyph, t0: fxNow(), mini,
-        phase1: p1, dur: mini ? 420 * skillTimingMult : (CUTIN_MS + 560) * skillTimingMult
+        phase1: p1, dur: mini ? 700 * skillTimingMult : (CUTIN_MS + 700) * skillTimingMult
       };
     }
     // v8.6: Phase 1 컷인 등장 효과음 — 휘익 + 짧은 대북 한 방 (Phase 2에서 본격 타격음이 울린다)
@@ -7057,20 +7057,23 @@
             const e = easeOutCubic(q);
             const armLen = cs0 * 4.1 * e;
             const a = (1 - q * 0.78) * fade;
-            const lw = Math.max(1.6, cs0 * 0.15 * (0.45 + 0.55 * (1 - Math.abs(q - 0.45) * 1.6)));
+            const lw = Math.max(2, cs0 * 0.21 * (0.45 + 0.55 * (1 - Math.abs(q - 0.45) * 1.6)));
             for (const arm of arms) {
               const x0 = x + arm[0] * cs0 * 0.22, y0 = y + arm[1] * cs0 * 0.22;
               const x1 = x + arm[0] * (cs0 * 0.22 + armLen), y1 = y + arm[1] * (cs0 * 0.22 + armLen);
               const lg = ctx.createLinearGradient(x0, y0, x1, y1);
               lg.addColorStop(0, "rgba(255, 240, 246, 0)");
-              lg.addColorStop(0.5, `rgba(255, 226, 240, ${(0.30 * a).toFixed(3)})`);
-              lg.addColorStop(0.9, `rgba(255, 250, 234, ${(0.85 * a).toFixed(3)})`);
+              lg.addColorStop(0.45, `rgba(255, 216, 238, ${(0.42 * a).toFixed(3)})`);
+              lg.addColorStop(0.9, `rgba(255, 250, 234, ${(0.95 * a).toFixed(3)})`);
               lg.addColorStop(1, "rgba(255, 255, 255, 0)");
               ctx.strokeStyle = lg;
               ctx.lineCap = "round";
+              // 은은한 넓은 후광 + 또렷한 달빛 심
+              ctx.lineWidth = lw * 2.5; ctx.globalAlpha = 0.28; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+              ctx.globalAlpha = 1;
               ctx.lineWidth = lw;
               ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
-              if (k === 0) actorStar(x1, y1, cs0 * 0.17 * (1 - q * 0.5), "rgba(255, 250, 236, " + a.toFixed(3) + ")");
+              if (k === 0) actorStar(x1, y1, cs0 * 0.19 * (1 - q * 0.5), "rgba(255, 250, 236, " + a.toFixed(3) + ")");
             }
           }
           // 초승달 (작고 은은하게)
@@ -9216,7 +9219,7 @@
         seed: 1.9, ar: 3.5, ac: 3.5
       };
       showSkillPopup(pv.type, "");
-      if (skillPopup) { skillPopup.t0 = pv.t0; skillPopup.phase1 = p1; skillPopup.dur = Math.round((CUTIN_MS + 560) * pm); }
+      if (skillPopup) { skillPopup.t0 = pv.t0; skillPopup.phase1 = p1; skillPopup.dur = Math.round((CUTIN_MS + 700) * pm); }
       pvSetCaption(1);
       try { sfxSkillCutin(pv.type); } catch (e) {}
       return true;
