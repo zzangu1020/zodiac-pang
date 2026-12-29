@@ -6166,10 +6166,11 @@
       const ang = Math.atan2(dy, dx);
       // p 0.02→0.46: 대각선 시작 바깥 → 끝 바깥으로 큰 포물선 도약
       const leap = Math.max(0, Math.min(1, (p - 0.02) / 0.56));
+      const reach = Math.max(cs, L - cs * 0.9); // 도약 끝을 대각선 마지막 칸 안쪽으로 — 착지 자세가 보드 밖으로 잘리지 않게
       const pathAt = (t) => {
         const ee = actorEaseIO(t);
         const arc = Math.sin(Math.PI * Math.max(0, Math.min(1, t))) * cs * 0.9;
-        return { x: main.x1 - ux * cs * 0.6 + (L + cs * 1.2) * ee - nx * arc, y: main.y1 - uy * cs * 0.6 + (L + cs * 1.2) * ee - ny * arc };
+        return { x: main.x1 - ux * cs * 0.2 + reach * ee - nx * arc, y: main.y1 - uy * cs * 0.2 + reach * ee - ny * arc };
       };
       // 1) 날카로운 3줄 발톱 섬광 (p 0.28~0.52)
       const fq = (p - 0.26) / 0.26;
