@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v9.4" />
+  <meta name="game-version" content="v9.5" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1897,6 +1897,398 @@
       .sk-preview-btn.tapped { animation: none !important; }
       .sk-preview-overlay.open .pv-tray { animation: none !important; }
     }
+    /* =========================================================
+       v9.5: 도감 [스킬|버프] 2탭 · 조합 버프 24종 · 출정 준비(1마리 리롤) · 오늘의 운세판 · 인게임 버프 칩
+       ========================================================= */
+    .codex-tabs {
+      display: flex;
+      gap: 6px;
+      margin: 8px 0 2px;
+      flex: none;
+    }
+    .codex-tab {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 999px;
+      border: 2px solid #b98b55;
+      background: #f6ead4;
+      color: #7a5c42;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 13px;
+      font-weight: 800;
+      line-height: 1.1;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.25);
+      cursor: pointer;
+    }
+    .codex-tab.on {
+      background: linear-gradient(180deg, #32cf98 0%, #15a67a 100%);
+      color: #fff;
+      border-color: #0e7c59;
+      box-shadow: 0 2px 0 #0a5e43;
+    }
+    .codex-pane {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+    }
+    .buff-guide {
+      margin: 5px 0 0;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: #f3ecff;
+      border: 1.5px dashed #9a7bd8;
+      color: #4a2e7a;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.42;
+      text-align: left;
+      word-break: keep-all;
+    }
+    .buff-guide b { color: #6b2e9c; }
+    .buff-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      flex: 1 1 auto;
+      min-height: 0;
+      margin-top: 8px;
+      padding: 2px;
+      text-align: left;
+    }
+    .buff-group-head {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      margin-bottom: 4px;
+      padding: 0 2px 3px;
+      border-bottom: 1.5px solid #d8c19c;
+    }
+    .buff-group-head b {
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #5b3b1e;
+    }
+    .buff-group-head span {
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #8a6a48;
+    }
+    .buff-cards { display: flex; flex-direction: column; gap: 4px; }
+    .buff-cell {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 12px;
+      background: #fffaf0;
+      border: 2px solid #c9a679;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.16);
+    }
+    .buff-cell.locked {
+      background: #efe7d9;
+      border-color: #cdbda2;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.08);
+    }
+    .buff-icons { display: flex; align-items: center; gap: 1px; flex: none; }
+    .buff-icons img {
+      width: 24px;
+      height: 24px;
+      display: block;
+      filter: drop-shadow(0 1px 1px rgba(60, 38, 16, 0.25));
+    }
+    .buff-sil {
+      width: 19px;
+      height: 19px;
+      margin-right: 1px;
+      border-radius: 50%;
+      background: #b9a98f;
+      color: #fffaf0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Gowun Dodum", sans-serif;
+      font-size: 10px;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .buff-info { flex: 1 1 auto; min-width: 0; }
+    .buff-info b {
+      display: block;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      color: var(--ink);
+      line-height: 1.25;
+      word-break: keep-all;
+    }
+    .buff-cell.locked .buff-info b { color: #8a7258; letter-spacing: 1.5px; }
+    .buff-info small {
+      display: block;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 9px;
+      font-weight: 700;
+      color: #7a5c42;
+      line-height: 1.32;
+      word-break: keep-all;
+    }
+    .buff-info em { font-style: normal; color: #a3641a; font-weight: 900; }
+
+    /* v9.5: 인게임 최상위 조합 버프 미니 칩 (좁은 화면 가림·오버플로우 0) */
+    .buff-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      max-width: 100%;
+      height: 21px;
+      margin: -4px auto 0;
+      padding: 0 9px 0 3px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #fff6d8 0%, #ffdf94 100%);
+      border: 1.5px solid #c98a12;
+      color: #6b3c14;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 0 rgba(156, 100, 12, 0.32);
+    }
+    .buff-chip-tag {
+      flex: none;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: #8a2d68;
+      color: #fff;
+      font-size: 8px;
+      line-height: 1.1;
+    }
+    .buff-chip b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 900; }
+    .buff-chip #buffChipFx { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #7a4a12; }
+
+    /* v9.5: 도감 버프 해금 토스트 */
+    .buff-unlock-toast {
+      position: fixed;
+      left: 50%;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      transform: translateX(-50%) translateY(-10px);
+      max-width: calc(100vw - 24px);
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, #3b2a16 0%, #24170a 100%);
+      border: 2px solid #f0c35a;
+      color: #ffe9a8;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.3;
+      text-align: center;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 8px 22px rgba(25, 14, 4, 0.42);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 70;
+    }
+    .buff-unlock-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* v9.5: 71관문~ 출정 준비 — 5마리 선택 + 1마리 리롤 */
+    .prep-card { max-width: 352px; }
+    .prep-stage {
+      margin: 4px 0 0;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #a3641a;
+    }
+    .prep-animals {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .prep-animal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 5px 2px 4px;
+      border-radius: 14px;
+      border: 2px solid #c9a679;
+      background: #fffaf0;
+      color: var(--ink);
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.1;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.2);
+      cursor: pointer;
+    }
+    .prep-animal img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 2px rgba(60, 38, 16, 0.22)); }
+    .prep-animal.sel {
+      border-color: #c98a12;
+      background: linear-gradient(180deg, #fff7d6 0%, #ffe08a 100%);
+      box-shadow: 0 0 0 2px rgba(255, 196, 70, 0.55), 0 3px 0 rgba(156, 100, 12, 0.45);
+      transform: translateY(-2px);
+    }
+    .prep-hint {
+      margin: 8px 0 0;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--ink-soft);
+      line-height: 1.4;
+      word-break: keep-all;
+    }
+    .prep-buff {
+      margin-top: 8px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: #f3ecff;
+      border: 1.5px dashed #9a7bd8;
+      color: #4a2e7a;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1.42;
+      text-align: left;
+      word-break: keep-all;
+    }
+    .prep-buff-top { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+    .prep-buff-tag { padding: 1px 6px; border-radius: 999px; background: #8a2d68; color: #fff; font-size: 8.5px; }
+    .prep-buff-top b { font-size: 12px; color: #3b1e63; }
+    .prep-buff-tier { font-size: 9px; color: #6b4c9c; }
+    .prep-buff-fx { margin-top: 2px; color: #5b2f8a; }
+    .prep-buff-list { margin-top: 2px; font-size: 9px; color: #6b4c9c; }
+    .prep-buff-none { color: #6b4c9c; }
+    .prep-buff-new { margin-top: 3px; color: #a3641a; font-weight: 900; }
+    .m-btn.reroll {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 10px 10px;
+      color: #fff;
+      background: linear-gradient(180deg, #5aa8ff 0%, #2c6fd6 100%);
+      border-color: #1c4f9e;
+      box-shadow: 0 3px 0 #143f83;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .m-btn.reroll:disabled { opacity: 0.55; cursor: default; }
+    .prep-card .modal-actions { margin-top: 10px; }
+
+    /* v9.5: 오늘의 12지신 운세판 */
+    .daily-card { max-width: 352px; }
+    .daily-date {
+      margin: 4px 0 0;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #a3641a;
+    }
+    .daily-animals {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 4px;
+      margin-top: 10px;
+    }
+    .daily-animal {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      padding: 6px 2px 5px;
+      border-radius: 14px;
+      background: #fffaf0;
+      border: 2px solid #c9a679;
+      box-shadow: 0 2px 0 rgba(110, 74, 34, 0.18);
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 10px;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+    }
+    .daily-animal img { width: 40px; height: 40px; display: block; filter: drop-shadow(0 2px 2px rgba(60, 38, 16, 0.22)); }
+    .daily-fortune {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 14px;
+      background: linear-gradient(180deg, #fff7df 0%, #ffedc2 100%);
+      border: 2px solid #d8a54a;
+      text-align: left;
+    }
+    .daily-fortune b {
+      display: block;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 11px;
+      font-weight: 900;
+      color: #8a4a0c;
+    }
+    .daily-fortune p {
+      margin: 3px 0 0;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 12px;
+      font-weight: 800;
+      color: #5b3b1e;
+      line-height: 1.45;
+      word-break: keep-all;
+    }
+    .daily-buff-line {
+      margin: 7px 0 0;
+      padding: 5px 8px;
+      border-radius: 10px;
+      background: #f3ecff;
+      border: 1.5px dashed #9a7bd8;
+      color: #4a2e7a;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 9.5px;
+      font-weight: 800;
+      line-height: 1.42;
+      word-break: keep-all;
+    }
+    .daily-buff-line b { color: #6b2e9c; }
+    .daily-card .modal-actions { margin-top: 12px; }
+
+    /* v9.5: 타이틀·관문 화면의 운세판 진입 버튼 (부담 없는 슬림 버튼) */
+    .daily-pill {
+      grid-column: 1 / -1;
+      background: linear-gradient(180deg, #f3ecff 0%, #e2d4ff 100%) !important;
+      border-color: #9a7bd8 !important;
+      color: #4a2e7a !important;
+    }
+    .stage-daily-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      width: 100%;
+      margin: 6px 0 0;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 2px solid #9a7bd8;
+      background: linear-gradient(180deg, #f3ecff 0%, #e2d4ff 100%);
+      color: #4a2e7a;
+      font-family: "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      font-size: 11.5px;
+      font-weight: 900;
+      line-height: 1.1;
+      box-shadow: 0 2px 0 rgba(90, 54, 150, 0.35);
+      cursor: pointer;
+      flex: none;
+    }
+    .stage-daily-btn span { font-size: 9px; font-weight: 700; color: #6b4c9c; }
+    .stage-daily-btn:active { transform: translateY(2px); box-shadow: none; }
   </style>
 </head>
 <body>
@@ -1931,9 +2323,10 @@
       <button id="startBtn" class="play-cta"><span class="play-cta-main">플레이</span><span id="playCtaSub" class="play-cta-sub">1관문 · ⭐ 0</span></button>
       <div class="title-sub-row">
         <button id="ruleBtn" class="pill-btn">게임 규칙</button>
-        <button id="introSkillBtn" class="pill-btn">📖 스킬 도감</button>
+        <button id="introSkillBtn" class="pill-btn">📖 도감</button>
         <button id="achBtn" class="pill-btn">🏆 도장판<span id="achDot" class="pill-dot" style="display:none;"></span></button>
         <button id="chestBtn" class="pill-btn">🎁 복주머니<span id="chestBadge" class="pill-badge" style="display:none;">0</span></button>
+        <button id="dailyBtn" class="pill-btn daily-pill">🔮 오늘의 12지신 운세판</button>
       </div>
     </div>
   </section>
@@ -1948,7 +2341,7 @@
         <span id="heartPlus" class="heart-plus">＋</span>
       </button>
       <div class="top-toggles">
-        <button id="skillBookBtn" class="circle-btn" aria-label="스킬 도감" title="스킬 도감">📖</button>
+        <button id="skillBookBtn" class="circle-btn" aria-label="도감" title="도감">📖</button>
         <button id="settingsBtn" class="circle-btn" aria-label="설정" title="설정">⚙️</button>
       </div>
     </div>
@@ -1989,6 +2382,9 @@
       <span class="types-label">이번 판 출현</span>
       <span id="typesIcons" class="types-icons"></span>
     </div>
+
+    <!-- v9.5: 이번 판 최상위 조합 버프 미니 칩 -->
+    <div id="buffChip" class="buff-chip" style="display:none;" aria-live="polite"><span class="buff-chip-tag">버프</span><b id="buffChipName"></b><span id="buffChipFx"></span></div>
 
     <div class="board-wrap">
       <div class="board-tray">
@@ -2060,19 +2456,67 @@
         </div>
         <div class="stage-unlock-count" id="stageUnlockCount">0/10</div>
       </div>
+      <button id="stageDailyBtn" class="stage-daily-btn" type="button">🔮 오늘의 12지신 운세판 <span>매일 바뀌는 5마리 운세</span></button>
       <div id="stageTabs" class="stage-tabs"></div>
       <div id="stageGrid" class="stage-grid"></div>
     </div>
   </div>
 
-  <!-- 12지신 스킬 도감 -->
+  <!-- v9.5: 71관문~ 출정 준비 — 12종 중 5종 랜덤 · 1마리 리롤(광고 · 판당 1회) -->
+  <div id="prepModal" class="modal prep-modal">
+    <div class="modal-card prep-card">
+      <h2>🎴 출정 준비</h2>
+      <p id="prepStage" class="prep-stage">71관문 · 12지신 중 5마리가 뽑혔어요!</p>
+      <div id="prepAnimals" class="prep-animals"></div>
+      <p id="prepHint" class="prep-hint">바꾸고 싶은 동물 1마리를 골라 📺 광고로 리롤해 보세요 (판당 1회)</p>
+      <div id="prepBuffBox" class="prep-buff"></div>
+      <button id="prepRerollBtn" class="m-btn reroll" type="button">📺 광고 보고 1마리 리롤 (판당 1회)</button>
+      <div id="prepNote" class="ad-revive-note"></div>
+      <div class="modal-actions">
+        <button id="prepCancelBtn" class="m-btn" type="button">나가기</button>
+        <button id="prepConfirmBtn" class="m-btn primary" type="button">▶ 출정!</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v9.5: 오늘의 12지신 운세판 (Asia/Seoul 날짜 시드 5마리 + 한 줄 운세) -->
+  <div id="dailyModal" class="modal daily-modal">
+    <div class="modal-card daily-card">
+      <h2>🔮 오늘의 12지신 운세판</h2>
+      <p id="dailyDate" class="daily-date"></p>
+      <div id="dailyAnimals" class="daily-animals"></div>
+      <div class="daily-fortune">
+        <b id="dailyFortuneHead">오늘의 운세</b>
+        <p id="dailyFortuneLine"></p>
+      </div>
+      <p id="dailyBuffLine" class="daily-buff-line"></p>
+      <p id="dailyStatus" class="skill-progress"></p>
+      <div class="modal-actions">
+        <button id="dailyCloseBtn" class="m-btn" type="button">닫기</button>
+        <button id="dailyStartBtn" class="m-btn primary" type="button">▶ 운세판 도전</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- v9.5: 도감 — [스킬 | 버프] 2탭 (기존 12지신 스킬 도감 → 도감) -->
   <div id="skillModal" class="modal">
     <div class="modal-card skill-card">
-      <h2>📖 12지신 스킬 도감</h2>
+      <h2 id="codexTitle">📖 도감</h2>
+      <div id="codexTabs" class="codex-tabs" role="tablist" aria-label="도감 탭">
+        <button id="codexTabSkill" class="codex-tab on" type="button" role="tab" aria-selected="true" data-tab="skill">스킬</button>
+        <button id="codexTabBuff" class="codex-tab" type="button" role="tab" aria-selected="false" data-tab="buff">버프</button>
+      </div>
+      <div id="codexSkillPane" class="codex-pane">
       <p class="modal-desc" style="margin-top:4px;">같은 동물을 직선 5개 · T/L 5개 맞추면 그 동물의 고유 스킬 타일이 생겨요!<br />피버 타임에 들어갈 때도 보너스 스킬 타일 1개가 깜짝 등장!<br />스왑하거나 두 번 톡 탭하면 스킬이 발동해요.<br /><b style="color:#a3641a;">▶ 미리보기</b>로 12종 스킬을 모두 확인해 보세요!</p>
       <p id="skillProgress" class="skill-progress"></p>
       <p id="fusionGuide" class="fusion-guide"></p>
       <div id="skillGrid" class="skill-grid"></div>
+      </div>
+      <div id="codexBuffPane" class="codex-pane" style="display:none;">
+        <p id="buffProgress" class="skill-progress"></p>
+        <p class="buff-guide">71관문~ <b>5종 랜덤</b>과 <b>오늘의 운세판</b>에서 그 판 5마리에 조합이 포함되면 자동 해금!<br>인게임에는 <b>최상위 조합 1개</b>만 적용(5마리 &gt; 4마리 &gt; 3마리 &gt; 2마리) · 처음 해금한 조합의 보상은 <b>1회만</b>!</p>
+        <div id="buffGrid" class="buff-grid"></div>
+      </div>
       <div class="modal-actions">
         <button id="skillCloseBtn" class="m-btn primary">닫기</button>
       </div>
@@ -2251,7 +2695,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.4";
+    const GAME_VERSION = "v9.5";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). v9.4: 71관문부터는 12종 중 5종이 매 판 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -2297,6 +2741,266 @@
       const L = LEGENDARY_FUSIONS[key];
       if (L) return { kind: "legendary", a: t1, b: t2, name: L.name, banner: L.name + "!", sub: L.sub };
       return { kind: "synergy", a: t1, b: t2, name: "합체", banner: `${skillsOf(t1).animal} × ${skillsOf(t2).animal} 합체!`, sub: "합체 점수 ×1.5 · 피버 +25" };
+    }
+
+    // ===== v9.5: 12지신 조합 버프 도감 — 육합·삼합·방합·사신지·조화·전설 총 24종 =====
+    //  • 71관문~(12종 중 5종 랜덤)과 '오늘의 12지신 운세판'에서 그 판의 5마리에 조합이 포함되면 버프 발동 + 도감 해금.
+    //  • 인게임 적용: 최상위 티어 1개만(5마리 > 4마리 > 3마리 > 2마리). 같은 티어에 여러 개면 이 목록에서 먼저 나오는 조합 1개.
+    //  • 해금 기록: 상위 조합이 뜬 판이어도 그 판 5마리에 포함된 하위 조합(2·3·4마리)도 함께 해금.
+    //  • 보상(아이템·칭호): 최초 해금 때 단 1회만 지급(save.buffs.rewarded 로 영구 기록). 다시 나와도 기본 버프 효과만 매판 적용.
+    const BUFF_TIER_GROUPS = [
+      { tier: 2, title: "2마리 조합", sub: "육합 6종" },
+      { tier: 3, title: "3마리 조합", sub: "삼합 4종 + 방합 4종" },
+      { tier: 4, title: "4마리 조합", sub: "사신지 3종 + 조화 3종" },
+      { tier: 5, title: "5마리 조합", sub: "전설 4종" }
+    ];
+    const COMBO_BUFFS = [
+      // ----- 2마리 조합 · 육합 6종 -----
+      { id: "yuk_jachuk", tier: 2, group: "육합", name: "자축 육합", animals: [0, 1], fx: { feverStart: 15 }, reward: { item: "freeShuffle", n: 1 }, desc: "쥐와 소가 짝을 이뤄 시작 피버 게이지 +15" },
+      { id: "yuk_inhae", tier: 2, group: "육합", name: "인해 육합", animals: [2, 11], fx: { moves: 1 }, reward: { item: "freeShuffle", n: 1 }, desc: "호랑이와 돼지가 짝을 이뤄 시작 이동 +1수" },
+      { id: "yuk_myosul", tier: 2, group: "육합", name: "묘술 육합", animals: [3, 10], fx: { scorePct: 4 }, reward: { item: "hammer", n: 1 }, desc: "토끼와 개가 짝을 이뤄 점수 획득 +4%" },
+      { id: "yuk_jinyu", tier: 2, group: "육합", name: "진유 육합", animals: [4, 9], fx: { feverStart: 20 }, reward: { item: "freeShuffle", n: 1 }, desc: "용과 닭이 짝을 이뤄 시작 피버 게이지 +20" },
+      { id: "yuk_sasin", tier: 2, group: "육합", name: "사신 육합", animals: [5, 8], fx: { iceReduce: 1 }, reward: { item: "hammer", n: 1 }, desc: "뱀과 원숭이가 짝을 이뤄 얼음 −1칸" },
+      { id: "yuk_omi", tier: 2, group: "육합", name: "오미 육합", animals: [6, 7], fx: { moves: 1 }, reward: { item: "hammer", n: 1 }, desc: "말과 양이 짝을 이뤄 시작 이동 +1수" },
+      // ----- 3마리 조합 · 삼합 4종 -----
+      { id: "sam_sinja_jin", tier: 3, group: "삼합", name: "신자진 삼합", animals: [0, 4, 8], fx: { feverStart: 30 }, reward: { item: "hammer", n: 1 }, desc: "원숭이·쥐·용의 수국 삼합 — 시작 피버 게이지 +30" },
+      { id: "sam_hae_myo_mi", tier: 3, group: "삼합", name: "해묘미 삼합", animals: [3, 7, 11], fx: { moves: 1 }, reward: { item: "freeShuffle", n: 1 }, desc: "돼지·토끼·양의 목국 삼합 — 시작 이동 +1수" },
+      { id: "sam_in_o_sul", tier: 3, group: "삼합", name: "인오술 삼합", animals: [2, 6, 10], fx: { scorePct: 6 }, reward: { item: "hammer", n: 1 }, desc: "호랑이·말·개의 화국 삼합 — 점수 획득 +6%" },
+      { id: "sam_sa_yu_chuk", tier: 3, group: "삼합", name: "사유축 삼합", animals: [1, 5, 9], fx: { iceReduce: 2 }, reward: { item: "freeShuffle", n: 1 }, desc: "뱀·닭·소의 금국 삼합 — 얼음 −2칸" },
+      // ----- 3마리 조합 · 방합 4종 -----
+      { id: "bang_in_myo_jin", tier: 3, group: "방합", name: "인묘진 방합", animals: [2, 3, 4], fx: { moves: 1 }, reward: { item: "hammer", n: 1 }, desc: "동방 청룡(호랑이·토끼·용)의 방합 — 시작 이동 +1수" },
+      { id: "bang_sa_o_mi", tier: 3, group: "방합", name: "사오미 방합", animals: [5, 6, 7], fx: { scorePct: 6 }, reward: { item: "freeShuffle", n: 1 }, desc: "남방 주작(뱀·말·양)의 방합 — 점수 획득 +6%" },
+      { id: "bang_sin_yu_sul", tier: 3, group: "방합", name: "신유술 방합", animals: [8, 9, 10], fx: { feverStart: 30 }, reward: { item: "hammer", n: 1 }, desc: "서방 백호(원숭이·닭·개)의 방합 — 시작 피버 게이지 +30" },
+      { id: "bang_hae_ja_chuk", tier: 3, group: "방합", name: "해자축 방합", animals: [0, 1, 11], fx: { iceReduce: 2 }, reward: { item: "freeShuffle", n: 1 }, desc: "북방 현무(돼지·쥐·소)의 방합 — 얼음 −2칸" },
+      // ----- 4마리 조합 · 사신지 3종 -----
+      { id: "sa_wang", tier: 4, group: "사신지", name: "사왕지", animals: [0, 3, 6, 9], fx: { scorePct: 10 }, reward: { item: "revive", n: 1 }, desc: "쥐·말·토끼·닭(자오묘유) 사왕지 — 점수 획득 +10%" },
+      { id: "sa_saeng", tier: 4, group: "사신지", name: "사생지", animals: [2, 5, 8, 11], fx: { feverStart: 40 }, reward: { item: "revive", n: 1 }, desc: "호랑이·원숭이·뱀·돼지(인신사해) 사생지 — 시작 피버 게이지 +40" },
+      { id: "sa_go", tier: 4, group: "사신지", name: "사고지", animals: [1, 4, 7, 10], fx: { moves: 2 }, reward: { item: "revive", n: 1 }, desc: "용·개·소·양(진술축미) 사고지 — 시작 이동 +2수" },
+      // ----- 4마리 조합 · 조화 3종 -----
+      { id: "sa_gyejeol", tier: 4, group: "조화", name: "사계절 조화", animals: [0, 3, 6, 10], fx: { moves: 1, scorePct: 4 }, reward: { item: "hammer", n: 1 }, desc: "봄 토끼·여름 말·가을 개·겨울 쥐 — 시작 이동 +1수 · 점수 +4%" },
+      { id: "sa_ohaeng", tier: 4, group: "조화", name: "오행 상생 조화", animals: [1, 3, 5, 9], fx: { scorePct: 6, feverStart: 20 }, reward: { item: "hammer", n: 1 }, desc: "목 토끼→화 뱀→토 소→금 닭의 상생 — 점수 +6% · 시작 피버 +20" },
+      { id: "sa_eumyang", tier: 4, group: "조화", name: "음양 조화", animals: [0, 2, 7, 11], fx: { moves: 1, iceReduce: 2 }, reward: { item: "hammer", n: 1 }, desc: "양지 쥐·호랑이와 음지 양·돼지의 조화 — 시작 이동 +1수 · 얼음 −2칸" },
+      // ----- 5마리 조합 · 전설 4종 -----
+      { id: "leg_cheonji", tier: 5, group: "전설", name: "천지조화", animals: [0, 2, 4, 6, 7], fx: { moves: 2, scorePct: 8 }, reward: { item: "revive", n: 1, title: "천지조화" }, desc: "쥐·호랑이·용·말·양이 어우러진 천지의 조화 — 시작 이동 +2수 · 점수 +8%" },
+      { id: "leg_ohaeng", tier: 5, group: "전설", name: "오행완전", animals: [1, 3, 5, 9, 11], fx: { scorePct: 12, feverStart: 30 }, reward: { item: "revive", n: 1, title: "오행완전" }, desc: "토끼(목)·뱀(화)·소(토)·닭(금)·돼지(수) 오행이 모두 모임 — 점수 +12% · 시작 피버 +30" },
+      { id: "leg_sasin", tier: 5, group: "전설", name: "사신수호", animals: [1, 2, 4, 5, 9], fx: { moves: 2, iceReduce: 3 }, reward: { item: "revive", n: 1, title: "사신수호" }, desc: "청룡 용·백호 호랑이·주작 닭·현무 뱀·중앙 소가 지켜요 — 시작 이동 +2수 · 얼음 −3칸" },
+      { id: "leg_mansu", tier: 5, group: "전설", name: "만수무강", animals: [0, 1, 4, 7, 11], fx: { moves: 2, startScore: 2000 }, reward: { item: "revive", n: 1, title: "만수무강" }, desc: "쥐·소·용·양·돼지가 빌어 주는 장수 — 시작 이동 +2수 · 시작 점수 +2,000" }
+    ];
+    const DAILY_MOVES = 22;
+    const DAILY_TARGET = 30000;
+    const DAILY_FORTUNE_LINES = [
+      "오늘은 물 흐르듯 매치가 이어지는 날 — 서두르지 않으면 별이 저절로 따라와요.",
+      "막힌 곳이 한 번에 뚫리는 날 — 눈에 띄는 동물부터 차근차근 노려 보세요.",
+      "작은 실수가 큰 연쇄로 바뀌는 날 — 욕심내지 않을 때 오히려 잘 풀려요.",
+      "귀인의 손길이 닿는 날 — 궁합이 좋은 동물들이 서로를 불러요.",
+      "흐름을 바꾸고 싶다면 한 번 쉬어 가는 것도 좋은 날 — 섞기 한 번이 행운을 부릅니다.",
+      "꾸준함이 빛을 보는 날 — 콤보를 차곡차곡 쌓으면 목표가 가까워져요.",
+      "뜻밖의 횡재가 숨어 있는 날 — 구석진 칸까지 살펴보면 좋아요.",
+      "마음이 급할수록 천천히 — 한 수 한 수가 별을 만드는 날이에요.",
+      "오늘의 운세는 아래에서 위로 — 바닥을 다진 뒤 위를 노리면 잘 풀려요.",
+      "기회는 두 번 온다는데 오늘은 세 번 오는 날 — 놓쳐도 다음 수를 보세요.",
+      "평온한 흐름 속에 작은 반전이 있는 날 — 피버를 아껴 두었다가 크게 터뜨려요.",
+      "하늘의 기운이 보드 위에 내려앉은 날 — 자신 있게 첫 수를 두세요."
+    ];
+    function comboBuffById(id) { return COMBO_BUFFS.find(b => b.id === id) || null; }
+    function comboBuffMatches(activeTypes) {
+      const have = {};
+      (activeTypes || []).forEach(t => { have[t] = 1; });
+      return COMBO_BUFFS.filter(b => b.animals.every(a => have[a]));
+    }
+    // 최상위 티어 1개만: 5마리 > 4마리 > 3마리 > 2마리, 같은 티어는 도감 목록(COMBO_BUFFS)에서 앞선 1개
+    function resolveComboBuffs(activeTypes) {
+      const matches = comboBuffMatches(activeTypes);
+      let top = null;
+      for (const b of matches) { if (!top || b.tier > top.tier) top = b; }
+      return { matches: matches.map(b => b.id), top: top ? top.id : null, tier: top ? top.tier : 0 };
+    }
+    function buffFxText(fx) {
+      fx = fx || {};
+      const parts = [];
+      if (fx.moves) parts.push("시작 이동 +" + fx.moves + "수");
+      if (fx.scorePct) parts.push("점수 +" + fx.scorePct + "%");
+      if (fx.feverStart) parts.push("시작 피버 +" + fx.feverStart);
+      if (fx.iceReduce) parts.push("얼음 −" + fx.iceReduce + "칸");
+      if (fx.startScore) parts.push("시작 점수 +" + fx.startScore.toLocaleString());
+      return parts.join(" · ");
+    }
+    function buffFxShort(fx) {
+      fx = fx || {};
+      const parts = [];
+      if (fx.moves) parts.push("이동+" + fx.moves);
+      if (fx.scorePct) parts.push("점수+" + fx.scorePct + "%");
+      if (fx.feverStart) parts.push("피버+" + fx.feverStart);
+      if (fx.iceReduce) parts.push("얼음−" + fx.iceReduce);
+      if (fx.startScore) parts.push("시작+" + fx.startScore);
+      return parts.join(" · ");
+    }
+    function buffRewardText(b) {
+      const r = (b && b.reward) || {};
+      const parts = [];
+      if (r.item && r.n) parts.push(`${(typeof ITEM_META !== "undefined" && ITEM_META[r.item]) ? ITEM_META[r.item].short : r.item} ${r.n}개`);
+      if (r.title) parts.push(`칭호 「${r.title}」`);
+      return parts.join(" · ");
+    }
+    function buffUnlockedCount() { return COMBO_BUFFS.filter(b => save.buffs && save.buffs.unlocked && save.buffs.unlocked[b.id]).length; }
+    // 전설 4종 최초 해금 칭호
+    function buffTitleDefs() {
+      return COMBO_BUFFS.filter(b => b.reward && b.reward.title).map(b => ({ id: "buff_" + b.id, buffId: b.id, title: b.reward.title, icon: "🎴", desc: `${b.name} — 5마리 전설 조합 최초 해금`, goal: 1, rewardName: "칭호", rewardN: 1 }));
+    }
+    function titleDefById(id) {
+      if (!id) return null;
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (a) return a;
+      return buffTitleDefs().find(t => t.id === id) || null;
+    }
+    function titleOwned(id) {
+      const a = ACHIEVEMENTS.find(x => x.id === id);
+      if (a) return achClaimed(a);
+      const bt = buffTitleDefs().find(t => t.id === id);
+      return !!(bt && save.buffs && save.buffs.unlocked[bt.buffId] && save.buffs.rewarded[bt.buffId]);
+    }
+    // 현재 판 설정(config)에 조합 버프를 반영한다. 대상: 71관문~ 5종 랜덤 + 오늘의 운세판 (1~70은 v9.4 그대로 버프 없음)
+    function applyRunBuff(cfg) {
+      const eligible = !!(cfg && (cfg.daily || cfg.stage >= FIVE_RANDOM_FROM));
+      const info = eligible ? resolveComboBuffs(cfg.activeTypes) : { matches: [], top: null, tier: 0 };
+      const top = info.top ? comboBuffById(info.top) : null;
+      const fx = top ? (top.fx || {}) : {};
+      cfg.buffMatches = info.matches.slice();
+      cfg.buffTop = top ? top.id : null;
+      cfg.buffTier = info.tier;
+      if (typeof cfg.baseMoves !== "number") cfg.baseMoves = cfg.moves; // 리롤 재계산 때도 원래 이동 수를 유지
+      if (typeof cfg.baseIceCount !== "number") cfg.baseIceCount = cfg.iceCount;
+      cfg.moves = cfg.baseMoves + (fx.moves || 0);
+      cfg.iceCount = Math.max(0, cfg.baseIceCount - (fx.iceReduce || 0));
+      cfg.scoreMult = 1 + (fx.scorePct || 0) / 100;
+      cfg.feverStart = fx.feverStart || 0;
+      cfg.startScore = fx.startScore || 0;
+      return top;
+    }
+    function runScoreMult() { const v = (config && typeof config.scoreMult === "number") ? config.scoreMult : 1; return v > 0 ? v : 1; }
+
+    // ===== v9.5: 도감 조합 해금 기록 + 최초 1회 보상 + 해금 토스트 =====
+    let buffToastQueue = [], buffToastTimer = null, buffToastLog = [];
+    function buffUnlockToastText(b) {
+      let t = `🎴 새 조합 해금! ${b.name}`;
+      const rw = buffRewardText(b);
+      if (rw) t += ` · 🎁 ${rw}`;
+      return t;
+    }
+    function pumpBuffUnlockToast() {
+      const el = document.getElementById("buffUnlockToast");
+      if (!el) { buffToastQueue.length = 0; return false; }
+      if (buffToastTimer) return true; // 표시 중 → 타이머가 큐에서 이어서 처리
+      if (!buffToastQueue.length) { el.classList.remove("show"); return false; }
+      const item = buffToastQueue.shift();
+      el.textContent = item.text;
+      el.dataset.buff = item.id;
+      el.classList.add("show");
+      buffToastTimer = setTimeout(() => {
+        el.classList.remove("show");
+        buffToastTimer = setTimeout(() => { buffToastTimer = null; pumpBuffUnlockToast(); }, 240);
+      }, 2000);
+      return true;
+    }
+    function queueBuffUnlockToast(buffs) {
+      for (const b of buffs) {
+        const msg = buffUnlockToastText(b);
+        buffToastQueue.push({ id: b.id, text: msg });
+        buffToastLog.push({ id: b.id, name: b.name, tier: b.tier, text: msg, at: Date.now() });
+      }
+      if (buffToastLog.length > 60) buffToastLog.splice(0, buffToastLog.length - 60);
+      pumpBuffUnlockToast();
+    }
+    function recordBuffUnlocks(activeTypes, source = "stage") {
+      const matches = comboBuffMatches(activeTypes);
+      const newly = [], given = [];
+      if (!save.buffs) save.buffs = { unlocked: {}, rewarded: {} };
+      for (const b of matches) {
+        if (save.buffs.unlocked[b.id]) continue;
+        save.buffs.unlocked[b.id] = 1;
+        newly.push(b);
+        if (!save.buffs.rewarded[b.id]) {
+          save.buffs.rewarded[b.id] = 1;
+          const r = b.reward || {};
+          if (r.item && r.n > 0) { save.items[r.item] = (save.items[r.item] || 0) + r.n; given.push({ id: b.id, item: r.item, n: r.n }); }
+          if (r.title) given.push({ id: b.id, title: r.title });
+        }
+      }
+      if (newly.length) {
+        persist();
+        renderItemUI(); renderMetaUI();
+        queueBuffUnlockToast(newly);
+        sfxSpecial(); haptic(20);
+      }
+      return { newly: newly.map(b => b.id), given, matches: matches.map(b => b.id), source };
+    }
+
+    // ===== v9.5: 오늘의 12지신 운세판 (Asia/Seoul 날짜 시드 일일 도전) =====
+    function seoulDateKey(d = new Date()) {
+      const t = new Date(d.getTime() + 9 * 3600 * 1000);
+      return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+    }
+    function prevDateKey(dateKey) {
+      const t = Date.parse(String(dateKey || "") + "T00:00:00Z");
+      if (!isFinite(t)) return "";
+      return new Date(t - 86400000).toISOString().slice(0, 10);
+    }
+    function dailySeedOf(dateKey) {
+      const s = "zodiac-pang-daily-" + String(dateKey || "");
+      let h = 2166136261 >>> 0;
+      for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; }
+      h ^= h >>> 15; h = Math.imul(h, 2246822507) >>> 0; h ^= h >>> 13; h = Math.imul(h, 3266489909) >>> 0; h ^= h >>> 16;
+      return h >>> 0;
+    }
+    // 날짜 시드 → 12종 중 5마리 고정 조합(정렬)
+    function dailyAnimalsFor(dateKey) {
+      const rng = seededRandom(dailySeedOf(dateKey));
+      const pool = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+      for (let i = pool.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      return pool.slice(0, FIVE_RANDOM_COUNT).sort((a, b) => a - b);
+    }
+    function dailyHeadlineOf(tier) {
+      return tier >= 5 ? "전설의 조합이 열린 날" : tier === 4 ? "큰 조화가 깃든 날" : tier === 3 ? "삼합·방합의 기운이 도는 날" : tier === 2 ? "짝꿍의 기운이 감도는 날" : "차분히 흐름을 타는 날";
+    }
+    function dailyInfo(dateKey = seoulDateKey()) {
+      const animals = dailyAnimalsFor(dateKey);
+      const info = resolveComboBuffs(animals);
+      const top = info.top ? comboBuffById(info.top) : null;
+      const rng = seededRandom((dailySeedOf(dateKey) ^ 0x9E3779B9) >>> 0);
+      const line = DAILY_FORTUNE_LINES[Math.floor(rng() * DAILY_FORTUNE_LINES.length) % DAILY_FORTUNE_LINES.length];
+      const clearedToday = !!(save.daily && save.daily.lastClearDate === dateKey);
+      return {
+        dateKey, animals,
+        combos: info.matches.slice(), topBuff: top ? top.id : null, topName: top ? top.name : null,
+        topFx: top ? buffFxText(top.fx) : "", tier: info.tier, headline: dailyHeadlineOf(info.tier), line,
+        clearedToday, isToday: dateKey === seoulDateKey(),
+        streak: save.daily ? (save.daily.streak || 0) : 0,
+        totalClears: save.daily ? (save.daily.totalClears || 0) : 0
+      };
+    }
+    function getDailyConfig(dateKey = seoulDateKey()) {
+      const animals = dailyAnimalsFor(dateKey);
+      const target = DAILY_TARGET;
+      return {
+        stage: 0, daily: true, dateKey, diff: "NORMAL", diffKo: "운세",
+        unlockedCount: 12, boardTypeCount: FIVE_RANDOM_COUNT,
+        activeTypes: animals, typeCount: animals.length,
+        moves: DAILY_MOVES, target, baseTarget: target, iceCount: 0,
+        star2: Math.round(target * 1.25), star3: Math.round(target * 1.5)
+      };
+    }
+    function recordDailyClear(dateKey = dailyRunDate || seoulDateKey()) {
+      if (!save.daily) save.daily = { lastClearDate: "", streak: 0, totalClears: 0 };
+      if (save.daily.lastClearDate === dateKey) return { first: false, dateKey, streak: save.daily.streak || 0, totalClears: save.daily.totalClears || 0 };
+      const cont = save.daily.lastClearDate === prevDateKey(dateKey);
+      save.daily.streak = cont ? (save.daily.streak || 0) + 1 : 1;
+      save.daily.lastClearDate = dateKey;
+      save.daily.totalClears = (save.daily.totalClears || 0) + 1;
+      persist();
+      return { first: true, dateKey, streak: save.daily.streak, totalClears: save.daily.totalClears };
     }
 
     // ===== 사운드 엔진 (효과음 + v8.6: MP3 BGM + 실패 시 절차적 BGM 폴백) =====
@@ -2767,6 +3471,17 @@
           freeShuffle: Math.max(0, Math.floor(Number(di.freeShuffle) || 0))
         } : defaultItems();
         const da = d.ach && typeof d.ach === "object" ? d.ach : {};
+        // v9.5: 도감 조합 버프 해금기록(unlocked) · 최초 1회 보상 지급기록(rewarded) · 오늘의 운세판 기록
+        const dbf = d.buffs && typeof d.buffs === "object" ? d.buffs : {};
+        const buffs = { unlocked: {}, rewarded: {} };
+        if (dbf.unlocked && typeof dbf.unlocked === "object") { for (const k in dbf.unlocked) { if (dbf.unlocked[k] && comboBuffById(k)) buffs.unlocked[k] = 1; } }
+        if (dbf.rewarded && typeof dbf.rewarded === "object") { for (const k in dbf.rewarded) { if (dbf.rewarded[k] && comboBuffById(k)) buffs.rewarded[k] = 1; } }
+        const dd = d.daily && typeof d.daily === "object" ? d.daily : {};
+        const daily = {
+          lastClearDate: typeof dd.lastClearDate === "string" ? dd.lastClearDate : "",
+          streak: Math.max(0, Math.floor(Number(dd.streak) || 0)),
+          totalClears: Math.max(0, Math.floor(Number(dd.totalClears) || 0))
+        };
         const dah = d.adHearts && typeof d.adHearts === "object" ? d.adHearts : null;
         const dset = d.settings && typeof d.settings === "object" ? d.settings : {};
         const dflt = defaultSettings();
@@ -2786,11 +3501,11 @@
           lastHeartAt: d.lastHeartAt || Date.now(),
           adHearts: { date: dah && typeof dah.date === "string" ? dah.date : "", used: dah ? Math.max(0, Math.min(AD_HEART_DAILY_MAX, Math.floor(Number(dah.used) || 0))) : 0 },
           items, chestClaimedStars: Math.max(0, Math.floor(Number(d.chestClaimedStars) || 0)),
-          stats, settings, cloud,
+          stats, settings, cloud, buffs, daily,
           ach: { claimed: (da.claimed && typeof da.claimed === "object") ? da.claimed : {}, title: typeof da.title === "string" ? da.title : null }
         };
       } catch {
-        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), settings: defaultSettings(), cloud: { linked: false, name: null, at: 0 }, ach: { claimed: {}, title: null } };
+        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), settings: defaultSettings(), cloud: { linked: false, name: null, at: 0 }, ach: { claimed: {}, title: null }, buffs: { unlocked: {}, rewarded: {} }, daily: { lastClearDate: "", streak: 0, totalClears: 0 } };
       }
     }
     let save = loadSave();
@@ -3142,6 +3857,17 @@
     let adReviveBusy = false;    // v8.4: 보상형 광고 재생 중
     let adReviveToken = 0;       // v8.4: 진행 중인 광고 요청 무효화 토큰
     let stageFailCharged = false; // v8.5: 이번 실패에 대해 하트 1개를 이미 차감했는지
+    // v9.5: 조합 버프 · 출정 준비(1마리 리롤) · 오늘의 운세판 상태
+    let activeBuff = null;        // 이번 판에 적용된 최상위 조합 버프(COMBO_BUFFS 항목) 또는 null
+    let dailyMode = false;        // 오늘의 운세판 진행 중
+    let dailyRunDate = "";        // 운세판 날짜 키(YYYY-MM-DD, Asia/Seoul)
+    let prepOpen = false;         // 71관문~ 출정 준비 오버레이 열림
+    let prepRerollUsed = false;   // 이번 판 1마리 리롤 사용 여부(판당 1회)
+    let prepSelected = -1;        // 선택된 동물 슬롯(0~4)
+    let prepAdBusy = false;       // 리롤 광고 진행 중
+    let prepAdCountdown = 0;      // 웹 폴백 카운트다운
+    let prepToken = 0;            // 진행 중인 광고 요청 무효화 토큰
+    let lastReroll = null;        // 마지막 리롤 기록(검증용)
 
     // v8: 12지신 고유 5매치 스킬 상태
     let zodiacQueue = [];          // 같은 웨이브에서 발동 대기 중인 5매치 스킬 타일 {r,c,type}
@@ -3323,7 +4049,7 @@
       if (dot) dot.style.display = unclaimedCount() > 0 ? "block" : "none";
       const tb = document.getElementById("titleEquipBadge");
       if (tb) {
-        const a = save.ach && save.ach.title ? ACHIEVEMENTS.find(x => x.id === save.ach.title) : null;
+        const a = save.ach && save.ach.title ? titleDefById(save.ach.title) : null; // v9.5: 전설 조합 칭호도 표시
         if (a) { tb.style.display = "inline-block"; tb.textContent = `🏅 칭호 · ${a.title}`; }
         else tb.style.display = "none";
       }
@@ -3461,7 +4187,7 @@
     // 광고·모달·백그라운드 중에는 오라 호흡을 멈춘다 (자동 일시정지)
     function overlayCoverOpen() {
       if (fxLayerPaused()) return true;
-      const ids = ["modal", "rulesModal", "heartModal", "stageModal", "skillModal", "achModal", "chestModal", "settingsModal", "creditsModal"];
+      const ids = ["modal", "rulesModal", "heartModal", "stageModal", "skillModal", "achModal", "chestModal", "settingsModal", "creditsModal", "prepModal", "dailyModal"];
       for (let i = 0; i < ids.length; i++) {
         const el = document.getElementById(ids[i]);
         if (el && el.classList.contains("open")) return true;
@@ -8524,7 +9250,7 @@
       // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용) · v8.3 합체 중에는 ×1.5 추가
       const baseMult = mult === null ? (feverActive ? 2 : 1) : mult;
       const m = baseMult * fusionBuff;
-      const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35) * m);
+      const gained = Math.round(baseGain * (1 + (chain - 1) * 0.35) * m * runScoreMult()); // v9.5: 조합 버프 점수 배율
       const multLabel = m === 1 ? "" : `x${Number.isInteger(m) ? m : Number(m.toFixed(2))} `;
       const gainLabel = `${multLabel}+${gained}`;
       if (chain >= 2 && !parade) {
@@ -8975,20 +9701,32 @@
       startLoop();
     }
 
-    function startStage(stage) {
-      const targetStage = Math.max(1, Math.min(save.unlocked, stage));
-      syncHearts();
-      // v8.5: 관문 진입·다음 관문·재도전에서는 하트와 충전 타이머를 건드리지 않는다.
-      //       하트가 0일 때만 진입을 막고 하트 부족 모달을 띄운다.
-      if (save.hearts <= 0) {
-        const wasMidStage = active && !stageResolved; // 이미 진행 중인 관문이 있으면 그 판은 유지
-        if (!wasMidStage && document.getElementById("playScreen").classList.contains("active")) goHomeScreen();
-        showHeartShortageModal(wasMidStage ? null : targetStage);
-        return false;
+    function startStage(stage, runOpts = {}) {
+      const daily = !!(runOpts && runOpts.daily);
+      let targetStage = 0;
+      if (!daily) {
+        targetStage = Math.max(1, Math.min(save.unlocked, stage));
+        syncHearts();
+        // v8.5: 관문 진입·다음 관문·재도전에서는 하트와 충전 타이머를 건드리지 않는다.
+        //       하트가 0일 때만 진입을 막고 하트 부족 모달을 띄운다.
+        if (save.hearts <= 0) {
+          const wasMidStage = active && !stageResolved; // 이미 진행 중인 관문이 있으면 그 판은 유지
+          if (!wasMidStage && document.getElementById("playScreen").classList.contains("active")) goHomeScreen();
+          showHeartShortageModal(wasMidStage ? null : targetStage);
+          return false;
+        }
       }
       currentStage = targetStage;
-      config = getStageConfig(currentStage);
-      score = 0; moves = config.moves;
+      dailyMode = daily; // v9.5: 오늘의 운세판 여부(하트 차감 없음 · 전용 목표/이동)
+      dailyRunDate = daily ? (runOpts.dateKey || seoulDateKey()) : "";
+      config = daily ? getDailyConfig(dailyRunDate) : getStageConfig(currentStage);
+      if (runOpts && Array.isArray(runOpts.activeTypes) && runOpts.activeTypes.length >= 2) {
+        // v9.5 검증용: 그 판 출현 동물을 직접 지정하는 통로(일반 플레이에서는 쓰지 않음)
+        const at = Array.from(new Set(runOpts.activeTypes.filter(t => Number.isInteger(t) && t >= 0 && t < 12))).sort((x, y) => x - y);
+        if (at.length >= 2) { config.activeTypes = at; config.typeCount = at.length; }
+      }
+      activeBuff = applyRunBuff(config); // v9.5: 71관문~(5종 랜덤)·운세판은 최상위 조합 버프 1개 반영
+      score = config.startScore || 0; moves = config.moves;
       invalidSwaps = 0; lastFeverBonus = null;
       stageFailCharged = false; // v8.5: 이번 판 실패 하트 차감 여부 초기화
       adReviveUsed = false; adReviveBusy = false; adReviveToken++;  // v8.4: 관문마다 광고 부활 1회 제한 초기화
@@ -9001,18 +9739,25 @@
       hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
       tensionMute = false; // v8.9: 긴장 연출 잠금 초기화
       resetFeverAll();
+      if (config.feverStart) { feverGauge = Math.min(FEVER_MAX, config.feverStart); renderFeverUI(); } // v9.5: 시작 피버 게이지 버프
       bgmSetTense(false);
 
       grid = buildInitialGrid();
       ensurePlayableBoard(false);
 
-      document.getElementById("stageTitle").textContent = `${currentStage}관문`;
+      document.getElementById("stageTitle").textContent = daily ? "오늘의 운세판" : `${currentStage}관문`;
       const badge = document.getElementById("diffBadge");
-      badge.textContent = config.diffKo;
-      badge.className = "diff-dot " + config.diff.toLowerCase();
+      badge.textContent = daily ? "운세" : config.diffKo;
+      badge.className = "diff-dot " + (daily ? "normal" : config.diff.toLowerCase());
       document.getElementById("targetEl").textContent = config.target.toLocaleString();
       renderActiveTypesUI();
+      renderBuffChip();
       updateHUD();
+      // v9.5: 71관문~ 출정 준비(5마리 선택·1마리 리롤) / 운세판은 시작 시점 5마리로 바로 해금 기록
+      prepOpen = false; prepRerollUsed = false; prepSelected = -1; prepAdBusy = false; prepAdCountdown = 0; prepToken++; lastReroll = null;
+      document.getElementById("prepModal").classList.remove("open");
+      if (daily) recordBuffUnlocks(config.activeTypes, "daily");
+      else if (currentStage >= FIVE_RANDOM_FROM) openPrepOverlay();
       return true;
     }
 
@@ -9090,6 +9835,24 @@
         sfxWin();
         haptic([30, 40, 30, 40, 60]); // v8.6: 클리어 짧은 진동 패턴
         const remainMoves = Math.max(0, moves); // v9.0: 남은 이동 보너스 수를 결과에 명시
+        if (dailyMode) {
+          // v9.5: 오늘의 운세판 클리어 — 관문 별/해금은 건드리지 않고 하루 1회 기록 + 연속 일수
+          return runClearParade().then((bonus) => {
+            const finalStars = Math.max(1, calcStars(score, config));
+            const dkey = dailyRunDate || seoulDateKey();
+            const rec = recordDailyClear(dkey);
+            const info = dailyInfo(dkey);
+            persist(); updateProgressUI();
+            showModal(
+              "오늘의 운세판 클리어!",
+              "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
+              `${dkey} · ${info.headline}\n“${info.line}”\n점수 ${score.toLocaleString()}점 · 남은 수 보너스 +${bonus.toLocaleString()}점\n${rec.first ? `오늘의 기록 완료! 연속 ${rec.streak}일 · 누적 ${rec.totalClears}회` : "오늘은 이미 기록을 남겼어요."}`,
+              "홈으로", () => { goHomeScreen(); },
+              "운세판 보기", () => { openDailyModal(); }
+            );
+            startClearConfetti();
+          });
+        }
         return runClearParade().then((bonus) => {
           const finalStars = Math.max(1, calcStars(score, config));
           save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
@@ -9098,10 +9861,11 @@
           persist(); updateProgressUI();
           const bags = availableBags();
           const bagNote = bags > 0 ? `\n🎁 별 복주머니 ${bags}개가 열렸어요! 타이틀의 🎁 복주머니에서 확인하세요.` : "";
+          const buffNote = activeBuff ? `\n🎴 발동 버프: ${activeBuff.name} (${buffFxText(activeBuff.fx)})` : "";
           showModal(
             `${currentStage}관문 클리어!`,
             "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
-            `점수 ${score.toLocaleString()}점\n남은 이동 ${remainMoves}수 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${bagNote}`,
+            `점수 ${score.toLocaleString()}점\n남은 이동 ${remainMoves}수 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${buffNote}${bagNote}`,
             "재도전", () => startStage(currentStage),
             currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
           );
@@ -9112,6 +9876,17 @@
         active = false; sfxBad(); bgmSetTense(false); updateTensionUI(); resetFeverAll();
         hammerMode = false; renderItemUI();
         stageFailCharged = false;
+        if (dailyMode) {
+          // v9.5: 운세판은 하트 차감 없음 · 클리어 전까지 다시 도전 가능
+          showModal(
+            "이동 횟수 소진", "💔",
+            `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.\n(운세판은 하트가 차감되지 않아요 · 다시 도전해 보세요!)`,
+            "홈으로", () => { goHomeScreen(); },
+            "다시 도전", () => { startDailyRun(dailyRunDate); }
+          );
+          showReviveOption();
+          return;
+        }
         // v8.5: 부활하지 않고 홈으로 나가거나 다시 도전할 때만 하트 1개 차감
         showModal(
           "이동 횟수 소진", "💔",
@@ -9149,7 +9924,7 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현 · 71관문부터는 12종 중 5종이 매 판 랜덤!)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현 · 71관문부터는 12종 중 5종이 매 판 랜덤!)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🎴 도감 버프 24종: 71관문~ 5종 랜덤·오늘의 운세판에서 그 판 5마리의 조합(육합·삼합·방합·사신지·조화·전설)이 포함되면 자동 해금! 인게임에는 최상위 1개만 적용(5마리>4마리>3마리>2마리), 최초 해금 보상은 1회만!\n🔄 71관문~ 출정 준비에서 📺 광고로 5마리 중 1마리 리롤(판당 1회)!\n🔮 오늘의 운세판: 매일(한국 시간 자정) 바뀌는 5마리 + 오늘의 운세 · 클리어 기록은 하루 1회!\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
       "닫기", null,
       "플레이", () => { ensureAudio(); openStagePicker(); }
     );
@@ -9189,7 +9964,7 @@
       if (hammerMode) { selected = null; hintPair = null; showToast("🔨 깰 칸을 탭하세요! (이동 소모 0)"); sfxSwap(); }
       renderItemUI();
     };
-    document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; startStage(currentStage); };
+    document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; if (dailyMode) { startDailyRun(dailyRunDate); return; } startStage(currentStage); };
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
 
     // ===== v8: 12지신 스킬 도감 (v8.1: 관문 해금 배지) =====
@@ -9238,7 +10013,7 @@
           `• 전설의 궁합: <b>용+호랑이 용호상박</b> · <b>쥐+소 성실 콤비</b> · <b>토끼+말 폭풍 질주</b> · <b>개+돼지 복덩이 발굴</b> · <b>뱀+닭 새벽 휘감기</b>`;
       }
     }
-    function openSkillBook() { buildSkillBook(); document.getElementById("skillModal").classList.add("open"); }
+    function openSkillBook(tab) { if (tab === "skill" || tab === "buff") codexTab = tab; setCodexTab(codexTab); document.getElementById("skillModal").classList.add("open"); }
     function closeSkillBook() { closeSkillPreview(); document.getElementById("skillModal").classList.remove("open"); }
     document.getElementById("skillBookBtn").onclick = openSkillBook;
     document.getElementById("introSkillBtn").onclick = openSkillBook;
@@ -9686,6 +10461,294 @@
     document.getElementById("pvCloseXBtn").onclick = () => closeSkillPreview();
     document.getElementById("skillPreviewOverlay").addEventListener("pointerdown", (e) => { e.stopPropagation(); });
 
+    // ===== v9.5: 인게임 조합 버프 미니 칩 =====
+    function renderBuffChip() {
+      const el = document.getElementById("buffChip");
+      if (!el) return null;
+      const b = activeBuff;
+      const nm = document.getElementById("buffChipName"), fx = document.getElementById("buffChipFx");
+      if (!b) {
+        el.style.display = "none";
+        el.classList.remove("on");
+        el.dataset.buff = ""; el.dataset.tier = "";
+        if (nm) nm.textContent = "";
+        if (fx) fx.textContent = "";
+        el.title = "";
+        return null;
+      }
+      el.style.display = "inline-flex";
+      el.classList.add("on");
+      el.dataset.buff = b.id; el.dataset.tier = String(b.tier);
+      if (nm) nm.textContent = b.name;
+      if (fx) fx.textContent = "· " + buffFxShort(b.fx);
+      el.title = `${b.name} (${b.tier}마리 ${b.group}) — ${buffFxText(b.fx)}`;
+      return b;
+    }
+
+    // ===== v9.5: 도감 [스킬 | 버프] 2탭 — 버프 탭 24종(4그룹) =====
+    let codexTab = "skill";
+    function buffCellHtml(b, unlocked) {
+      if (!unlocked) {
+        let sil = "";
+        for (let i = 0; i < b.animals.length; i++) sil += `<span class="buff-sil">?</span>`;
+        return `<div class="buff-cell locked" data-buff="${b.id}" data-tier="${b.tier}" data-group="${b.group}" data-unlocked="0">` +
+          `<div class="buff-icons">${sil}</div>` +
+          `<div class="buff-info"><b>???</b><small>미발견 조합 · ${b.animals.length}마리 ${b.group}</small></div></div>`;
+      }
+      const icons = b.animals.map(t => `<img src="assets/z${t}.png" alt="${skillsOf(t).animal}" title="${skillsOf(t).animal}" />`).join("");
+      const names = b.animals.map(t => skillsOf(t).animal).join("·");
+      const rw = buffRewardText(b);
+      return `<div class="buff-cell unlocked" data-buff="${b.id}" data-tier="${b.tier}" data-group="${b.group}" data-unlocked="1">` +
+        `<div class="buff-icons">${icons}</div>` +
+        `<div class="buff-info"><b>${b.name}</b><small><em>${buffFxText(b.fx)}</em></small><small>${names}${rw ? " · 최초 보상 " + rw : ""}</small></div></div>`;
+    }
+    function buildBuffBook() {
+      const el = document.getElementById("buffGrid");
+      if (!el) return 0;
+      const unlocked = (save.buffs && save.buffs.unlocked) || {};
+      const total = COMBO_BUFFS.length;
+      let n = 0, html = "";
+      BUFF_TIER_GROUPS.forEach(g => {
+        const list = COMBO_BUFFS.filter(b => b.tier === g.tier);
+        html += `<div class="buff-group" data-tier="${g.tier}"><div class="buff-group-head"><b>${g.title}</b><span>${g.sub}</span></div><div class="buff-cards">`;
+        list.forEach(b => { const on = !!unlocked[b.id]; if (on) n++; html += buffCellHtml(b, on); });
+        html += `</div></div>`;
+      });
+      el.innerHTML = html;
+      const prog = document.getElementById("buffProgress");
+      if (prog) prog.textContent = `도감 버프 ${n}/${total}종 해금` + (n < total ? " · 71관문~ 5종 랜덤·운세판에서 자동 해금!" : " · 24종 완전 해금! 🎉");
+      return n;
+    }
+    function setCodexTab(tab) {
+      codexTab = tab === "buff" ? "buff" : "skill";
+      const tS = document.getElementById("codexTabSkill"), tB = document.getElementById("codexTabBuff");
+      if (tS) { tS.classList.toggle("on", codexTab === "skill"); tS.setAttribute("aria-selected", codexTab === "skill" ? "true" : "false"); }
+      if (tB) { tB.classList.toggle("on", codexTab === "buff"); tB.setAttribute("aria-selected", codexTab === "buff" ? "true" : "false"); }
+      const pS = document.getElementById("codexSkillPane"), pB = document.getElementById("codexBuffPane");
+      if (pS) pS.style.display = codexTab === "skill" ? "flex" : "none";
+      if (pB) pB.style.display = codexTab === "buff" ? "flex" : "none";
+      if (codexTab === "buff") buildBuffBook(); else buildSkillBook();
+      return codexTab;
+    }
+
+    // ===== v9.5: 71관문~ 출정 준비 — 12종 중 5종 랜덤 · 1마리 리롤(광고 · 판당 1회) =====
+    function prepEligible() { return !dailyMode && currentStage >= FIVE_RANDOM_FROM && !!config && Array.isArray(config.activeTypes) && config.activeTypes.length === FIVE_RANDOM_COUNT; }
+    function prepSelect(slot) {
+      if (!prepOpen) return -1;
+      const n = config.activeTypes.length;
+      prepSelected = Math.max(0, Math.min(n - 1, slot | 0));
+      renderPrepOverlay();
+      return prepSelected;
+    }
+    function renderPrepOverlay() {
+      if (!prepOpen || !config) return false;
+      const arr = config.activeTypes.slice();
+      if (prepSelected < 0 || prepSelected >= arr.length) prepSelected = 0;
+      const stageEl = document.getElementById("prepStage");
+      if (stageEl) stageEl.textContent = `${currentStage}관문 · 12지신 중 ${arr.length}마리가 뽑혔어요!`;
+      const box = document.getElementById("prepAnimals");
+      if (box) {
+        box.innerHTML = arr.map((t, i) => {
+          const sk = skillsOf(t);
+          return `<button type="button" class="prep-animal${i === prepSelected ? " sel" : ""}" data-slot="${i}" data-type="${t}" aria-pressed="${i === prepSelected ? "true" : "false"}">` +
+            `<img src="assets/z${t}.png" alt="${sk.animal}" /><span>${sk.animal}</span></button>`;
+        }).join("");
+        const btns = (typeof box.querySelectorAll === "function") ? box.querySelectorAll(".prep-animal") : [];
+        for (let i = 0; i < btns.length; i++) btns[i].onclick = () => { ensureAudio(); prepSelect(Number(btns[i].dataset.slot)); };
+      }
+      const buffBox = document.getElementById("prepBuffBox");
+      if (buffBox) {
+        const b = activeBuff;
+        const matched = (config.buffMatches || []).map(id => comboBuffById(id)).filter(Boolean);
+        let html;
+        if (b) {
+          html = `<div class="prep-buff-top"><span class="prep-buff-tag">발동 버프</span><b>${b.name}</b><span class="prep-buff-tier">${b.tier}마리 ${b.group}</span></div>` +
+            `<div class="prep-buff-fx">${buffFxText(b.fx)}</div>`;
+          const others = matched.filter(x => x.id !== b.id);
+          if (others.length) html += `<div class="prep-buff-list">함께 걸린 조합: ${others.map(x => x.name).join(" · ")} <small>(최상위 1개만 적용)</small></div>`;
+        } else {
+          html = `<div class="prep-buff-none">이 5마리에는 도감 조합 버프가 없어요 — 리롤로 조합을 노려 보세요!</div>`;
+        }
+        const newOnes = matched.filter(x => !(save.buffs && save.buffs.unlocked && save.buffs.unlocked[x.id]));
+        if (newOnes.length) html += `<div class="prep-buff-new">🎴 출정하면 도감 해금: ${newOnes.map(x => x.name).join(" · ")}</div>`;
+        buffBox.innerHTML = html;
+        buffBox.dataset.buff = b ? b.id : "";
+      }
+      const rb = document.getElementById("prepRerollBtn");
+      const note = document.getElementById("prepNote");
+      const sel = arr[prepSelected];
+      const selName = sel != null ? skillsOf(sel).animal : "";
+      if (rb) {
+        rb.disabled = prepRerollUsed || prepAdBusy;
+        if (prepAdBusy && prepAdCountdown > 0) rb.textContent = `📺 광고 준비 중... ${prepAdCountdown}`;
+        else if (prepRerollUsed) rb.textContent = "🔄 리롤 완료 ✓ (이번 판 1회 사용)";
+        else rb.textContent = `📺 광고 보고 '${selName}' 1마리 리롤 (판당 1회)`;
+      }
+      if (note) note.textContent = prepAdBusy ? "광고를 불러오는 중이에요..." : (prepRerollUsed ? "이번 판 리롤을 사용했어요. 마음에 들면 ▶ 출정!" : "바꾸고 싶은 동물을 골라 리롤하세요. 출정 전까지 선택은 몇 번이든 바꿀 수 있어요.");
+      return true;
+    }
+    function openPrepOverlay() {
+      if (!prepEligible()) return false;
+      prepOpen = true; prepSelected = 0;
+      renderPrepOverlay();
+      document.getElementById("prepModal").classList.add("open");
+      return true;
+    }
+    function closePrepOverlay() {
+      prepOpen = false; prepAdBusy = false; prepAdCountdown = 0; prepToken++;
+      document.getElementById("prepModal").classList.remove("open");
+      return true;
+    }
+    function confirmPrep() {
+      if (!prepOpen) return false;
+      const types = config.activeTypes.slice();
+      closePrepOverlay();
+      const res = recordBuffUnlocks(types, "stage"); // 최종 5마리(리롤 반영)로만 도감 해금 기록
+      renderBuffChip();
+      return res;
+    }
+    function cancelPrep() {
+      if (!prepOpen) return false;
+      closePrepOverlay();
+      goHomeScreen();
+      return true;
+    }
+    function applyPrepReroll(slotIdx) {
+      if (!config || !Array.isArray(config.activeTypes) || config.activeTypes.length !== FIVE_RANDOM_COUNT) return false;
+      const cur = config.activeTypes.slice();
+      const i = Math.max(0, Math.min(cur.length - 1, slotIdx | 0));
+      const rest = [];
+      for (let t = 0; t < 12; t++) if (cur.indexOf(t) < 0) rest.push(t);
+      if (!rest.length) return false;
+      const outOld = cur[i];
+      const pick = rest[Math.floor(Math.random() * rest.length)];
+      cur[i] = pick;
+      cur.sort((a, b) => a - b);
+      config.activeTypes = cur;
+      config.typeCount = cur.length;
+      activeBuff = applyRunBuff(config); // 바뀐 5마리로 버프 재계산(최상위 1개)
+      score = config.startScore || 0;
+      moves = config.moves;
+      invalidSwaps = 0;
+      resetFeverAll();
+      if (config.feverStart) { feverGauge = Math.min(FEVER_MAX, config.feverStart); renderFeverUI(); }
+      selected = null; hintPair = null; dragState = null; hintAuto = false; lastActivityAt = performance.now(); lastHintTryAt = 0;
+      particles = []; floatTexts = []; skillFx = []; skillPopup = null; zodiacQueue.length = 0; lastSkill = null;
+      hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
+      const bf = document.getElementById("barFill"); if (bf) bf.classList.remove("done");
+      grid = buildInitialGrid(); // 새 5마리로 보드 다시 생성
+      ensurePlayableBoard(false);
+      renderActiveTypesUI();
+      renderBuffChip();
+      updateHUD();
+      renderItemUI();
+      lastReroll = { slot: i, from: outOld, to: pick, activeTypes: cur.slice(), at: Date.now() };
+      showToast(`🔄 ${skillsOf(outOld).animal} → ${skillsOf(pick).animal} 리롤!`);
+      return lastReroll;
+    }
+    function requestPrepReroll(slotIdx = prepSelected) {
+      if (!prepOpen || prepRerollUsed || prepAdBusy) return false;
+      const arr = config.activeTypes;
+      const i = Math.max(0, Math.min(arr.length - 1, (slotIdx == null ? prepSelected : slotIdx) | 0));
+      prepSelected = i;
+      const token = ++prepToken;
+      prepAdBusy = true; prepAdCountdown = 0;
+      const finish = (completed) => {
+        if (token !== prepToken) return;
+        prepAdBusy = false; prepAdCountdown = 0;
+        if (completed) {
+          prepRerollUsed = true;
+          applyPrepReroll(i);
+        }
+        renderPrepOverlay();
+      };
+      if (typeof window.__ZP_SHOW_REWARDED_AD === "function") {
+        // Android AdMob 보상형 광고 브리지 — 끝까지 시청(completed)했을 때만 리롤
+        renderPrepOverlay();
+        try {
+          const ret = window.__ZP_SHOW_REWARDED_AD({ placement: "reroll", reward: "animal_reroll", stage: currentStage, slot: i }, (ok) => finish(!!ok));
+          if (ret && typeof ret.then === "function") ret.then((ok) => finish(!!ok)).catch(() => finish(false));
+        } catch (err) { finish(false); }
+        return true;
+      }
+      // 웹 등 보상형 광고 훅이 없는 환경: 3초 안내 카운트다운 뒤 리롤(광고 수익 로직은 Android 브리지 담당)
+      let left = 3;
+      prepAdCountdown = left;
+      renderPrepOverlay();
+      const tick = () => {
+        if (token !== prepToken) return;
+        left--;
+        prepAdCountdown = Math.max(0, left);
+        if (left > 0) { renderPrepOverlay(); setTimeout(tick, 1000); }
+        else finish(true);
+      };
+      setTimeout(tick, 1000);
+      return true;
+    }
+
+    // ===== v9.5: 오늘의 12지신 운세판 모달 =====
+    function renderDailyModal() {
+      const info = dailyInfo(seoulDateKey());
+      const dateEl = document.getElementById("dailyDate");
+      if (dateEl) {
+        const wd = ["일", "월", "화", "수", "목", "금", "토"][new Date(info.dateKey + "T00:00:00Z").getUTCDay()];
+        dateEl.textContent = `${info.dateKey} (${wd}) · 한국 시간 자정에 새로 바뀌어요`;
+      }
+      const aEl = document.getElementById("dailyAnimals");
+      if (aEl) aEl.innerHTML = info.animals.map(t => `<div class="daily-animal" data-type="${t}"><img src="assets/z${t}.png" alt="${skillsOf(t).animal}" /><span>${skillsOf(t).animal}</span></div>`).join("");
+      const head = document.getElementById("dailyFortuneHead");
+      if (head) head.textContent = `🔮 오늘의 운세 — ${info.headline}`;
+      const line = document.getElementById("dailyFortuneLine");
+      if (line) line.textContent = info.line;
+      const buffLine = document.getElementById("dailyBuffLine");
+      if (buffLine) {
+        const top = info.topBuff ? comboBuffById(info.topBuff) : null;
+        buffLine.innerHTML = top
+          ? `오늘의 궁합 버프: <b>${top.name}</b> (${top.tier}마리 ${top.group}) — ${buffFxText(top.fx)}`
+          : "오늘의 5마리에는 발동하는 조합 버프가 없어요 — 그래도 목표 30,000점에 도전!";
+      }
+      const st = document.getElementById("dailyStatus");
+      if (st) st.textContent = info.clearedToday
+        ? `오늘의 운세판 완료 ✓ · 연속 ${info.streak}일 · 누적 ${info.totalClears}회 (내일 새 운세가 찾아와요)`
+        : `오늘의 도전 — 클리어하면 오늘의 기록이 남아요! (하트 차감 없음 · ${DAILY_MOVES}수 · 목표 ${DAILY_TARGET.toLocaleString()}점)`;
+      const btn = document.getElementById("dailyStartBtn");
+      if (btn) { btn.disabled = info.clearedToday; btn.textContent = info.clearedToday ? "오늘 완료 ✓" : "▶ 운세판 도전"; }
+      return info;
+    }
+    function openDailyModal() {
+      renderDailyModal();
+      document.getElementById("dailyModal").classList.add("open");
+      return true;
+    }
+    function closeDailyModal() {
+      document.getElementById("dailyModal").classList.remove("open");
+      return true;
+    }
+    function startDailyRun(dateKey) {
+      const key = dateKey || seoulDateKey();
+      if (save.daily && save.daily.lastClearDate === key) { renderDailyModal(); return false; } // 오늘은 이미 클리어
+      if (document.getElementById("prepModal").classList.contains("open")) closePrepOverlay();
+      openPlayScreen();
+      return startStage(0, { daily: true, dateKey: key });
+    }
+    // v9.5: 바인딩
+    document.getElementById("codexTabSkill").onclick = () => { ensureAudio(); setCodexTab("skill"); };
+    document.getElementById("codexTabBuff").onclick = () => { ensureAudio(); setCodexTab("buff"); };
+    document.getElementById("prepConfirmBtn").onclick = () => { ensureAudio(); confirmPrep(); };
+    document.getElementById("prepCancelBtn").onclick = () => { cancelPrep(); };
+    document.getElementById("prepRerollBtn").onclick = () => { ensureAudio(); requestPrepReroll(prepSelected); };
+    document.getElementById("prepModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) return; }); // 출정 준비는 버튼으로만 닫는다
+    document.getElementById("dailyBtn").onclick = () => { ensureAudio(); openDailyModal(); };
+    document.getElementById("stageDailyBtn").onclick = () => { ensureAudio(); document.getElementById("stageModal").classList.remove("open"); openDailyModal(); };
+    document.getElementById("dailyCloseBtn").onclick = () => closeDailyModal();
+    document.getElementById("dailyModal").addEventListener("pointerdown", (e) => { if (e.target === e.currentTarget) closeDailyModal(); });
+    document.getElementById("dailyStartBtn").onclick = () => {
+      ensureAudio();
+      if (save.daily && save.daily.lastClearDate === seoulDateKey()) { renderDailyModal(); return; }
+      closeDailyModal();
+      startDailyRun();
+    };
+
     // ===== v8.3: 12지신 도장판 (업적 & 칭호) =====
     const ACHIEVEMENTS = [
       { id: "first_skill", title: "초보 도사", icon: "🦷", desc: "5매치 스킬 첫 발동", goal: 1, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => totalSkillActivations() },
@@ -9695,7 +10758,10 @@
       { id: "combo8", title: "연쇄의 달인", icon: "🔗", desc: "한 판에서 8콤보 달성", goal: 8, reward: "freeShuffle", rewardName: "무료 섞기", rewardN: 1, cur: () => (save.stats.maxCombo || 0) },
       { id: "ice30", title: "빙판 파쇄자", icon: "❄️", desc: "얼음 누적 30개 깨기", goal: 30, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => (save.stats.iceBroken || 0) },
       { id: "stage20", title: "말을 깨운 자", icon: "🐴", desc: "20관문 도달", goal: 20, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => Math.max(save.unlocked || 1, currentStage || 1) },
-      { id: "stars30", title: "별빛 수집가", icon: "🌟", desc: "누적 별 30개 모으기", goal: 30, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => getTotalStars() }
+      { id: "stars30", title: "별빛 수집가", icon: "🌟", desc: "누적 별 30개 모으기", goal: 30, reward: "revive", rewardName: "부활권", rewardN: 1, cur: () => getTotalStars() },
+      // v9.5: 오늘의 운세판 · 조합 버프 도감 진척 (칭호 진척)
+      { id: "daily_clear", title: "운세 도사", icon: "🔮", desc: "오늘의 운세판 3회 클리어", goal: 3, reward: "freeShuffle", rewardName: "무료 섞기", rewardN: 1, cur: () => (save.daily ? save.daily.totalClears || 0 : 0) },
+      { id: "buff_hunter", title: "조합 수집가", icon: "🎴", desc: "도감 버프 조합 10종 해금", goal: 10, reward: "hammer", rewardName: "떡메", rewardN: 1, cur: () => buffUnlockedCount() }
     ];
     function totalSkillActivations() {
       return (save.stats.byType || []).reduce((a, b) => a + (Number(b) || 0), 0);
@@ -9715,8 +10781,7 @@
       return true;
     }
     function equipTitle(id) {
-      const a = ACHIEVEMENTS.find(x => x.id === id);
-      if (!a || !achClaimed(a)) return false;
+      if (!titleOwned(id)) return false; // v9.5: 업적 칭호 + 전설 조합 해금 칭호(버프 도감) 모두 지원
       save.ach.title = save.ach.title === id ? null : id;
       persist(); sfxSwap();
       renderMetaUI();
@@ -9749,10 +10814,34 @@
         row.appendChild(act);
         list.appendChild(row);
       });
-      const stamped = ACHIEVEMENTS.filter(a => achClaimed(a)).length;
-      const eqA = save.ach.title ? ACHIEVEMENTS.find(x => x.id === save.ach.title) : null;
+      // v9.5: 전설 조합 버프 최초 해금 칭호 4종 (도장판에 함께 표시)
+      const btDefs = buffTitleDefs();
+      let btOwned = 0;
+      btDefs.forEach(t => {
+        const owned = titleOwned(t.id), equipped = save.ach.title === t.id;
+        if (owned) btOwned++;
+        const row = document.createElement("div");
+        row.className = "ach-row" + (owned ? " done" : "") + (owned ? " stamped" : "") + (equipped ? " equipped" : "");
+        row.dataset.ach = t.id;
+        row.dataset.done = owned ? "1" : "0";
+        row.dataset.claimed = owned ? "1" : "0";
+        row.dataset.equipped = equipped ? "1" : "0";
+        row.innerHTML = `<div class="ach-stamp">${owned ? "✔" : t.icon}</div>` +
+          `<div class="ach-info"><b>${t.title}<span class="ach-cond"> · ${t.desc}</span></b>` +
+          `<div class="ach-bar"><i style="width:${owned ? 100 : 0}%"></i></div>` +
+          `<small>${owned ? "전설 조합 해금 · 칭호 획득" : "71관문~ · 운세판에서 5마리 전설 조합 최초 해금 시 획득"}</small></div>`;
+        const act = document.createElement("button");
+        act.dataset.achId = t.id;
+        if (!owned) { act.className = "ach-btn disabled"; act.textContent = "미해금"; act.disabled = true; }
+        else if (equipped) { act.className = "ach-btn equip on"; act.dataset.action = "equip"; act.textContent = "장착 중"; act.onclick = () => equipTitle(t.id); }
+        else { act.className = "ach-btn equip"; act.dataset.action = "equip"; act.textContent = "칭호 장착"; act.onclick = () => equipTitle(t.id); }
+        row.appendChild(act);
+        list.appendChild(row);
+      });
+      const stamped = ACHIEVEMENTS.filter(a => achClaimed(a)).length + btOwned;
+      const eqA = titleDefById(save.ach.title);
       const sum = document.getElementById("achSummary");
-      if (sum) sum.textContent = `도장 ${stamped}/${ACHIEVEMENTS.length} · 받을 보상 ${unclaimedCount()}개` + (eqA ? ` · 칭호 「${eqA.title}」` : " · 장착 칭호 없음");
+      if (sum) sum.textContent = `도장 ${stamped}/${ACHIEVEMENTS.length + btDefs.length} · 받을 보상 ${unclaimedCount()}개` + (eqA ? ` · 칭호 「${eqA.title}」` : " · 장착 칭호 없음");
     }
     function openAchBoard() { buildAchList(); document.getElementById("achModal").classList.add("open"); }
     function closeAchBoard() { document.getElementById("achModal").classList.remove("open"); }
@@ -9931,7 +11020,7 @@
       clearErrors: () => { window.__zpErrors.length = 0; },
       skills: () => ZODIAC_SKILLS.map((sk, i) => ({ type: i, animal: sk.animal, name: sk.name, glyph: sk.glyph })),
       state: () => ({
-        stage: currentStage, active, busy, score, moves, target: config.target,
+        stage: currentStage, active, busy, score, moves, target: config.target, dailyMode, activeBuff: activeBuff ? activeBuff.id : null, prepOpen,
         typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount,
         activeTypes: (config.activeTypes || []).slice(),
         fever: feverActive, feverGauge, feverTurns, combo,
@@ -9966,13 +11055,13 @@
       },
       skillBook: (open = true) => { if (open) openSkillBook(); else closeSkillBook(); return document.getElementById("skillModal").classList.contains("open"); },
       begin: (stage = 1, opts = {}) => {
-        const { fullHearts = true } = opts || {};
+        const { fullHearts = true, activeTypes = null } = opts || {};
         if (!document.getElementById("playScreen").classList.contains("active")) openPlayScreen();
         save.unlocked = Math.max(save.unlocked, stage);
         if (fullHearts) { save.hearts = MAX_HEARTS; save.lastHeartAt = Date.now(); }
         persist(); renderHeartUI();
-        const started = startStage(stage);
-        return { started, stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount, activeTypes: (config.activeTypes || []).slice() };
+        const started = startStage(stage, activeTypes ? { activeTypes } : {});
+        return { started, stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount, activeTypes: (config.activeTypes || []).slice(), daily: dailyMode, buff: activeBuff ? activeBuff.id : null };
       },
       prep: (opts = {}) => {
         const { typeCount = 8, activeTypes = null, ice = 0, moves: mv = 20 } = opts;
@@ -9996,7 +11085,10 @@
           for (let i = 0; i < n; i++) nextActive.push(i);
         }
         if (nextActive.length < 2) nextActive = [0, 1];
-        config = Object.assign({}, config, { activeTypes: nextActive, typeCount: nextActive.length, iceCount: ice });
+        config = Object.assign({}, config, { activeTypes: nextActive, typeCount: nextActive.length, iceCount: ice, baseIceCount: ice, baseMoves: mv, moves: mv, scoreMult: 1, feverStart: 0, startScore: 0, buffTop: null, buffMatches: [], buffTier: 0, daily: false });
+        dailyMode = false; dailyRunDate = ""; activeBuff = null; lastReroll = null;
+        prepOpen = false; prepRerollUsed = false; prepSelected = -1; prepAdBusy = false; prepAdCountdown = 0; prepToken++;
+        document.getElementById("prepModal").classList.remove("open");
         moves = mv;
         grid = buildInitialGrid();
         ensurePlayableBoard(false);
@@ -10014,6 +11106,7 @@
         hammerMode = false; fusionBuff = 1; fusionBanner = null; lastFusion = null; lastHammer = null; lastRevive = null;
         tensionMute = false;
         renderActiveTypesUI();
+        renderBuffChip();
         updateHUD();
         renderItemUI();
         const mm = findMatches();
@@ -10236,6 +11329,79 @@
           audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
         };
       },
+      // ===== v9.5 검증용 훅: 조합 버프 24종 · 출정 준비/1마리 리롤 · 오늘의 12지신 운세판 =====
+      v95: () => ({
+        version: GAME_VERSION,
+        buffCount: COMBO_BUFFS.length,
+        buffs: COMBO_BUFFS.map(b => ({ id: b.id, tier: b.tier, group: b.group, name: b.name, animals: b.animals.slice(), fx: JSON.parse(JSON.stringify(b.fx)), reward: b.reward ? JSON.parse(JSON.stringify(b.reward)) : null, desc: b.desc })),
+        tiers: BUFF_TIER_GROUPS.map(g => ({ tier: g.tier, title: g.title, sub: g.sub })),
+        unlocked: Object.keys((save.buffs && save.buffs.unlocked) || {}),
+        rewarded: Object.keys((save.buffs && save.buffs.rewarded) || {}),
+        activeBuff: activeBuff ? activeBuff.id : null,
+        run: {
+          stage: currentStage, daily: dailyMode, dailyDate: dailyRunDate, moves, score, target: config ? config.target : 0,
+          baseMoves: config && config.baseMoves != null ? config.baseMoves : moves,
+          baseIceCount: config && config.baseIceCount != null ? config.baseIceCount : (config ? config.iceCount : 0),
+          iceCount: config ? config.iceCount : 0,
+          scoreMult: config && config.scoreMult != null ? config.scoreMult : 1,
+          feverStart: (config && config.feverStart) || 0, startScore: (config && config.startScore) || 0, feverGauge,
+          buffTop: config ? (config.buffTop || null) : null,
+          buffMatches: config && config.buffMatches ? config.buffMatches.slice() : [],
+          buffTier: config ? (config.buffTier || 0) : 0
+        },
+        prep: {
+          open: prepOpen, rerollUsed: prepRerollUsed, selected: prepSelected, busy: prepAdBusy, countdown: prepAdCountdown,
+          canReroll: prepOpen && !prepRerollUsed && !prepAdBusy,
+          animals: config && config.activeTypes ? config.activeTypes.slice() : [],
+          rerollLabel: (document.getElementById("prepRerollBtn") || {}).textContent || "",
+          rerollDisabled: !!(document.getElementById("prepRerollBtn") || {}).disabled,
+          buffBox: (document.getElementById("prepBuffBox") || {}).innerHTML || "",
+          animalsHtml: (document.getElementById("prepAnimals") || {}).innerHTML || ""
+        },
+        lastReroll: lastReroll ? JSON.parse(JSON.stringify(lastReroll)) : null,
+        chip: (() => {
+          const el = document.getElementById("buffChip");
+          return { display: el.style.display || "", on: el.classList.contains("on"), name: (document.getElementById("buffChipName") || {}).textContent || "", fx: (document.getElementById("buffChipFx") || {}).textContent || "", buff: el.dataset.buff || "", tier: el.dataset.tier || "", title: el.title || "" };
+        })(),
+        toast: { visible: document.getElementById("buffUnlockToast").classList.contains("show"), text: document.getElementById("buffUnlockToast").textContent || "", log: buffToastLog.slice() },
+        daily: dailyInfo(seoulDateKey()),
+        dailyMoves: DAILY_MOVES, dailyTarget: DAILY_TARGET, seoulToday: seoulDateKey(),
+        dailyModal: { open: document.getElementById("dailyModal").classList.contains("open"), date: (document.getElementById("dailyDate") || {}).textContent || "", line: (document.getElementById("dailyFortuneLine") || {}).textContent || "", head: (document.getElementById("dailyFortuneHead") || {}).textContent || "", animalsHtml: (document.getElementById("dailyAnimals") || {}).innerHTML || "", status: (document.getElementById("dailyStatus") || {}).textContent || "", startLabel: (document.getElementById("dailyStartBtn") || {}).textContent || "", startDisabled: !!(document.getElementById("dailyStartBtn") || {}).disabled, buffLine: (document.getElementById("dailyBuffLine") || {}).textContent || "", buffLineHtml: (document.getElementById("dailyBuffLine") || {}).innerHTML || "" },
+        titles: buffTitleDefs().map(t => t.id), achievements: ACHIEVEMENTS.map(a => a.id),
+        skillTitle: (document.getElementById("codexTitle") || {}).textContent || "",
+        tabs: [document.getElementById("codexTabSkill").classList.contains("on") ? "skill*" : "skill", document.getElementById("codexTabBuff").classList.contains("on") ? "buff*" : "buff"],
+        panes: { skill: document.getElementById("codexSkillPane").style.display, buff: document.getElementById("codexBuffPane").style.display }
+      }),
+      buffOf: (types) => {
+        const r = resolveComboBuffs(Array.isArray(types) ? types : []);
+        const top = r.top ? comboBuffById(r.top) : null;
+        return { matches: r.matches, top: r.top, tier: r.tier, topName: top ? top.name : null, fx: top ? JSON.parse(JSON.stringify(top.fx)) : {}, fxText: top ? buffFxText(top.fx) : "" };
+      },
+      prepSelect: (i) => prepSelect(i),
+      prepReroll: (i) => requestPrepReroll(i == null ? prepSelected : i),
+      prepConfirm: () => confirmPrep(),
+      prepCancel: () => cancelPrep(),
+      codexTab: (tab) => setCodexTab(tab),
+      buffBook: () => {
+        const n = buildBuffBook();
+        const el = document.getElementById("buffGrid");
+        return { unlocked: n, html: el ? el.innerHTML : "", progress: (document.getElementById("buffProgress") || {}).textContent || "", tab: codexTab, skillPane: document.getElementById("codexSkillPane").style.display, buffPane: document.getElementById("codexBuffPane").style.display };
+      },
+      dailyInfoAt: (key) => dailyInfo(key),
+      seoulKey: (iso) => seoulDateKey(new Date(iso)),
+      dailyModal: (open = true) => { if (open) openDailyModal(); else closeDailyModal(); return document.getElementById("dailyModal").classList.contains("open"); },
+      startDaily: (key) => startDailyRun(key),
+      recordDaily: (key) => recordDailyClear(key),
+      setDaily: (patch = {}) => { save.daily = Object.assign({ lastClearDate: "", streak: 0, totalClears: 0 }, save.daily || {}, patch); persist(); return JSON.parse(JSON.stringify(save.daily)); },
+      setBuffs: (unlocked = [], rewarded = null) => {
+        save.buffs = { unlocked: {}, rewarded: {} };
+        (unlocked || []).forEach(id => { if (comboBuffById(id)) save.buffs.unlocked[id] = 1; });
+        (rewarded || unlocked || []).forEach(id => { if (comboBuffById(id)) save.buffs.rewarded[id] = 1; });
+        persist(); return Object.keys(save.buffs.unlocked);
+      },
+      resetBuffs: () => { save.buffs = { unlocked: {}, rewarded: {} }; persist(); return true; },
+      titlesInfo: () => ({ defs: buffTitleDefs().map(t => ({ id: t.id, buffId: t.buffId, title: t.title })), owned: buffTitleDefs().filter(t => titleOwned(t.id)).map(t => t.id), equipped: save.ach.title || null }),
+      equipBuffTitle: (id) => equipTitle(id),
       // ===== v9.4 검증용 훅: 12종 중 5종 랜덤(71~) · 5종 랜덤 구간 목표 곡선 상수 =====
       v94: () => ({
         version: GAME_VERSION,
@@ -10421,6 +11587,8 @@
     renderItemUI();
     renderSettingsUI();
   </script>
+  <!-- v9.5: 도감 버프 해금 토스트 -->
+  <div id="buffUnlockToast" class="buff-unlock-toast" role="status" aria-live="polite"></div>
   <!-- v9.3: 스테이지 클리어 축하 컨페티 캔버스 (벚꽃잎·금박 조각) -->
   <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
 </body>
