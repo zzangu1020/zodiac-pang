@@ -2085,25 +2085,25 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.0";
+    const GAME_VERSION = "v9.1";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
     const UNLOCK_STEP = 10;
     const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
     const ZODIAC_SKILLS = [
-      { animal: "쥐", name: "찍찍 갉아먹기", glyph: "🦷", desc: "얼음·특수 방해칸을 우선으로 6칸을 찍찍 갉아먹어요." },
-      { animal: "소", name: "황소 줄밀기", glyph: "⇄", desc: "행·열 한 줄을 1~2칸 밀어 줄을 바꿔요. 매치가 생기게 밀어요." },
-      { animal: "호랑이", name: "발톱 할퀴기", glyph: "🐾", desc: "대각선 3줄을 짝짝짝! 한 번에 할퀴어 지워요." },
-      { animal: "토끼", name: "깡충 십자", glyph: "✚", desc: "가로 1줄 + 세로 1줄, 십자 모양 전체를 터뜨려요." },
-      { animal: "용", name: "여의주 낙하", glyph: "☄", desc: "하늘에서 내려와 랜덤 3×3 지역을 강하게 폭파해요." },
-      { animal: "뱀", name: "휘감기", glyph: "➰", desc: "가로·세로·대각선 중 랜덤 1줄 전체를 휘감아 지워요." },
-      { animal: "말", name: "우다다 질주", glyph: "➤", desc: "가로·세로 1줄을 달리며 지나간 칸을 한 동물로 통일해요." },
-      { animal: "양", name: "폭신 점프", glyph: "☁", desc: "폴짝 뛰며 무작위 8칸 삭제 + 피버 게이지 +45!" },
-      { animal: "원숭이", name: "요술 뒤섞기", glyph: "🍌", desc: "주변 8칸을 뒤섞어 꼭 매치가 성립하게 만들어요." },
-      { animal: "닭", name: "새벽 울음", glyph: "📣", desc: "꼬끼오! 가장 많은 동물 1종 전체 삭제 + 얼음 약화(최대 4칸)." },
-      { animal: "개", name: "보물 파기", glyph: "⛏", desc: "가로·세로·회오리 중 2개를 무작위로 뽑아 동시 발동!" },
-      { animal: "돼지", name: "황금 복돼지", glyph: "💰", desc: "남은 이동 +2! 주변 십자 5칸을 황금 점수 2배로 폭발!" }
+      { animal: "쥐", name: "찍찍 갉아먹기", glyph: "🦷", desc: "쥐가 타일 사이를 지그재그로 찍찍! 얼음·특수 방해칸 우선 6칸을 갉아먹어요." },
+      { animal: "소", name: "황소 줄밀기", glyph: "⇄", desc: "황소가 줄을 묵직하게 들이받아 밀어요! 행·열 한 줄을 1~2칸 밀어 매치를 만들어요." },
+      { animal: "호랑이", name: "발톱 할퀴기", glyph: "🐾", desc: "호랑이가 대각선을 향해 뛰어내려 세 줄을 짝짝짝! 한 번에 할퀴어 지워요." },
+      { animal: "토끼", name: "깡충 십자", glyph: "✚", desc: "토끼가 가로·세로 줄을 깡충깡충! 가로 1줄 + 세로 1줄 십자 전체를 터뜨려요." },
+      { animal: "용", name: "여의주 낙하", glyph: "☄", desc: "용이 여의주를 물고 구불구불 내려와 랜덤 3×3 지역을 강하게 폭파해요." },
+      { animal: "뱀", name: "휘감기", glyph: "➰", desc: "뱀이 유연한 S자로 휘감고 지나가며 가로·세로·대각선 중 1줄 전체를 지워요." },
+      { animal: "말", name: "우다다 질주", glyph: "➤", desc: "말이 흙먼지 꼬리를 남기며 질주! 지나간 줄을 한 동물로 통일해요." },
+      { animal: "양", name: "폭신 점프", glyph: "☁", desc: "양이 구름을 밟고 폴짝폴짝! 무작위 8칸 삭제 + 피버 게이지 +45!" },
+      { animal: "원숭이", name: "요술 뒤섞기", glyph: "🍌", desc: "원숭이가 주변 8칸을 빙글빙글 돌며 뒤섞어 꼭 매치가 성립하게 만들어요." },
+      { animal: "닭", name: "새벽 울음", glyph: "📣", desc: "닭이 날아올라 꼬끼오! 황금 빛줄기가 뻗어 가장 많은 동물 1종 전체 삭제 + 얼음 약화(최대 4칸)." },
+      { animal: "개", name: "보물 파기", glyph: "⛏", desc: "개가 신나게 달려와 보물을 파내요! 가로·세로·회오리 중 2개를 무작위로 뽑아 동시 발동!" },
+      { animal: "돼지", name: "황금 복돼지", glyph: "💰", desc: "황금 복돼지가 쿵 떨어져 충격파! 남은 이동 +2, 주변 십자 5칸을 황금 2배로 폭발!" }
     ];
 
     // ===== v8.3: 동물 고유 스킬 합체 시너지 =====
@@ -2954,11 +2954,11 @@
     // v8.5: 동물 직접 등장 컷인 · 히트스톱 · 시그니처 이펙트 상태
     // v8.6: 2단계 시퀀스 — Phase 1(컷인 등장·퇴장 420~480ms, 이 동안 보드 타일은 아직 터지지 않음)
     //                      → Phase 2(얼굴·어둠 완전히 치우고 맑은 보드에서 시그니처 이펙트·타일 폭발 520~650ms)
-    const CUTIN_MS = 460;          // Phase 1 · 단일 동물 컷인 등장·퇴장(ms)
-    const FUSION_CUTIN_MS = 500;   // Phase 1 · 합체 교차 컷인 등장·퇴장(ms)
-    const SKILL_FX_MS = 560;       // Phase 2 · 보드 스킬 발동·시그니처 이펙트(ms)
+    const CUTIN_MS = 360;          // v9.1: Phase 1 컷인을 360ms 로 다이어트 — 보드 동물 액팅에 템포를 넘긴다
+    const FUSION_CUTIN_MS = 420;   // v9.1: 합체 교차 컷인 등장·퇴장(ms)
+    const SKILL_FX_MS = 560;       // Phase 2 · 보드 스킬 발동·시그니처 이펙트 기준(ms)
     const FUSION_FX_MS = 620;      // Phase 2 · 합체 대폭발(ms)
-    const HITSTOP_MS = 95;         // 스킬 발동 순간 짧은 히트스톱(0.08~0.12초)
+    const HITSTOP_MS = 80;         // v9.1: 스킬 발동 순간 짧은 히트스톱(0.08초)
     const CUTIN_POPUP_EASE = 1;
     let fxClockSkew = 0;           // 히트스톱 누적(ms): 이펙트 시계(fxNow)를 그만큼 뒤로 민다
     let hitstopUntil = 0;          // 히트스톱 종료 실제 시각(performance.now 기준)
@@ -3014,6 +3014,7 @@
     const cutinStats = { single: 0, fusion: 0, lastKind: null, lastHitstopMs: 0 };
     function fxNow() { return performance.now() - fxClockSkew; }
     function hitStop(ms = HITSTOP_MS) {
+      if (prefersReducedMotion()) return 0; // v9.1: 움직임 최소화 설정에서는 히트스톱 생략
       const real = performance.now();
       if (real < hitstopUntil) return 0; // 연속 스킬로 이미 히트스톱 중이면 중첩하지 않는다
       const d = Math.max(0, ms * skillTimingMult);
@@ -4615,11 +4616,11 @@
         const pick = good.length ? good[Math.floor(Math.random() * good.length)] : opts[Math.floor(Math.random() * opts.length)];
         meta.axis = pick.axis; meta.idx = pick.idx; meta.dir = pick.dir; meta.amt = pick.amt; meta.gained = pick.gained; meta.optionsWithMatch = good.length;
         meta.lineBefore = (pick.axis === "row" ? grid[pick.idx].map(t => t ? t.type : -1) : grid.map(row => row[pick.idx] ? row[pick.idx].type : -1));
-        pushSkillFx({ kind: "shift", dur: 580, axis: pick.axis, idx: pick.idx, dir: pick.dir, amt: pick.amt });
-        await swait(150);
+        pushSkillFx({ kind: "shift", dur: 600, axis: pick.axis, idx: pick.idx, dir: pick.dir, amt: pick.amt });
+        await swait(120); // v9.1: 황소가 줄을 들이받기 시작하는 순간 타일이 밀려난다
         applyCyclicShift(pick);
         meta.lineAfter = (pick.axis === "row" ? grid[pick.idx].map(t => t ? t.type : -1) : grid.map(row => row[pick.idx] ? row[pick.idx].type : -1));
-        await swait(430);
+        await swait(480);
       } else if (type === 2) {
         // 호랑이 · 발톱 할퀴기: 좌상→우하 대각선 3줄
         const d0 = Math.max(-(SIZE - 2), Math.min(SIZE - 2, ar - ac));
@@ -4633,9 +4634,10 @@
           const a = cellCenter(r0, c0), b = cellCenter(r1, c1);
           return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
         });
-        pushSkillFx({ kind: "claw", dur: 620, lines });
+        pushSkillFx({ kind: "claw", dur: 680, lines });
         spawnFloat(ar, ac, "짝짝짝!", true, "#e0410f");
         await swait(260);
+        hitStop(70); // v9.1: 호랑이 발톱이 닿는 순간 짧은 히트스톱
         for (const p of targets) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 3) {
@@ -4644,8 +4646,8 @@
         for (let c = 0; c < SIZE; c++) if (grid[ar][c]) targets.push({ r: ar, c });
         for (let r = 0; r < SIZE; r++) if (r !== ar && grid[r][ac]) targets.push({ r, c: ac });
         lastSkill.targets = snap(targets);
-        pushSkillFx({ kind: "cross", dur: 540, r: ar, c: ac });
-        await swait(200);
+        pushSkillFx({ kind: "cross", dur: RABBIT_FX_MS, r: ar, c: ac });
+        await swait(crossHitMs()); // v9.1: 토끼가 십자 줄을 다 뛰어 건너뛴 순간 타일이 터진다
         for (const p of targets) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 4) {
@@ -4656,8 +4658,8 @@
         for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (grid[cr + dr] && grid[cr + dr][cc + dc]) targets.push({ r: cr + dr, c: cc + dc });
         lastSkill.targets = snap(targets);
         meta.center = { r: cr, c: cc };
-        pushSkillFx({ kind: "dragon", dur: 700, r: cr, c: cc });
-        await swait(320);
+        pushSkillFx({ kind: "dragon", dur: 720, r: cr, c: cc });
+        await swait(330);
         shakeBoard(); haptic(40);
         for (const p of targets) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
@@ -4672,8 +4674,8 @@
         const real = targets.filter(p => grid[p.r][p.c]);
         lastSkill.targets = snap(real);
         meta.line = kind < SIZE ? `row${kind}` : kind < SIZE * 2 ? `col${kind - SIZE}` : kind === SIZE * 2 ? "diag\\" : "diag/";
-        pushSkillFx({ kind: "snake", dur: 620, pts: real.map(p => cellCenter(p.r, p.c)) });
-        await swait(240);
+        pushSkillFx({ kind: "snake", dur: 640, pts: real.map(p => cellCenter(p.r, p.c)) });
+        await swait(380); // v9.1: 뱀이 줄 끝까지 휘감고 지나간 뒤 터진다
         for (const p of real) addHit(p.r, p.c);
         await resolveHits(hits, [], chain);
       } else if (type === 6) {
@@ -4690,20 +4692,22 @@
         }
         let unified = randType(), best = -1;
         for (const [k, v] of counts) if (v > best) { best = v; unified = k; }
-        pushSkillFx({ kind: "horse", dur: 600, useRow, r: ar, c: ac });
-        await swait(170);
+        pushSkillFx({ kind: "horse", dur: 640, useRow, r: ar, c: ac });
+        await swait(60);
         let changed = 0, skipped = 0, unifiedCount = 0;
+        // v9.1: 말이 달려 지나가는 칸부터 차례로 한 동물로 통일된다 (칸당 55ms)
         for (const p of cellsLine) {
-          const t = grid[p.r][p.c];
-          if (!t) continue;
-          if (t.special) { skipped++; continue; }
-          if (t.type !== unified) changed++;
-          t.type = unified; t.scale = 1.26;
-          unifiedCount++;
+          const t = grid[p.r] && grid[p.r][p.c];
+          if (t && !t.special) {
+            if (t.type !== unified) changed++;
+            t.type = unified; t.scale = 1.26;
+            unifiedCount++;
+          } else if (t && t.special) skipped++;
+          await swait(55);
         }
         meta.useRow = useRow; meta.unified = unified; meta.changed = changed; meta.skipped = skipped; meta.unifiedCount = unifiedCount; meta.lineLen = cellsLine.length;
         lastSkill.targets = snap(cellsLine);
-        await swait(380);
+        await swait(102);
       } else if (type === 7) {
         // 양 · 폭신 점프: 무작위 8칸 삭제 + 피버 게이지 +45
         const all = [];
@@ -4789,7 +4793,7 @@
         for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && grid[r][c].type === bestType) targets.push({ r, c });
         lastSkill.targets = snap(targets);
         meta.bestType = bestType; meta.bestCount = targets.length; meta.iceWeak = weak.map(p => ({ r: p.r, c: p.c, ice: grid[p.r][p.c].ice })); meta.iceBefore = countRemainingIce();
-        pushSkillFx({ kind: "rooster", dur: 640, r: ar, c: ac });
+        pushSkillFx({ kind: "rooster", dur: 660, r: ar, c: ac, pts: targets.map(p => cellCenter(p.r, p.c)), weakPts: weak.map(p => cellCenter(p.r, p.c)) });
         spawnFloat(ar, ac, "꼬끼오!", true, "#c0261c");
         await swait(240);
         for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; addIceBroken(1); t.scale = 1.22; } }
@@ -4829,10 +4833,11 @@
         lastSkill.targets = snap(gold);
         const goldenMult = (feverActive ? 2 : 1) * 2;
         meta.movesAdded = 2; meta.goldenMult = goldenMult;
-        pushSkillFx({ kind: "pig", dur: 640, r: ar, c: ac });
+        pushSkillFx({ kind: "pig", dur: 660, r: ar, c: ac });
         spawnFloat(ar, ac, "이동 +2!", true, "#b8860b");
         for (const p of gold) spawnParticles(p.r, p.c, "#ffd23c", 9);
         await swait(240);
+        microShake(1.35); haptic(30); // v9.1: 돼지가 쿵 착지하는 순간 미세 셰이크
         for (const p of gold) addHit(p.r, p.c);
         await resolveHits(hits, [], chain, goldenMult);
       }
@@ -5266,24 +5271,39 @@
     //   미리보기는 본편보다 0.6배 속도(길이 ×1/0.6 ≈ 1.67배)로 천천히 — 무슨 효과인지 읽히도록.
     const PV_SPEED = 0.6;
     function pvScale() { return skillTimingMult / PV_SPEED; }
-    // 쥐(찍찍 갉아먹기): 타겟 n칸을 순차 이동. 6칸 ≈ 1,080ms, 12칸도 ≈ 1,080ms(칸당 시간 자동 조절)
+    // 쥐(찍찍 갉아먹기): 타겟 n칸을 순차 이동. v9.1: 6칸 ≈ 790ms, 12칸도 ≈ 790ms (칸당 시간 자동 조절)
     const NIBBLE_LEAD_P = 0.07, NIBBLE_SPAN_P = 0.85;
-    function nibbleStepMs(n) { return Math.min(145, 820 / Math.max(1, n)); }
-    function nibbleFxDur(n) { return Math.round(260 + Math.max(1, n) * nibbleStepMs(n)); }
+    function nibbleStepMs(n) { return Math.min(105, 560 / Math.max(1, n)); }
+    function nibbleFxDur(n) { return Math.round(230 + Math.max(1, n) * nibbleStepMs(n)); }
     function nibbleArriveP(k, n) { return NIBBLE_LEAD_P + ((k + 1) / Math.max(1, n)) * NIBBLE_SPAN_P; }
     function nibbleHitMs(n) { return Math.round(nibbleFxDur(n) * nibbleArriveP(Math.max(0, n - 1), n)); }
     // 양(폭신 점프): 5번 통통통. 5점프 ≈ 1,120ms
     const SHEEP_START_P = 0.05, SHEEP_SPAN_P = 0.88;
     function sheepHopsOf(n) { return Math.min(5, Math.max(1, n)); }
-    function sheepFxDur(n) { return Math.round(sheepHopsOf(n) * 200 + 120); }
+    function sheepFxDur(n) { return Math.round(sheepHopsOf(n) * 150 + 110); } // v9.1: 5홉 ≈ 860ms
     function sheepLandP(k, n) { return SHEEP_START_P + ((k + 1) / sheepHopsOf(n)) * SHEEP_SPAN_P; }
     function sheepStopIdx(k, n) { return Math.min(n - 1, Math.floor(((k + 0.5) * n) / sheepHopsOf(n))); }
     function sheepHopOfTarget(j, n) { return Math.min(sheepHopsOf(n) - 1, Math.floor((j * sheepHopsOf(n)) / Math.max(1, n))); }
     function sheepPopP(j, n) { return sheepLandP(sheepHopOfTarget(j, n), n); }
     function sheepHitMs(n) { return Math.round(sheepFxDur(n) * sheepLandP(sheepHopsOf(n) - 1, n)); }
     // 개(보물 파기): 찾은 보물을 780ms 먼저 공개한 뒤(≈718ms) 효과 적용
-    const DOG_FX_MS = 900, TREASURE_MS = 780, MONKEY_FX_MS = 820, MONKEY_PV_MS = 1150;
+    const DOG_FX_MS = 840, TREASURE_MS = 740, MONKEY_FX_MS = 820, MONKEY_PV_MS = 1150;
     function dogHitMs() { return Math.round(TREASURE_MS * 0.92); }
+    // v9.1: 토끼(깡충 십자) — 가로줄 왼쪽→오른쪽 7홉 → 큰 도약(세로줄 맨 위) → 세로줄 위→아래 7홉. 총 15구간 ≈ 780ms
+    const RABBIT_FX_MS = 780, RABBIT_LEAD_P = 0.04, RABBIT_SPAN_P = 0.90, RABBIT_SEGS = 15;
+    function rabbitWayP(j) { return RABBIT_LEAD_P + (Math.max(0, Math.min(RABBIT_SEGS, j)) / RABBIT_SEGS) * RABBIT_SPAN_P; }
+    function rabbitWaypoints(r, c) {
+      const w = [];
+      for (let i = 0; i < SIZE; i++) w.push({ r, c: i });
+      for (let i = 0; i < SIZE; i++) w.push({ r: i, c });
+      return w;
+    }
+    function rabbitCellP(r, c, ar, ac) {
+      const pRow = r === ar ? rabbitWayP(c) : 2;
+      const pCol = c === ac ? rabbitWayP(8 + r) : 2;
+      return Math.min(pRow, pCol);
+    }
+    function crossHitMs() { return Math.round(RABBIT_FX_MS * rabbitWayP(RABBIT_SEGS)); }
     // 보물 이름 = zodiac-pang 코드가 실제로 발동하는 효과와 100% 일치 (row: 행 8칸 / col: 열 8칸 / box: |dr|+|dc|<=2 마름모 최대 13칸)
     const TREASURE_INFO = {
       row: { name: "가로 한 줄", desc: "8칸 삭제" },
@@ -5586,63 +5606,41 @@
           }
         }
       }
-      // 4) 작은 쥐 실루엣: 구간을 따라 통통 튀며 이동
+      // 4) v9.1: 쥐 스프라이트(z0.png)가 구간마다 지그재그로 폴짝폴짝 달려가 물어뜯는다
       let hop = -1;
       for (let k = 0; k < n; k++) if (p >= stepStart(k)) hop = k;
+      const ratPos = (a, b, t, side) => {
+        const e = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        const dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len, ny = dx / len;
+        const zig = Math.sin(Math.PI * t) * cs * 0.34 * side;  // 튀어나갔다가 들어오는 지그재그
+        const up = Math.sin(Math.PI * t) * cs * 0.16;
+        return { x: a.x + dx * e + nx * zig, y: a.y + dy * e + ny * zig - up, ang: Math.atan2(dy, dx), sc: 1 + 0.10 * Math.sin(Math.PI * t) };
+      };
+      const drawRat = (x, y, ang2, sc2, alpha) => {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(ang2 * 0.30); ctx.scale(sc2, sc2);
+        drawAnimalActor(0, 0, 0, cs * 0.86, 0, alpha, { shadow: false });
+        ctx.restore();
+      };
       let rx, ry, rang, rsc = 1, rq = 0;
       if (hop < 0) {
         rx = from.x; ry = from.y; rang = Math.atan2(all[1].y - from.y, all[1].x - from.x);
+        rsc = 0.7 + 0.3 * Math.min(1, p / Math.max(0.01, lead));
       } else {
         const a = all[hop], b = all[hop + 1];
         rq = Math.max(0, Math.min(1, (p - stepStart(hop)) / Math.max(0.0001, arrive(hop) - stepStart(hop))));
-        const e = rq < 0.5 ? 2 * rq * rq : 1 - Math.pow(-2 * rq + 2, 2) / 2;
-        rx = a.x + (b.x - a.x) * e; ry = a.y + (b.y - a.y) * e - Math.sin(Math.PI * rq) * cs * 0.22;
-        rang = Math.atan2(b.y - a.y, b.x - a.x);
-        rsc = 1 + 0.12 * Math.sin(Math.PI * rq);
+        const pos = ratPos(a, b, rq, hop % 2 === 0 ? 1 : -1);
+        rx = pos.x; ry = pos.y; rang = pos.ang; rsc = pos.sc;
       }
-      const drawRat = (x, y, ang2, sc2, alpha) => {
-        ctx.save();
-        ctx.globalAlpha = alpha;
-        ctx.translate(x, y); ctx.rotate(ang2); ctx.scale(sc2, sc2);
-        const sz = cs * 0.52;
-        ctx.strokeStyle = "rgba(86, 104, 128, 0.95)";
-        ctx.lineWidth = Math.max(1.6, cs * 0.045);
-        ctx.beginPath();
-        ctx.moveTo(-sz * 0.42, sz * 0.05);
-        ctx.quadraticCurveTo(-sz * 0.95, sz * 0.26, -sz * 1.04, -sz * 0.12);
-        ctx.stroke();
-        ctx.fillStyle = "rgba(138, 158, 186, 0.98)";
-        ctx.strokeStyle = "rgba(58, 78, 106, 0.95)";
-        ctx.lineWidth = Math.max(1.2, cs * 0.028);
-        ctx.beginPath(); ctx.ellipse(0, 0, sz * 0.52, sz * 0.36, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = "rgba(160, 180, 204, 0.98)";
-        ctx.beginPath(); ctx.arc(sz * 0.06, -sz * 0.36, sz * 0.18, 0, Math.PI * 2); ctx.arc(sz * 0.3, -sz * 0.12, sz * 0.16, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(255, 190, 200, 0.95)";
-        ctx.beginPath(); ctx.arc(sz * 0.06, -sz * 0.36, sz * 0.08, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "rgba(138, 158, 186, 0.98)";
-        ctx.beginPath(); ctx.ellipse(sz * 0.48, sz * 0.04, sz * 0.2, sz * 0.13, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#2a2018";
-        ctx.beginPath(); ctx.arc(sz * 0.66, sz * 0.02, Math.max(1.2, sz * 0.05), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#fff";
-        ctx.beginPath(); ctx.arc(sz * 0.34, -sz * 0.06, Math.max(1.5, sz * 0.085), 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = "#1c140c";
-        ctx.beginPath(); ctx.arc(sz * 0.37, -sz * 0.06, Math.max(1, sz * 0.045), 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "rgba(48, 62, 84, 0.8)";
-        ctx.lineWidth = Math.max(1, cs * 0.022);
-        ctx.beginPath();
-        ctx.moveTo(sz * 0.56, sz * 0.05); ctx.lineTo(sz * 0.88, -sz * 0.02);
-        ctx.moveTo(sz * 0.56, sz * 0.1); ctx.lineTo(sz * 0.88, sz * 0.2);
-        ctx.stroke();
-        ctx.restore();
-      };
       // 잔상 2겹
       for (let g2 = 2; g2 >= 1; g2--) {
         if (hop < 0) break;
         const a = all[hop], b = all[hop + 1];
         const tq2 = Math.max(0, rq - g2 * 0.14);
         if (tq2 <= 0) continue;
-        const px = a.x + (b.x - a.x) * tq2, py = a.y + (b.y - a.y) * tq2 - Math.sin(Math.PI * tq2) * cs * 0.22;
-        drawRat(px, py, rang, 0.92, (0.28 / g2) * tailFade);
+        const gp = ratPos(a, b, tq2, hop % 2 === 0 ? 1 : -1);
+        drawRat(gp.x, gp.y, gp.ang, 0.94, (0.30 / g2) * tailFade);
       }
       drawRat(rx, ry, rang, rsc, tailFade);
       ctx.restore();
@@ -5976,9 +5974,671 @@
       ctx.restore();
     }
 
+    // ===== v9.1: 12지신 보드 액팅 — 동물 얼굴 스프라이트(z0~z11)가 실제 보드 타일 좌표를 따라 움직이고 타격한다 =====
+    //   · 모든 연출은 경량 2D 캔버스 drawImage(스프라이트 1장 + 잔상 1~3겹 + 파티클)만 사용 (외부 GIF/동영상 없음)
+    //   · prefers-reduced-motion 에서는 drawReducedActor() 로 링 페이드·강조만
+    //   · body.ad-showing / body.modal-open / document.hidden 중에는 fxLayerPaused() 가 그리기를 멈춘다
+    function fxLayerPaused() {
+      const body = document.body;
+      return !!(document.hidden || (body && body.classList && (body.classList.contains("ad-showing") || body.classList.contains("modal-open"))));
+    }
+    function actorFadeOut(p, from = 0.86) { return p < from ? 1 : Math.max(0, 1 - (p - from) / (1 - from)); }
+    function actorMotionOn() { return !prefersReducedMotion(); }
+    function actorEaseIO(t) { t = Math.max(0, Math.min(1, t)); return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+    // 동물 스프라이트 한 마리 그리기 (그림자 + 회전 + 스쿼시·스트레치)
+    function drawAnimalActor(type, x, y, size, rot = 0, alpha = 1, opt = {}) {
+      const a = Math.max(0, Math.min(1, alpha));
+      if (a <= 0.01) return;
+      const sx = opt.sx == null ? 1 : opt.sx, sy = opt.sy == null ? 1 : opt.sy;
+      ctx.save();
+      ctx.globalAlpha = a;
+      if (opt.shadow !== false) {
+        ctx.save();
+        ctx.globalAlpha = a * 0.2;
+        ctx.fillStyle = "#2a1606";
+        ctx.beginPath();
+        ctx.ellipse(x, y + size * 0.44 * Math.abs(sy), size * 0.31 * Math.abs(sx), size * 0.07, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      ctx.translate(x, y);
+      if (rot) ctx.rotate(rot);
+      if (sx !== 1 || sy !== 1) ctx.scale(sx, sy);
+      if (spriteReady[type]) {
+        ctx.drawImage(sprites[type], -size / 2, -size / 2, size, size);
+      } else {
+        ctx.fillStyle = ZODIAC_COLORS[type] || "#999";
+        ctx.beginPath(); ctx.arc(0, 0, size * 0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#fff";
+        ctx.font = "400 " + Math.round(size * 0.34) + "px " + UI_FONT;
+        ctx.textAlign = "center"; ctx.textBaseline = "middle";
+        ctx.fillText(skillsOf(type).animal.charAt(0), 0, 0);
+      }
+      ctx.restore();
+    }
+    // 잔상: [{x,y,s,rot,a,sx,sy}] 배열을 옅게 겹쳐 그린다
+    function drawActorGhosts(type, ghosts, size, alpha) {
+      for (let i = 0; i < ghosts.length; i++) {
+        const g = ghosts[i];
+        drawAnimalActor(type, g.x, g.y, size * (g.s == null ? 1 : g.s), g.rot || 0, alpha * (g.a == null ? 0.24 : g.a), { sx: g.sx == null ? 1 : g.sx, sy: g.sy == null ? 1 : g.sy, shadow: false });
+      }
+    }
+    // 작은 먼지 퍼프 (착지·발굴·돌진 공용)
+    function actorPuff(x, y, q, cs, rgb, n = 4, R = 0.5) {
+      if (q <= 0 || q >= 1) return;
+      const e = easeOutCubic(q);
+      const a = (1 - q) * 0.85;
+      for (let i = 0; i < n; i++) {
+        const ang = (Math.PI * 2 * i) / n + 0.55;
+        const d = cs * R * (0.35 + e * 0.95);
+        ctx.fillStyle = rgb + a + ")";
+        ctx.beginPath();
+        ctx.arc(x + Math.cos(ang) * d, y + Math.sin(ang) * d * 0.78, Math.max(1.5, cs * 0.11 * (0.6 + e * 0.9)), 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    function actorPetal(x, y, rot, cs, color) {
+      ctx.save();
+      ctx.translate(x, y); ctx.rotate(rot);
+      ctx.fillStyle = color || "rgba(255, 186, 212, 0.95)";
+      ctx.beginPath(); ctx.ellipse(0, 0, cs * 0.13, cs * 0.065, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    function actorStar(x, y, r, color) {
+      if (r <= 0.2) return;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI / 4) * i, rr = i % 2 === 0 ? r : r * 0.36;
+        const px = Math.cos(a) * rr, py = Math.sin(a) * rr;
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.closePath(); ctx.fill();
+      ctx.restore();
+    }
+    // 움직임 최소화 설정: 동물이 뛰지 않고 중심에 떠오르며 링 페이드만
+    function drawReducedActor(type, x, y, p, cs) {
+      const a = Math.sin(Math.max(0, Math.min(1, p)) * Math.PI);
+      if (a <= 0.02) return;
+      ctx.save();
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = hexA(ZODIAC_COLORS[type] || "#f08a38", 0.9 * a);
+      ctx.lineWidth = Math.max(2.5, cs * 0.09);
+      ctx.beginPath(); ctx.arc(x, y, cs * (0.5 + p * 1.5), 0, Math.PI * 2); ctx.stroke();
+      drawAnimalActor(type, x, y, cs * 1.22, 0, a, { shadow: false });
+      ctx.restore();
+    }
+
+    // 소 · 황소 줄밀기: 황소가 줄을 따라 묵직하게 들이받으며 지나간다 (axis/idx/dir)
+    function drawOxChargeFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const isRow = fx.axis === "row";
+      const dir = fx.dir >= 0 ? 1 : -1;
+      const lineLen = cs * SIZE;
+      const lineMid = PAD + (fx.idx + 0.5) * cs;
+      const pt = (s, t) => isRow ? { x: PAD + s, y: lineMid + t } : { x: lineMid + t, y: PAD + s };
+      if (!actorMotionOn()) { const mid = pt(lineLen / 2, 0); drawReducedActor(1, mid.x, mid.y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.82);
+      // p 0.04→0.72: 시작 가장자리 밖 → 반대쪽 가장자리 밖으로 들이받으며 돌진
+      const runT = Math.max(0, Math.min(1, (p - 0.04) / 0.68));
+      const e = runT < 0.5 ? 2 * runT * runT : 1 - Math.pow(-2 * runT + 2, 2) / 2;
+      const sAt = (t) => (dir > 0 ? (-0.45 + t * (SIZE + 0.9)) : (SIZE + 0.45 - t * (SIZE + 0.9))) * cs;
+      const bodyPos = (t) => pt(sAt(t), Math.sin(Math.PI * t) * -cs * 0.05);
+      // 1) 지나간 자리 양옆의 흙먼지 구름
+      for (let k = 0; k < 7; k++) {
+        const f = (k + 0.5) / 7;
+        const qd = (runT - f * 0.82) / 0.30;
+        if (qd <= 0 || qd >= 1) continue;
+        const along = sAt(f * 0.82);
+        for (const side of [-1, 1]) {
+          const pc = pt(along, side * cs * (0.30 + qd * 0.30));
+          actorPuff(pc.x, pc.y, qd, cs, side > 0 ? "rgba(232, 202, 158," : "rgba(198, 158, 106,", 3, 0.36);
+        }
+      }
+      // 2) 바닥 울림선: 발굽이 지나간 줄 양옆으로 짧은 지면 균열
+      for (let k = 0; k < 6; k++) {
+        const q = runT * 1.08 - k * 0.13;
+        if (q <= 0 || q >= 1) continue;
+        const sp = sAt(q * 0.86);
+        const a1 = pt(sp - cs * 0.25, -cs * 0.34), a2 = pt(sp + cs * 0.25, -cs * 0.46);
+        const b1 = pt(sp - cs * 0.25, cs * 0.34), b2 = pt(sp + cs * 0.25, cs * 0.46);
+        ctx.strokeStyle = `rgba(255, 214, 120, ${0.8 * (1 - q) * endFade})`;
+        ctx.lineWidth = Math.max(1.6, cs * 0.045);
+        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(a2.x, a2.y); ctx.moveTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.stroke();
+      }
+      // 3) 잔상 2겹 + 황소 본체 (머리부터 들이미는 자세)
+      const tilt = dir * (isRow ? 0.15 : 0.24);
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tg = runT - g * 0.09;
+        if (tg <= 0) continue;
+        const gp = bodyPos(tg);
+        ghosts.push({ x: gp.x, y: gp.y, s: 0.94 - g * 0.04, a: 0.30 / g, rot: tilt });
+      }
+      drawActorGhosts(1, ghosts, cs * 1.5, endFade);
+      const cur = bodyPos(runT);
+      const stomp = Math.abs(Math.sin(runT * Math.PI * 6)); // 쿵쿵쿵 6걸음
+      drawAnimalActor(1, cur.x, cur.y, cs * 1.5, tilt + dir * 0.04 * stomp, endFade, { sx: 1 - 0.04 * stomp, sy: 1 + 0.05 * stomp, shadow: false });
+      // 4) 들이받는 앞머리 충돌 섬광 (줄 끝 도착 순간)
+      const hitQ = (p - 0.68) / 0.22;
+      if (hitQ > 0 && hitQ < 1) {
+        const endP = pt(dir > 0 ? lineLen : 0, 0);
+        const k = Math.sin(hitQ * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = k;
+        ctx.translate(endP.x, endP.y);
+        ctx.strokeStyle = "rgba(255, 240, 190, 0.95)";
+        ctx.lineWidth = Math.max(2.5, cs * 0.09);
+        for (let i = 0; i < 8; i++) {
+          const an = (Math.PI * 2 * i) / 8 + 0.2;
+          ctx.beginPath();
+          ctx.moveTo(Math.cos(an) * cs * (0.25 + hitQ * 0.4), Math.sin(an) * cs * (0.25 + hitQ * 0.4));
+          ctx.lineTo(Math.cos(an) * cs * (0.5 + hitQ * 0.9), Math.sin(an) * cs * (0.5 + hitQ * 0.9));
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+
+    // 호랑이 · 발톱 할퀴기: 대각선을 향해 포효하며 뛰어내려 발톱 섬광을 터뜨리고 착지한다
+    function drawTigerPounceFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const lines = fx.lines || [];
+      if (!lines.length) return;
+      const main = lines[Math.floor(lines.length / 2)];
+      const dx = main.x2 - main.x1, dy = main.y2 - main.y1, L = Math.hypot(dx, dy) || 1;
+      const ux = dx / L, uy = dy / L, nx = -uy, ny = ux;
+      if (!actorMotionOn()) { drawReducedActor(2, (main.x1 + main.x2) / 2, (main.y1 + main.y2) / 2, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.84);
+      const ang = Math.atan2(dy, dx);
+      // p 0.02→0.46: 대각선 시작 바깥 → 끝 바깥으로 큰 포물선 도약
+      const leap = Math.max(0, Math.min(1, (p - 0.02) / 0.44));
+      const pathAt = (t) => {
+        const ee = actorEaseIO(t);
+        const arc = Math.sin(Math.PI * Math.max(0, Math.min(1, t))) * cs * 0.9;
+        return { x: main.x1 - ux * cs * 0.6 + (L + cs * 1.2) * ee - nx * arc, y: main.y1 - uy * cs * 0.6 + (L + cs * 1.2) * ee - ny * arc };
+      };
+      // 1) 날카로운 3줄 발톱 섬광 (p 0.28~0.52)
+      const fq = (p - 0.28) / 0.24;
+      if (fq > 0 && fq < 1) {
+        const k = Math.sin(fq * Math.PI);
+        const mx = (main.x1 + main.x2) / 2, my = (main.y1 + main.y2) / 2;
+        ctx.save();
+        ctx.translate(mx, my); ctx.rotate(ang);
+        ctx.globalAlpha = k * endFade;
+        for (let i = -1; i <= 1; i++) {
+          const off = i * cs * 0.34;
+          const g = ctx.createLinearGradient(0, off - cs * 0.09, 0, off + cs * 0.09);
+          g.addColorStop(0, "rgba(255, 250, 220, 0)");
+          g.addColorStop(0.5, "rgba(255, 244, 190, 0.95)");
+          g.addColorStop(1, "rgba(255, 250, 220, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(-cs * (0.5 + fq * 1.6), off - cs * 0.09, cs * (1.0 + fq * 3.2), cs * 0.18);
+        }
+        ctx.restore();
+      }
+      // 2) 잔상 2겹 + 호랑이 본체
+      const cur = pathAt(leap);
+      const post = Math.max(0, (p - 0.46) / 0.54);
+      const land = post > 0 ? Math.min(1, post / 0.16) : 0;
+      const roar = post > 0.1 ? Math.max(0, 1 - (post - 0.1) / 0.5) : 0;
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tg = leap - g * 0.10;
+        if (tg <= 0) continue;
+        const gp = pathAt(tg);
+        ghosts.push({ x: gp.x, y: gp.y, s: 0.93 - g * 0.05, a: 0.34 / g, rot: ang * 0.72 });
+      }
+      drawActorGhosts(2, ghosts, cs * 1.56, endFade);
+      const sx = 1 + land * 0.14 * (1 - roar) - roar * 0.04;
+      const sy = 1 - land * 0.14 * (1 - roar) + roar * 0.08 + (post > 0 ? Math.sin(post * Math.PI * 2) * 0.04 : 0);
+      const rot = ang * 0.72 + (post > 0 ? Math.sin(post * 26) * 0.05 * roar : Math.sin(leap * Math.PI) * 0.12);
+      drawAnimalActor(2, cur.x, cur.y, cs * 1.56, rot, endFade, { sx, sy, shadow: post === 0 });
+      // 3) 착지 먼지 퐁
+      if (post > 0 && post < 0.42) actorPuff(cur.x, cur.y + cs * 0.28, post / 0.42, cs, "rgba(255, 216, 150,", 5, 0.7);
+      // 4) 착지 후 포효 파동
+      if (roar > 0.02) {
+        ctx.save();
+        ctx.globalAlpha = roar * 0.85 * endFade;
+        ctx.strokeStyle = "rgba(240, 96, 48, 0.95)";
+        ctx.lineWidth = Math.max(2, cs * 0.07);
+        ctx.beginPath(); ctx.arc(cur.x, cur.y, cs * (0.5 + (1 - roar) * 1.2), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 토끼 · 깡충 십자: 가로줄을 깡충깡충 → 큰 도약 → 세로줄을 깡충깡충! (발자국·꽃잎·먼지)
+    function drawRabbitHopFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const ar = fx.r, ac = fx.c;
+      if (!actorMotionOn()) { const c0 = cellCenter(ar, ac); drawReducedActor(3, c0.x, c0.y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.88);
+      const wps = rabbitWaypoints(ar, ac);
+      const ctr = (w) => cellCenter(w.r, w.c);
+      // 1) 밟은 칸마다 발자국(옅게 남음) + 착지 먼지 퍼프 + 꽃잎
+      for (let j = 0; j < wps.length; j++) {
+        const tp = rabbitWayP(j);
+        if (p < tp) break;
+        const q = Math.min(1, (p - tp) / 0.16);
+        const cur = ctr(wps[j]);
+        const prev = ctr(wps[j === 8 ? 7 : Math.max(0, j - 1)]);
+        const dir = Math.atan2(cur.y - prev.y, cur.x - prev.x);
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, q * 4) * 0.75 * endFade;
+        ctx.translate(cur.x, cur.y);
+        ctx.rotate(dir);
+        ctx.fillStyle = "rgba(240, 150, 186, 0.95)";
+        ctx.beginPath(); ctx.ellipse(-cs * 0.05, -cs * 0.15, cs * 0.10, cs * 0.062, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cs * 0.07, cs * 0.14, cs * 0.10, cs * 0.062, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        if (q < 1) {
+          actorPuff(cur.x, cur.y + cs * 0.30, q, cs, "rgba(255, 220, 234,", 4, 0.5);
+          for (let k = 0; k < 2; k++) {
+            const ang2 = j * 1.9 + k * 2.5;
+            const d = cs * (0.22 + easeOutCubic(q) * 0.72);
+            actorPetal(cur.x + Math.cos(ang2) * d, cur.y + Math.sin(ang2) * d * 0.8 + cs * 0.15 - q * cs * 0.3, ang2 + q * 5, cs, k ? "rgba(255, 250, 236, 0.95)" : "rgba(255, 170, 205, 0.95)");
+          }
+        }
+      }
+      // 2) 현재 구간의 토끼 위치 (포물선 호)
+      let seg = 0;
+      for (let j = 0; j < RABBIT_SEGS; j++) if (p >= rabbitWayP(j)) seg = j;
+      const span = rabbitWayP(seg + 1) - rabbitWayP(seg);
+      const q = Math.max(0, Math.min(1, (p - rabbitWayP(seg)) / span));
+      const a = ctr(wps[seg]), b = ctr(wps[seg + 1]);
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      const isBig = seg === 7; // 가로줄 끝 → 세로줄 맨 위 큰 도약
+      const hopH = isBig ? cs * 1.5 + dist * 0.22 : cs * 0.36 + dist * 0.18;
+      const posAt = (t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t - Math.sin(Math.PI * t) * hopH });
+      const cur = posAt(q);
+      const air = Math.sin(Math.PI * q);
+      const landQ = q > 0.76 ? (q - 0.76) / 0.24 : 0;
+      let sx, sy, tilt;
+      if (p < RABBIT_LEAD_P) {
+        const w = Math.max(0, p) / RABBIT_LEAD_P;
+        sx = 1 + 0.12 * w; sy = 1 - 0.14 * w; tilt = 0;
+      } else {
+        sx = 1 - air * 0.08 + landQ * 0.16;
+        sy = 1 + air * 0.15 - landQ * 0.14;
+        tilt = (b.x > a.x + 0.5 ? 1 : b.x < a.x - 0.5 ? -1 : 0) * air * 0.16 + (isBig ? air * 0.2 : 0);
+      }
+      // 잔상 2겹
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tq = q - g * 0.18;
+        if (tq <= 0) continue;
+        const gp = posAt(tq);
+        ghosts.push({ x: gp.x, y: gp.y, s: 0.95 - g * 0.04, a: 0.30 / g });
+      }
+      drawActorGhosts(3, ghosts, cs * 1.04, endFade);
+      // 보드 위 그림자 (호 높이에 따라 작고 옅게)
+      ctx.save();
+      ctx.globalAlpha = endFade * (0.24 - air * 0.12);
+      ctx.fillStyle = "#2a1606";
+      ctx.beginPath(); ctx.ellipse(a.x + (b.x - a.x) * q, a.y + (b.y - a.y) * q + cs * 0.32, cs * (0.30 - air * 0.1), cs * (0.075 - air * 0.025), 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+      drawAnimalActor(3, cur.x, cur.y, cs * 1.04, tilt, endFade, { sx, sy, shadow: false });
+      // 3) 중심 칸(ar,ac)에 닿는 순간 금빛 달빛 링 + 별
+      const cq = (p - rabbitWayP(ac)) / 0.15;
+      if (cq > 0 && cq < 1) {
+        const c0 = cellCenter(ar, ac);
+        ctx.save();
+        ctx.globalAlpha = (1 - cq) * 0.95;
+        ctx.strokeStyle = "rgba(255, 230, 150, 0.95)"; ctx.lineWidth = Math.max(2, cs * 0.075);
+        ctx.beginPath(); ctx.arc(c0.x, c0.y, cs * (0.32 + cq * 1.05), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+        actorStar(c0.x - cs * 0.34, c0.y - cs * 0.36, cs * 0.14 * (1 - cq * 0.5), "rgba(255, 250, 224, " + (1 - cq) + ")");
+      }
+    }
+
+    // 용 · 여의주 낙하: 구름·번개 궤적을 그리며 S자로 내리꽂혀 3×3을 폭파하고 다시 승천한다
+    function drawDragonDiveFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y;
+      if (!actorMotionOn()) { drawReducedActor(4, x, y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.9);
+      const IMP = 0.46;
+      const diveAt = (t) => {
+        const tt = Math.max(0, Math.min(1, t));
+        const ty = -cs * 1.5 + (y + cs * 1.5) * tt * tt;
+        const sway = Math.sin(tt * Math.PI * 2.3) * cs * 1.35 * (1 - tt * 0.8);
+        return { x: x + sway, y: ty };
+      };
+      const upAt = (t) => {
+        const tt = Math.max(0, Math.min(1, t));
+        const ty = y - (y + cs * 1.6) * tt * tt;
+        const sway = Math.sin(tt * Math.PI * 2.6 + 0.8) * cs * 1.5 * (0.35 + tt * 0.65);
+        return { x: x + sway, y: ty };
+      };
+      if (p < IMP) {
+        const t = p / IMP;
+        // 번개 가는 지그재그 2줄
+        ctx.save();
+        ctx.strokeStyle = `rgba(136, 244, 214, ${0.55 * Math.min(1, t * 3)})`;
+        ctx.lineWidth = Math.max(1.6, cs * 0.05);
+        for (let k = 0; k < 2; k++) {
+          ctx.beginPath();
+          for (let s = 0; s <= 10; s++) {
+            const tt = Math.max(0, t - 0.22 * (1 - s / 10));
+            const bp = diveAt(tt);
+            const jx = (s % 2 ? 1 : -1) * cs * (0.20 + k * 0.18);
+            if (s === 0) ctx.moveTo(bp.x + jx, bp.y); else ctx.lineTo(bp.x + jx, bp.y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+        // 여의주: 용보다 반 박자 앞서 떨어져 내리며 빛난다
+        const orbP = diveAt(Math.min(1, t + 0.16));
+        ctx.save();
+        ctx.globalAlpha = endFade;
+        const og = ctx.createRadialGradient(orbP.x, orbP.y, cs * 0.04, orbP.x, orbP.y, cs * 0.42);
+        og.addColorStop(0, "rgba(255, 252, 226, 0.98)");
+        og.addColorStop(0.5, "rgba(255, 206, 96, 0.75)");
+        og.addColorStop(1, "rgba(255, 170, 48, 0)");
+        ctx.fillStyle = og;
+        ctx.beginPath(); ctx.arc(orbP.x, orbP.y, cs * 0.42, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+        // 잔상 3겹 + 용
+        const ghosts = [];
+        for (let g = 3; g >= 1; g--) {
+          const tg = t - g * 0.075;
+          if (tg <= 0) continue;
+          const gp = diveAt(tg);
+          ghosts.push({ x: gp.x, y: gp.y, s: 0.96 - g * 0.05, a: 0.32 / g, rot: 0.5 + Math.sin(tg * 15) * 0.22 });
+        }
+        drawActorGhosts(4, ghosts, cs * 1.66, endFade);
+        const cur = diveAt(t);
+        drawAnimalActor(4, cur.x, cur.y, cs * 1.74, 0.48 + Math.cos(t * Math.PI * 5.2) * 0.26, endFade, { sy: 1 + 0.06 * Math.sin(t * 20) });
+      } else if (p < 0.62) {
+        // 중심에서 멈춰 한 바퀴 돌며 폭발
+        const q = (p - IMP) / (0.62 - IMP);
+        drawAnimalActor(4, x, y - cs * 0.1, cs * 1.74, q * Math.PI * 2 * 0.8, endFade, { sx: 1 + 0.1 * Math.sin(q * Math.PI), sy: 1 + 0.1 * Math.sin(q * Math.PI), shadow: false });
+      } else {
+        // 승천: 구불구불 위로 솟구쳐 날아간다
+        const t = (p - 0.62) / 0.38;
+        const ghosts = [];
+        for (let g = 2; g >= 1; g--) {
+          const tg = t - g * 0.1;
+          if (tg <= 0) continue;
+          const gp = upAt(tg);
+          ghosts.push({ x: gp.x, y: gp.y, s: 0.95 - g * 0.05, a: 0.28 / g, rot: -0.5 });
+        }
+        drawActorGhosts(4, ghosts, cs * 1.6, endFade);
+        const cur = upAt(t);
+        drawAnimalActor(4, cur.x, cur.y, cs * 1.66, -0.5 - Math.sin(t * Math.PI * 2.6) * 0.28, endFade * (1 - t * 0.35), { sx: 1 - t * 0.1, sy: 1 - t * 0.1 });
+      }
+    }
+
+    // 말 · 우다다 질주: 말이 흙먼지 꼬리를 남기며 줄을 가로질러 달린다 (지나간 칸이 차례로 한 동물로 통일)
+    function drawHorseGallopFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const useRow = !!fx.useRow;
+      const a0 = useRow ? cellCenter(fx.r, 0) : cellCenter(0, fx.c);
+      const b0 = useRow ? cellCenter(fx.r, SIZE - 1) : cellCenter(SIZE - 1, fx.c);
+      if (!actorMotionOn()) { drawReducedActor(6, (a0.x + b0.x) / 2, (a0.y + b0.y) / 2, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.86);
+      const span = cs * (SIZE - 1);
+      const ux = (b0.x - a0.x) / span, uy = (b0.y - a0.y) / span;
+      // p 0.05→0.74: 줄 시작 바깥(-0.9칸) → 끝 바깥(+0.9칸)까지 질주
+      const runT = Math.max(0, Math.min(1, (p - 0.05) / 0.69));
+      const distPx = span + cs * 1.9;
+      const sAt = (t) => -cs * 0.9 + distPx * t;
+      const posAt = (t) => {
+        const tt = Math.max(0, Math.min(1.08, t));
+        const gallop = Math.abs(Math.sin(tt * Math.PI * 8));
+        const hop = gallop * cs * 0.22 * Math.sin(Math.PI * Math.min(1, tt));
+        return { x: a0.x + ux * sAt(tt), y: a0.y + uy * sAt(tt) - hop, gallop };
+      };
+      // 1) 지나간 칸의 흙먼지 구름
+      for (let k = 0; k < 7; k++) {
+        const f = k / 7;
+        const qd = (runT - f * 0.78) / 0.26;
+        if (qd <= 0 || qd >= 1) continue;
+        const px = a0.x + ux * sAt(f), py = a0.y + uy * sAt(f);
+        for (let m = 0; m < 3; m++) {
+          const off = (m - 1) * cs * 0.2;
+          ctx.save();
+          ctx.globalAlpha = (1 - qd) * 0.8 * endFade;
+          ctx.fillStyle = m === 1 ? "rgba(232, 202, 158, 0.95)" : "rgba(206, 170, 120, 0.9)";
+          ctx.beginPath();
+          ctx.arc(px - uy * off - ux * qd * cs * 0.3, py + ux * off - uy * qd * cs * 0.3 + cs * 0.22, cs * (0.14 + qd * 0.12), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+      // 2) 질주 궤적(속도선 3줄)
+      for (let k = 0; k < 3; k++) {
+        const t0 = Math.max(0, runT - 0.22 - k * 0.03);
+        const p1 = posAt(t0), p2 = posAt(runT);
+        const ox = -uy * (k - 1) * cs * 0.22, oy = ux * (k - 1) * cs * 0.22 + cs * 0.12;
+        ctx.strokeStyle = `rgba(255, 232, 170, ${0.55 * (1 - k * 0.25) * endFade})`;
+        ctx.lineWidth = Math.max(1.6, cs * 0.055 - k * 1.4);
+        ctx.beginPath(); ctx.moveTo(p1.x + ox, p1.y + oy); ctx.lineTo(p2.x + ox, p2.y + oy); ctx.stroke();
+      }
+      // 3) 잔상 2겹 + 말 본체
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tg = runT - g * 0.07;
+        if (tg <= 0) continue;
+        const gp = posAt(tg);
+        ghosts.push({ x: gp.x, y: gp.y, s: 0.94 - g * 0.04, a: 0.28 / g, rot: useRow ? 0.1 : 0.16 });
+      }
+      drawActorGhosts(6, ghosts, cs * 1.34, endFade);
+      const cur = posAt(runT);
+      const lean = cur.gallop * 0.10;
+      drawAnimalActor(6, cur.x, cur.y, cs * 1.34, (useRow ? 0 : 0.18) + lean, endFade, { sx: 1 + lean * 0.6, sy: 1 - cur.gallop * 0.10 + 0.06, shadow: runT < 0.98 });
+    }
+
+    // 원숭이 · 요술 뒤섞기: 원숭이가 주변 8칸을 빙글빙글 재주넘으며 돌고 중심에 착지한다
+    function drawMonkeyOrbitFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y;
+      if (!actorMotionOn()) { drawReducedActor(8, x, y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.86);
+      const spin = p * Math.PI * 2 * 1.75;
+      const posAt = (t) => {
+        const tt = Math.max(0, Math.min(1, t));
+        const sp = tt * Math.PI * 2 * 1.75;
+        const or = tt < 0.72 ? 1 : 1 - Math.min(1, (tt - 0.72) / 0.2);
+        return { x: x + Math.cos(sp) * cs * 1.02 * or, y: y + Math.sin(sp) * cs * 0.88 * or - Math.abs(Math.sin(sp * 2)) * cs * 0.22 * or };
+      };
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tg = p - g * 0.05;
+        if (tg <= 0) continue;
+        const gp = posAt(tg);
+        ghosts.push({ x: gp.x, y: gp.y, s: 0.94 - g * 0.04, a: 0.28 / g, rot: -tg * Math.PI * 5 });
+      }
+      drawActorGhosts(8, ghosts, cs * 1.04, endFade);
+      const cur = posAt(p);
+      const landed = Math.max(0, Math.min(1, (p - 0.9) / 0.1));
+      drawAnimalActor(8, cur.x, cur.y, cs * 1.04, Math.sin(spin) * 0.35, endFade, { sx: 1 + landed * 0.12, sy: 1 - landed * 0.12 });
+      if (p > 0.72 && p < 0.9) {
+        const q = (p - 0.72) / 0.18;
+        ctx.save();
+        ctx.globalAlpha = Math.sin(q * Math.PI) * 0.9 * endFade;
+        ctx.strokeStyle = "rgba(255, 220, 100, 0.95)"; ctx.lineWidth = Math.max(2, cs * 0.07);
+        ctx.beginPath(); ctx.arc(x, y, cs * (0.3 + q * 0.9), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    // 닭 · 새벽 울음: 닭이 보드 위로 날아올라 꼬끼오! — 황금 빛줄기가 대상 칸마다 꽂힌다
+    function drawRoosterCrowFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const c0 = cellCenter(fx.r, fx.c);
+      if (!actorMotionOn()) { drawReducedActor(9, c0.x, c0.y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.88);
+      // p 0→0.34: 퍼덕이며 위로 날아오름, 0.34→0.62 꼬끼오(빛줄기), 0.62→1 내려앉기
+      const rise = Math.min(1, p / 0.34);
+      const fall = p > 0.62 ? Math.min(1, (p - 0.62) / 0.38) : 0;
+      const hover = 0.5 + 0.5 * Math.sin(p * 34);
+      const targetY = Math.max(cs * 0.9, c0.y - cs * 1.5);
+      const rx = c0.x + Math.sin(p * Math.PI * 2.2) * cs * 0.55 * rise;
+      const ry = c0.y + (targetY - c0.y) * easeOutCubic(rise) + fall * (c0.y - targetY) - hover * cs * 0.10 * rise * (1 - fall);
+      // 빛줄기: p 0.34→0.62 각 대상 칸으로
+      const pts = fx.pts || [];
+      for (let i = 0; i < pts.length && i < 32; i++) {
+        const pt = pts[i];
+        const q = Math.max(0, Math.min(1, (p - 0.34 - (i % 5) * 0.02) / 0.16));
+        if (q <= 0 || q >= 1) continue;
+        const k = Math.sin(q * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = k * 0.9 * endFade;
+        ctx.strokeStyle = "rgba(255, 224, 120, 0.95)";
+        ctx.lineWidth = Math.max(1.6, cs * 0.05) * (1 - q * 0.5);
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(pt.x, pt.y); ctx.stroke();
+        ctx.restore();
+        actorStar(pt.x, pt.y, cs * 0.24 * (0.5 + k * 0.7), "rgba(255, 244, 190, " + (k * endFade) + ")");
+      }
+      // 약화되는 얼음 칸에는 하늘색 링
+      const wpts = fx.weakPts || [];
+      for (let i = 0; i < wpts.length; i++) {
+        const q = Math.max(0, Math.min(1, (p - 0.44 - i * 0.02) / 0.16));
+        if (q <= 0 || q >= 1) continue;
+        const k = Math.sin(q * Math.PI);
+        ctx.save();
+        ctx.globalAlpha = k * endFade;
+        ctx.strokeStyle = "rgba(150, 226, 255, 0.95)"; ctx.lineWidth = Math.max(1.6, cs * 0.055);
+        ctx.beginPath(); ctx.arc(wpts[i].x, wpts[i].y, cs * (0.2 + q * 0.45), 0, Math.PI * 2); ctx.stroke();
+        ctx.restore();
+      }
+      // 닭 본체: 퍼덕임(날개짓)
+      const flap = Math.sin(p * Math.PI * 26);
+      const rot = flap * 0.16 - (1 - rise) * 0.2 + fall * 0.1;
+      const ghosts = [];
+      for (let g = 2; g >= 1; g--) {
+        const tg = p - g * 0.045;
+        if (tg <= 0) continue;
+        const rr = Math.min(1, tg / 0.34);
+        ghosts.push({ x: c0.x + Math.sin(tg * Math.PI * 2.2) * cs * 0.55 * rr, y: c0.y + (targetY - c0.y) * easeOutCubic(rr), s: 0.94 - g * 0.04, a: 0.26 / g });
+      }
+      drawActorGhosts(9, ghosts, cs * 1.3, endFade);
+      drawAnimalActor(9, rx, ry, cs * 1.3, rot, endFade, { sx: 1 - flap * 0.04, sy: 1 + flap * 0.06 });
+    }
+
+    // 개 · 보물 파기: 개가 신나게 폴짝폴짝 달려와 앞발로 흙을 파낸다 (보물 카드와 함께)
+    function drawDogDigFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const c0 = cellCenter(fx.r, fx.c);
+      if (!actorMotionOn()) { drawReducedActor(10, c0.x, c0.y, p, cs); return; }
+      const W = boardSizePx;
+      const endFade = actorFadeOut(p, 0.88);
+      // p 0.02→0.50: 왼쪽 바깥 → 오른쪽까지 두 번 폴짝, 0.50→0.84 흙 파기, 0.84→1 꼬리 흔들며 앉기
+      const runT = Math.max(0, Math.min(1, (p - 0.02) / 0.48));
+      const digT = Math.max(0, Math.min(1, (p - 0.50) / 0.34));
+      const stopX = Math.min(W - cs * 0.75, c0.x + cs * 1.8);
+      const stopY = c0.y + cs * 0.35;
+      const x0 = -cs * 0.7;
+      const runE = runT < 0.5 ? 2 * runT * runT : 1 - Math.pow(-2 * runT + 2, 2) / 2;
+      const hopArc = Math.abs(Math.sin(runT * Math.PI * 2)) * cs * 0.42;
+      let px, py, rot = 0, sx = 1, sy = 1;
+      if (runT < 1) {
+        px = x0 + (stopX - x0) * runE;
+        py = c0.y + (stopY - c0.y) * runE - hopArc;
+        rot = 0.10 + Math.sin(runT * Math.PI * 4) * 0.10;
+        const air = Math.abs(Math.sin(runT * Math.PI * 2));
+        sy = 1 + air * 0.10; sx = 1 - air * 0.05;
+        for (let k = 0; k < 3; k++) {
+          const qd = (runT * 4 + k * 0.37) % 1;
+          actorPuff(px - cs * (0.25 + qd * 0.5), c0.y + (stopY - c0.y) * runE + cs * 0.28, qd, cs, "rgba(232, 202, 158,", 2, 0.34);
+        }
+      } else if (digT < 1) {
+        const paw = Math.sin(digT * Math.PI * 10);
+        px = stopX + paw * cs * 0.10;
+        py = stopY + Math.abs(paw) * cs * 0.02;
+        rot = 0.20 + paw * 0.14;
+        sy = 1 - Math.abs(paw) * 0.06; sx = 1 + Math.abs(paw) * 0.05;
+        for (let k = 0; k < 6; k++) {
+          const qd = (digT * 2.4 + k * 0.23) % 1;
+          const ang = -Math.PI * 0.85 - k * 0.32;
+          const d = cs * (0.3 + qd * 0.9);
+          ctx.fillStyle = `rgba(150, 98, 44, ${0.9 * (1 - qd)})`;
+          ctx.beginPath(); ctx.arc(stopX - cs * 0.3 + Math.cos(ang) * d, stopY + cs * 0.35 + Math.sin(ang) * d + qd * qd * cs * 0.5, cs * 0.075 * (1 - qd * 0.5), 0, Math.PI * 2); ctx.fill();
+        }
+      } else {
+        const q = Math.max(0, Math.min(1, (p - 0.84) / 0.16));
+        px = stopX; py = stopY;
+        rot = 0.08 + Math.sin(p * Math.PI * 30) * 0.10;
+        sy = 1 + Math.sin(q * Math.PI) * 0.10; sx = 1 + Math.sin(q * Math.PI) * 0.06;
+      }
+      if (runT > 0 && runT < 1) {
+        const ghosts = [];
+        for (let g = 2; g >= 1; g--) {
+          const tg = runT - g * 0.08;
+          if (tg <= 0) continue;
+          const re = tg < 0.5 ? 2 * tg * tg : 1 - Math.pow(-2 * tg + 2, 2) / 2;
+          ghosts.push({ x: x0 + (stopX - x0) * re, y: c0.y + (stopY - c0.y) * re - Math.abs(Math.sin(tg * Math.PI * 2)) * cs * 0.42, s: 0.94 - g * 0.04, a: 0.26 / g, rot: 0.1 });
+        }
+        drawActorGhosts(10, ghosts, cs * 1.18, endFade);
+      }
+      drawAnimalActor(10, px, py, cs * 1.18, rot, endFade, { sx, sy });
+      if (digT > 0.3) {
+        const sg = Math.max(0, Math.sin(Math.min(1, (digT - 0.3) / 0.7) * Math.PI));
+        for (let k = 0; k < 4; k++) {
+          const an = k * 1.57 + p * 5;
+          actorStar(stopX - cs * 0.3 + Math.cos(an) * cs * 0.55, stopY + cs * 0.15 + Math.sin(an) * cs * 0.45, cs * 0.12 * sg, "rgba(255, 244, 180, " + (0.9 * sg * endFade) + ")");
+        }
+      }
+    }
+
+    // 돼지 · 황금 복돼지: 복돼지가 하늘에서 쿵! 떨어져 동심원 먼지 충격파를 터뜨리고 한 번 더 통통
+    function drawPigDropFx(fx, p, fade, cs) {
+      ctx.globalAlpha = 1;
+      const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y;
+      if (!actorMotionOn()) { drawReducedActor(11, x, y, p, cs); return; }
+      const endFade = actorFadeOut(p, 0.86);
+      const LAND = 0.36;
+      if (p < LAND) {
+        // 낙하: 위에서 가속하며 떨어진다
+        const t = p / LAND;
+        const py = -cs * 1.2 + (y + cs * 1.2) * t * t;
+        const ghosts = [];
+        for (let g = 2; g >= 1; g--) {
+          const tg = t - g * 0.10;
+          if (tg <= 0) continue;
+          ghosts.push({ x: x, y: -cs * 1.2 + (y + cs * 1.2) * tg * tg, s: 0.9 - g * 0.06, a: 0.26 / g });
+        }
+        drawActorGhosts(11, ghosts, cs * 1.5, endFade);
+        drawAnimalActor(11, x, py, cs * 1.5, Math.sin(t * 6) * 0.12, endFade, { sy: 1 + t * 0.12, sx: 1 - t * 0.06, shadow: t > 0.7 });
+      } else {
+        // 착지: 납작하게 쿵 → 통통 한 번 → 정착
+        const q = (p - LAND) / (1 - LAND);
+        const squish = Math.max(0, 1 - q / 0.16);
+        const bounce = q > 0.16 && q < 0.5 ? Math.sin(((q - 0.16) / 0.34) * Math.PI) : 0;
+        const py = y - bounce * cs * 0.42;
+        const sxs = 1 + squish * 0.24 - bounce * 0.06;
+        const sys = 1 - squish * 0.22 + bounce * 0.10 + (bounce > 0 ? Math.abs(Math.sin(q * Math.PI * 12)) * 0.04 : 0);
+        drawAnimalActor(11, x, py, cs * 1.5, Math.sin(q * 20) * 0.03 * squish, endFade, { sx: sxs, sy: sys });
+        // 동심원 먼지 충격파 3겹
+        for (let k = 0; k < 3; k++) {
+          const rq = (p - LAND - k * 0.05) / 0.42;
+          if (rq <= 0 || rq >= 1) continue;
+          const e = easeOutCubic(rq);
+          ctx.save();
+          ctx.globalAlpha = (1 - rq) * 0.75 * endFade;
+          ctx.strokeStyle = k % 2 ? "rgba(232, 202, 158, 0.95)" : "rgba(255, 236, 190, 0.95)";
+          ctx.lineWidth = Math.max(2, cs * 0.11 * (1 - rq * 0.6));
+          ctx.beginPath(); ctx.ellipse(x, y + cs * 0.30, cs * (0.4 + e * 2.4), cs * (0.16 + e * 0.95), 0, 0, Math.PI * 2); ctx.stroke();
+          ctx.restore();
+        }
+        // 착지 먼지 퍼프 6방향
+        const rq = (p - LAND) / 0.34;
+        if (rq > 0 && rq < 1) {
+          for (let k = 0; k < 6; k++) {
+            const ang = k * (Math.PI / 3) + 0.3;
+            const d = cs * (0.45 + easeOutCubic(rq) * 1.3);
+            actorPuff(x + Math.cos(ang) * d, y + cs * 0.30 + Math.sin(ang) * d * 0.34, rq, cs, "rgba(232, 206, 164,", 2, 0.30);
+          }
+        }
+      }
+    }
+
     // ===== v8.5: 12지신 시그니처 스킬 이펙트 (단순 빛줄기 → 동물 콘셉트 파티클·궤적) =====
     function drawSkillFx(now) {
       if (!skillFx.length) return;
+      if (fxLayerPaused()) return; // v9.1: 광고(ad-showing)·모달(modal-open)·백그라운드 중에는 스킬 연출 레이어를 그리지 않는다(일시정지)
       const cs = cellPx();
       for (let i = skillFx.length - 1; i >= 0; i--) {
         const fx = skillFx[i];
@@ -6128,6 +6788,7 @@
               }
             }
           }
+          drawOxChargeFx(fx, p, fade, cs); // v9.1: 황소가 줄을 들이받으며 돌진
         } else if (fx.kind === "claw" && fx.lines) {
 
           // 호랑이 · 발톱 할퀴기: 세 갈래로 찢긴 붉은 발톱 자국 + 불티 + 핏방울
@@ -6174,6 +6835,7 @@
               }
             }
           });
+          drawTigerPounceFx(fx, p, fade, cs); // v9.1: 호랑이 도약·발톱 섬광·착지
         } else if (fx.kind === "cross") {
           // 토끼 · 깡충 십자: 은은한 달빛 물결 + 떠오르는 초승달 + 흩날리는 꽃잎
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -6218,6 +6880,7 @@
             ctx.beginPath(); ctx.ellipse(0, 0, cs0 * 0.15, cs0 * 0.075, 0, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
+          drawRabbitHopFx(fx, p, fade, cs); // v9.1: 토끼 깡충깡충 십자
         } else if (fx.kind === "dragon") {
           // 용 · 여의주 낙하: 하늘에서 내리꽂히는 화염 기둥 + 소용돌이 불꽃 회오리
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -6272,6 +6935,7 @@
               ctx.beginPath(); ctx.arc(x + Math.cos(ang) * d, y + Math.sin(ang) * d * 0.8, Math.max(1.8, cs0 * 0.06), 0, Math.PI * 2); ctx.fill();
             }
           }
+          drawDragonDiveFx(fx, p, fade, cs); // v9.1: 용 S자 하강·여의주·승천
         } else if (fx.kind === "snake" && fx.pts && fx.pts.length) {
           // 뱀 · 휘감기: 푸른 독안개가 줄을 휘감고 비늘 몸통이 스르륵 지나간다
           const a = fx.pts[0], b = fx.pts[fx.pts.length - 1];
@@ -6316,22 +6980,29 @@
           }
           const head = bodyPts[bodyPts.length - 1], prev2 = bodyPts[Math.max(0, bodyPts.length - 3)];
           const hAng = Math.atan2(head.y - prev2.y, head.x - prev2.x);
-          ctx.save();
-          ctx.translate(head.x, head.y); ctx.rotate(hAng);
-          ctx.fillStyle = "rgba(74, 150, 86, 0.95)";
-          ctx.beginPath(); ctx.ellipse(cs * 0.1, 0, cs * 0.26, cs * 0.17, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#ffe14d";
-          ctx.beginPath(); ctx.arc(cs * 0.2, -cs * 0.07, cs * 0.05, 0, Math.PI * 2); ctx.arc(cs * 0.2, cs * 0.07, cs * 0.05, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#1a1206";
-          ctx.beginPath(); ctx.arc(cs * 0.22, -cs * 0.07, cs * 0.022, 0, Math.PI * 2); ctx.arc(cs * 0.22, cs * 0.07, cs * 0.022, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = "rgba(232, 84, 96, 0.95)";
-          ctx.lineWidth = 1.8;
-          const tongue = cs * (0.18 + 0.1 * Math.sin(p * 20));
-          ctx.beginPath(); ctx.moveTo(cs * 0.32, 0); ctx.lineTo(cs * 0.32 + tongue, 0);
-          ctx.moveTo(cs * 0.32 + tongue * 0.7, 0); ctx.lineTo(cs * 0.32 + tongue, -cs * 0.07);
-          ctx.moveTo(cs * 0.32 + tongue * 0.7, 0); ctx.lineTo(cs * 0.32 + tongue, cs * 0.07);
-          ctx.stroke();
-          ctx.restore();
+          // v9.1: 절차적 머리 대신 뱀 스프라이트(z5.png)가 S자 몸통 끝에서 앞장서고, 몸통을 따라 잔상이 남는다
+          if (actorMotionOn()) {
+            const sFade = actorFadeOut(p, 0.86);
+            for (let g2 = 3; g2 >= 1; g2--) {
+              const bp = bodyPts[Math.max(0, bodyPts.length - 1 - g2 * 2)];
+              if (!bp) continue;
+              drawAnimalActor(5, bp.x, bp.y, cs * (0.94 - g2 * 0.04), hAng * 0.4, (0.30 / g2) * sFade, { shadow: false });
+            }
+            const hbob = 1 + 0.06 * Math.sin(p * 30);
+            drawAnimalActor(5, head.x, head.y, cs * 1.02 * hbob, hAng * 0.45, sFade);
+            // 날름거리는 혀
+            ctx.save();
+            ctx.globalAlpha = sFade;
+            ctx.translate(head.x, head.y); ctx.rotate(hAng);
+            ctx.strokeStyle = "rgba(232, 84, 96, 0.95)";
+            ctx.lineWidth = Math.max(1.8, cs * 0.035);
+            const tongue = cs * (0.42 + 0.1 * Math.sin(p * 20));
+            ctx.beginPath(); ctx.moveTo(cs * 0.30, 0); ctx.lineTo(cs * 0.30 + tongue, 0);
+            ctx.moveTo(cs * 0.30 + tongue * 0.7, 0); ctx.lineTo(cs * 0.30 + tongue, -cs * 0.07);
+            ctx.moveTo(cs * 0.30 + tongue * 0.7, 0); ctx.lineTo(cs * 0.30 + tongue, cs * 0.07);
+            ctx.stroke();
+            ctx.restore();
+          }
           for (let k = 0; k < 6; k++) {
             const t = (k + 0.5) / 6;
             const bx = a.x + dx * t + Math.sin(k * 2 + p * 5) * cs * 0.3;
@@ -6385,6 +7056,7 @@
             ctx.fillStyle = `rgba(255, 240, 206, ${0.7 * (1 - st * 0.6)})`;
             ctx.beginPath(); ctx.arc(pt.x + cs * 0.18, pt.y + cs * 0.2, cs * 0.12 * st, 0, Math.PI * 2); ctx.arc(pt.x - cs * 0.16, pt.y + cs * 0.24, cs * 0.095 * st, 0, Math.PI * 2); ctx.fill();
           }
+          drawHorseGallopFx(fx, p, fade, cs); // v9.1: 말 질주
         } else if (fx.kind === "sheep") {
           // v8.8: 양 · 폭신 점프 — 포물선 점프 궤적·구름 발판·통통통 5회·퐁! 퍼프·피버 황금 배지 (drawSheepFx)
           ctx.globalAlpha = 1;
@@ -6393,6 +7065,7 @@
           // v8.8: 원숭이 · 요술 뒤섞기 — 주변 8칸 금빛 하이라이트 + 회전 스와프 + 3매치 반짝임 (drawMonkeyFx)
           ctx.globalAlpha = 1;
           drawMonkeyFx(fx, p, fade, cs);
+          drawMonkeyOrbitFx(fx, p, fade, cs); // v9.1: 원숭이 링 회전
         } else if (fx.kind === "rooster") {
           // 닭 · 새벽 울음: 떠오르는 붉은 해 + 부챗살 섬광 + 흩날리는 깃털
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -6435,6 +7108,7 @@
             ctx.beginPath(); ctx.moveTo(-cs0 * 0.3, 0); ctx.lineTo(cs0 * 0.32, 0); ctx.stroke();
             ctx.restore();
           }
+          drawRoosterCrowFx(fx, p, fade, cs); // v9.1: 닭 상승·꼬끼오 빛줄기
         } else if (fx.kind === "dog") {
           // 개 · 보물 파기: 황금 방패 파동 3겹 + 발자국 5개 + 금가루
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -6480,6 +7154,7 @@
             ctx.fillStyle = "rgba(255, 236, 150, 0.9)";
             ctx.beginPath(); ctx.arc(x + Math.cos(a2) * d, y + Math.sin(a2) * d * 0.85, Math.max(1.5, cs0 * 0.045), 0, Math.PI * 2); ctx.fill();
           }
+          drawDogDigFx(fx, p, fade, cs); // v9.1: 개 달려와 보물 파기
         } else if (fx.kind === "treasure") {
           // v8.8: 개 · 보물 파기 — 찾은 보물 아이콘+이름 배지를 보드 중앙 위쪽에 크게 공개
           ctx.globalAlpha = 1;
@@ -6537,6 +7212,7 @@
             ctx.fillStyle = `rgba(255, 246, 190, ${0.95 * tw})`;
             ctx.beginPath(); ctx.arc(x + Math.cos(a2) * d, y + Math.sin(a2) * d * 0.9, Math.max(1.6, cs0 * 0.055 * tw), 0, Math.PI * 2); ctx.fill();
           }
+          drawPigDropFx(fx, p, fade, cs); // v9.1: 복돼지 낙하·착지 충격파
         } else if (fx.kind === "bonus") {
           // v8.2: 피버 보너스 스킬 타일 깜짝 소환 — 짧은 금빛 스파크
           const c0 = cellCenter(fx.r, fx.c), x = c0.x, y = c0.y, cs0 = c0.cs;
@@ -6738,7 +7414,7 @@
       for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (grid[r][c] && top.indexOf(grid[r][c].type) >= 0) targets.push({ r, c });
       meta.bestTypes = top.slice(); meta.bestCounts = top.map(t => counts[t]); meta.bestCount = targets.length;
       meta.iceWeak = weak.map(p => ({ r: p.r, c: p.c, ice: grid[p.r][p.c].ice })); meta.iceBefore = countRemainingIce();
-      pushSkillFx({ kind: "rooster", dur: 700, r: ar, c: ac });
+      pushSkillFx({ kind: "rooster", dur: 700, r: ar, c: ac, pts: targets.map(p => cellCenter(p.r, p.c)), weakPts: weak.map(p => cellCenter(p.r, p.c)) });
       spawnFloat(ar, ac, "꼬끼오!", true, "#c0261c");
       await swait(260);
       for (const p of weak) { const t = grid[p.r][p.c]; if (t && t.ice > 0) { t.ice--; addIceBroken(1); t.scale = 1.22; } }
@@ -6876,10 +7552,10 @@
             for (let r = 0; r < SIZE; r++) { pushC(r, ac); pushC(r, c2); }
             meta.rows = [ar, r2]; meta.cols = [ac, c2];
             lastFusion.targets = snap(targets);
-            pushSkillFx({ kind: "cross", dur: 600, r: ar, c: ac });
-            pushSkillFx({ kind: "cross", dur: 600, r: r2, c: c2 });
+            pushSkillFx({ kind: "cross", dur: 680, r: ar, c: ac });
+            pushSkillFx({ kind: "cross", dur: 680, r: r2, c: c2 });
             spawnFloat(ar, ac, "쌍십자!", true, "#d9468a");
-            await swait(240);
+            await swait(620);
             addBase(); for (const p of targets) addHit(p.r, p.c);
             await resolveHits(hits, [], chain);
           } else if (T === 4) {
@@ -7856,7 +8532,7 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 직접 등장해 시그니처 이펙트를 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
       "닫기", null,
       "플레이", () => { ensureAudio(); openStagePicker(); }
     );
@@ -7947,18 +8623,18 @@
     const PREVIEW_BOARD = 288;
     // v8.8: 미리보기 캡션 단계별 문구 — ① 컷인 등장 → ② 핵심 효과 한 줄 요약 → ③ 완료
     const PV_EFFECT_SUMMARY = [
-      "얼음·방해칸 우선! 6칸을 순서대로 갉아먹어요!",
-      "한 줄을 1~2칸 밀어 매치가 나게 만들어요!",
-      "대각선 3줄을 짝짝짝! 한 번에 할퀴어 지워요!",
-      "가로 1줄 + 세로 1줄, 십자 전체를 터뜨려요!",
-      "하늘에서 내려와 3×3 9칸을 강하게 폭파해요!",
-      "가로·세로·대각선 중 1줄 전체를 지워요!",
-      "한 줄을 질주! 지나간 칸을 한 동물로 통일해요!",
-      "폴짝폴짝 5번 뛰며 8칸 삭제 + 피버 +45!",
-      "주변 8칸 위치를 뒤섞어 3매치를 만들어요!",
-      "가장 많은 동물 1종 전체 삭제 + 얼음 약화!",
-      "보물 2개를 파서 가로·세로·회오리를 동시 발동!",
-      "남은 이동 +2! 주변 십자 5칸을 황금 2배로 폭발!"
+      "쥐가 지그재그로 달려가 얼음·방해칸 우선! 6칸을 순서대로 갉아먹어요!",
+      "황소가 한 줄을 들이받아 1~2칸 밀고, 매치가 나게 만들어요!",
+      "호랑이가 대각선을 뛰어내려 세 줄을 짝짝짝! 할퀴어 지워요!",
+      "토끼가 십자 줄을 깡충깡충! 가로 1줄 + 세로 1줄을 터뜨려요!",
+      "용이 여의주를 물고 내려와 3×3 9칸을 강하게 폭파해요!",
+      "뱀이 S자로 휘감고 지나가며 1줄 전체를 지워요!",
+      "말이 먼지 꼬리를 남기며 질주! 지나간 칸을 한 동물로 통일해요!",
+      "양이 구름을 밟고 폴짝폴짝! 8칸 삭제 + 피버 +45!",
+      "원숭이가 주변 8칸을 빙글빙글 돌며 뒤섞어 3매치를 만들어요!",
+      "닭이 날아올라 꼬끼오! 빛줄기가 뻗어 가장 많은 동물 1종 삭제 + 얼음 약화!",
+      "개가 신나게 달려와 보물을 파내요! 가로·세로·회오리 중 2개 동시 발동!",
+      "복돼지가 쿵 떨어져 충격파! 남은 이동 +2, 주변 십자 5칸을 황금 2배로 폭발!"
     ];
     const PV_NIBBLE_TARGETS = [[1, 1], [1, 3], [2, 5], [5, 2], [6, 4], [5, 6]];
     const PV_SHEEP_TARGETS = [[0, 1], [1, 5], [2, 2], [3, 6], [4, 0], [5, 4], [6, 7], [7, 2]];
@@ -8012,7 +8688,7 @@
         // v8.8: 6칸 중 2칸([1,1]·[5,2])을 얼음칸으로 표시 → '얼음 우선 갉아먹기'까지 보여준다
         list.push({ kind: "nibble", dur: nibbleFxDur(PV_NIBBLE_TARGETS.length), from: cC(3, 3), pts: PV_NIBBLE_TARGETS.map(([r, c]) => cC(r, c)), ice: [1, 0, 0, 1, 0, 0] });
       } else if (type === 1) {
-        list.push({ kind: "shift", dur: 580, axis: "row", idx: 3, dir: 1, amt: 1 });
+        list.push({ kind: "shift", dur: 600, axis: "row", idx: 3, dir: 1, amt: 1 });
       } else if (type === 2) {
         const d0 = -1; // (3, 4) 기준 대각선
         const lines = [d0 - 1, d0, d0 + 1].map(d => {
@@ -8020,29 +8696,31 @@
           const a = cC(r0, c0), b = cC(r1, c1);
           return { x1: a.x, y1: a.y, x2: b.x, y2: b.y };
         });
-        list.push({ kind: "claw", dur: 620, lines });
+        list.push({ kind: "claw", dur: 680, lines });
       } else if (type === 3) {
-        list.push({ kind: "cross", dur: 540, r: 3, c: 3 });
+        list.push({ kind: "cross", dur: RABBIT_FX_MS, r: 3, c: 3 });
       } else if (type === 4) {
-        list.push({ kind: "dragon", dur: 700, r: 3, c: 4 });
+        list.push({ kind: "dragon", dur: 720, r: 3, c: 4 });
       } else if (type === 5) {
         const pts = [];
         for (let c = 0; c < SIZE; c++) pts.push(cC(3, c));
-        list.push({ kind: "snake", dur: 620, pts });
+        list.push({ kind: "snake", dur: 640, pts });
       } else if (type === 6) {
-        list.push({ kind: "horse", dur: 600, useRow: true, r: 3, c: 3 });
+        list.push({ kind: "horse", dur: 640, useRow: true, r: 3, c: 3 });
       } else if (type === 7) {
         list.push({ kind: "sheep", dur: sheepFxDur(PV_SHEEP_TARGETS.length), from: cC(3, 4), pts: PV_SHEEP_TARGETS.map(([r, c]) => cC(r, c)), badge: "피버 +45!" });
       } else if (type === 8) {
         list.push({ kind: "monkey", dur: MONKEY_PV_MS, r: 3, c: 4 });
       } else if (type === 9) {
-        list.push({ kind: "rooster", dur: 640, r: 4, c: 4 });
+        const pts = [];
+        for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if ((r + c) % 3 === 0) pts.push(cC(r, c));
+        list.push({ kind: "rooster", dur: 660, r: 4, c: 4, pts });
       } else if (type === 10) {
         // v8.8: 보물 공개 배지(가로 한 줄 + 세로 한 줄)를 먼저 띄우고 → 보물 파기 이펙트
         list.push({ kind: "treasure", dur: TREASURE_MS, picks: PV_DOG_PICKS.slice(), r: 3, c: 4 });
         list.push({ kind: "dog", dur: DOG_FX_MS, r: 3, c: 4 });
       } else if (type === 11) {
-        list.push({ kind: "pig", dur: 640, r: 3, c: 4 });
+        list.push({ kind: "pig", dur: 660, r: 3, c: 4 });
       }
       return list;
     }
@@ -8070,12 +8748,36 @@
       if (type === 0) {
         const fx = fxList.find(f => f.kind === "nibble");
         if (fx) PV_NIBBLE_TARGETS.forEach(([r, c], k) => map.set(r + "," + c, fx.dur * nibbleArriveP(k, PV_NIBBLE_TARGETS.length)));
+      } else if (type === 2) {
+        const fx = fxList.find(f => f.kind === "claw");
+        if (fx) for (const key of pvReactionFor(type)) map.set(key, fx.dur * 0.38);
+      } else if (type === 3) {
+        // v9.1: 토끼가 밟고 지나가는 칸부터 차례로 터진다
+        const fx = fxList.find(f => f.kind === "cross");
+        if (fx) for (const key of pvReactionFor(type)) { const rc = key.split(","); map.set(key, fx.dur * Math.min(1, rabbitCellP(Number(rc[0]), Number(rc[1]), 3, 3))); }
+      } else if (type === 4) {
+        const fx = fxList.find(f => f.kind === "dragon");
+        if (fx) for (const key of pvReactionFor(type)) map.set(key, fx.dur * 0.46);
+      } else if (type === 5) {
+        const fx = fxList.find(f => f.kind === "snake");
+        if (fx) for (const key of pvReactionFor(type)) map.set(key, fx.dur * 0.58);
+      } else if (type === 6) {
+        // v9.1: 말이 달려 지나가는 칸부터 차례로 통일·반응
+        const fx = fxList.find(f => f.kind === "horse");
+        if (fx) for (const key of pvReactionFor(type)) { const cc = Number(key.split(",")[1]); map.set(key, fx.dur * (0.06 + 0.66 * ((cc + 0.5) / SIZE))); }
       } else if (type === 7) {
         const fx = fxList.find(f => f.kind === "sheep");
         if (fx) PV_SHEEP_TARGETS.forEach(([r, c], j) => map.set(r + "," + c, fx.dur * sheepPopP(j, PV_SHEEP_TARGETS.length)));
+      } else if (type === 9) {
+        // v9.1: 닭의 꼬끼오 빛줄기가 꽂히는 순간 대상 칸이 터진다
+        const fx = fxList.find(f => f.kind === "rooster");
+        if (fx) for (const key of pvReactionFor(type)) { const rc = key.split(",").map(Number); map.set(key, fx.dur * (0.40 + ((rc[0] + rc[1]) % 5) * 0.03)); }
       } else if (type === 10) {
         const fx = fxList.find(f => f.kind === "treasure");
         if (fx) pvDogCells().forEach(([r, c]) => map.set(r + "," + c, fx.dur * 0.88));
+      } else if (type === 11) {
+        const fx = fxList.find(f => f.kind === "pig");
+        if (fx) for (const key of pvReactionFor(type)) map.set(key, fx.dur * 0.35);
       } else if (type !== 8) {
         for (const key of pvReactionFor(type)) map.set(key, def);
       }
@@ -8904,6 +9606,21 @@
         };
       },
       hitCell: (clientX, clientY) => cellFromPoint({ clientX, clientY }),
+      // ===== v9.1 검증용 훅: 보드 동물 액팅 정보·포즈 고정 =====
+      v91: () => ({
+        version: GAME_VERSION, cutinMs: CUTIN_MS, fusionCutinMs: FUSION_CUTIN_MS, rabbitFxMs: RABBIT_FX_MS, crossHitMs: crossHitMs(),
+        reducedMotion: prefersReducedMotion(), fxPaused: fxLayerPaused(),
+        fx: skillFx.map(f => ({ kind: f.kind, durMs: Math.round(f.dur / Math.max(0.001, skillTimingMult)), p: Number(Math.max(0, Math.min(1, ((fxDebugNow != null ? fxDebugNow : fxNow()) - f.t0) / f.dur)).toFixed(3)), pts: f.pts ? f.pts.length : 0, ice: f.ice ? f.ice.length : 0, picks: f.picks ? f.picks.slice() : null })),
+        actorApi: [typeof drawAnimalActor, typeof drawOxChargeFx, typeof drawTigerPounceFx, typeof drawRabbitHopFx, typeof drawDragonDiveFx, typeof drawHorseGallopFx, typeof drawMonkeyOrbitFx, typeof drawRoosterCrowFx, typeof drawDogDigFx, typeof drawPigDropFx, typeof drawNibbleFx, typeof drawSheepFx].every(t => t === "function")
+      }),
+      poseSkillFx: (frac = 0.5) => {
+        if (!skillFx.length) return null;
+        let f0 = skillFx[0];
+        for (const f of skillFx) if (f.t0 < f0.t0) f0 = f;
+        debugFreeze = true;
+        fxDebugNow = f0.t0 + f0.dur * Math.max(0, Math.min(1, Number(frac) || 0));
+        return { frac: Number(frac), kinds: skillFx.map(f => f.kind) };
+      },
       resetHintTimer: () => { lastActivityAt = performance.now() - 9001; hintAuto = false; return Math.round(performance.now() - lastActivityAt); },
       forceShuffleTest: () => { shuffleBoardCells(); return true; },
       poseBurst: (text = "3연타!", sub = "") => { spawnComboBurst(text, sub); return true; },
