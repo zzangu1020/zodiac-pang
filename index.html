@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v9.2" />
+  <meta name="game-version" content="v9.3" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1787,6 +1787,116 @@
     .play-screen .dock-btn { padding: 5px 2px 6px; }
     .play-screen .dock-btn span.ico { width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; font-size: 0; line-height: 0; }
     .play-screen .dock-btn span.ico svg { width: 22px; height: 22px; display: block; overflow: visible; }
+
+    /* =========================================================
+       v9.3: 손맛·타격감·시인성 폴리시 — 콤보 오라·보드 마이크로 셰이크·클리어 컨페티·미리보기 탭 피드백
+       ========================================================= */
+    /* 1) 3연쇄 이상 금빛·호박빛 한지 발광 오라 — 켜질 때/꺼질 때 모두 부드럽게 */
+    .combo-aura {
+      position: absolute;
+      inset: -3px;
+      border-radius: 26px;
+      pointer-events: none;
+      z-index: 4;
+      opacity: 0;
+      transform: scale(0.985);
+      transition: opacity 0.55s ease, transform 0.55s ease;
+      border: 2px solid rgba(255, 205, 92, 0.85);
+      box-shadow:
+        0 0 0 1px rgba(255, 236, 170, 0.55),
+        0 0 14px 2px rgba(255, 178, 48, 0.50),
+        0 0 34px 10px rgba(255, 140, 30, 0.28),
+        inset 0 0 18px 2px rgba(255, 196, 70, 0.34);
+      background: radial-gradient(120% 120% at 50% 0%, rgba(255, 226, 140, 0.12), rgba(255, 170, 40, 0.03) 55%, rgba(255, 170, 40, 0) 80%);
+    }
+    .combo-aura::before {
+      content: "";
+      position: absolute;
+      inset: 5px;
+      border-radius: 20px;
+      border: 1.5px dashed rgba(255, 228, 150, 0.55);
+    }
+    .board-tray.combo-aura-on .combo-aura {
+      opacity: 1;
+      transform: scale(1);
+      animation: comboAuraBreath 1.15s ease-in-out infinite alternate;
+    }
+    .board-tray.combo-aura-warm .combo-aura {
+      border-color: rgba(255, 198, 78, 0.95);
+      box-shadow:
+        0 0 0 1px rgba(255, 240, 190, 0.60),
+        0 0 18px 4px rgba(255, 170, 40, 0.62),
+        0 0 42px 14px rgba(255, 120, 20, 0.34),
+        inset 0 0 22px 4px rgba(255, 190, 60, 0.42);
+    }
+    .board-tray.combo-aura-hot .combo-aura {
+      border-color: rgba(255, 210, 96, 1);
+      box-shadow:
+        0 0 0 1px rgba(255, 246, 200, 0.70),
+        0 0 22px 6px rgba(255, 176, 44, 0.72),
+        0 0 52px 18px rgba(255, 110, 18, 0.42),
+        inset 0 0 26px 5px rgba(255, 196, 70, 0.50);
+    }
+    @keyframes comboAuraBreath {
+      from { opacity: 0.80; }
+      to { opacity: 1; }
+    }
+    /* 광고·모달·일시정지 중에는 오라 호흡 정지 (자동 일시정지) */
+    .board-tray.aura-paused .combo-aura,
+    body.modal-open .combo-aura,
+    body.ad-showing .combo-aura { animation-play-state: paused; }
+
+    /* 2) 4연쇄 이상·대량 매치·스킬 발동 — 짧고 묵직한 보드 마이크로 셰이크 (1~3px · 160ms) */
+    .board-tray.combo-shake { animation: boardMicroShake 0.16s cubic-bezier(0.36, 0.07, 0.19, 0.97); }
+    @keyframes boardMicroShake {
+      0% { transform: translate(0, 0); }
+      22% { transform: translate(calc(var(--zp-bshk, 2px) * -1), calc(var(--zp-bshk, 2px) * 0.42)); }
+      48% { transform: translate(var(--zp-bshk, 2px), calc(var(--zp-bshk, 2px) * -0.36)); }
+      74% { transform: translate(calc(var(--zp-bshk, 2px) * -0.45), calc(var(--zp-bshk, 2px) * 0.18)); }
+      100% { transform: translate(0, 0); }
+    }
+
+    /* 3) 스테이지 클리어 컨페티 캔버스 (한지 벚꽃잎 + 금박 조각, 모달 위 레이어) */
+    .confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+      display: none;
+    }
+    .confetti-canvas.show { display: block; }
+
+    /* 4) 스킬 도감 ▶ 미리보기 버튼 탭 피드백 + 미리보기 등장 */
+    .sk-preview-btn {
+      transition: transform 0.09s ease, box-shadow 0.09s ease, background 0.12s ease, border-color 0.12s ease;
+    }
+    .sk-preview-btn:active { transform: translateY(2px) scale(0.94); box-shadow: none; filter: brightness(0.97); }
+    .sk-preview-btn.tapped {
+      animation: skBtnTap 0.24s ease-out;
+      background: linear-gradient(180deg, #fffbe2 0%, #ffd45e 100%);
+      border-color: #e08a0a;
+      color: #5a2e08;
+      box-shadow: 0 0 0 3px rgba(255, 196, 64, 0.55), 0 2px 0 rgba(156, 100, 12, 0.45);
+    }
+    @keyframes skBtnTap {
+      0% { transform: scale(0.92) translateY(2px); }
+      55% { transform: scale(1.06) translateY(-1px); }
+      100% { transform: scale(1) translateY(0); }
+    }
+    .sk-preview-overlay.open .pv-tray { animation: pvTrayOpen 0.26s cubic-bezier(0.22, 1, 0.36, 1); }
+    @keyframes pvTrayOpen {
+      0% { transform: scale(0.94); box-shadow: 0 0 0 6px rgba(255, 206, 90, 0.55), 0 6px 0 var(--wood-edge); }
+      100% { transform: scale(1); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .combo-aura { transition-duration: 0.01ms !important; }
+      .board-tray.combo-aura-on .combo-aura { animation: none !important; }
+      .board-tray.combo-shake { animation: none !important; }
+      .sk-preview-btn.tapped { animation: none !important; }
+      .sk-preview-overlay.open .pv-tray { animation: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -1884,6 +1994,8 @@
       <div class="board-tray">
         <div id="toast" class="toast"></div>
         <canvas id="gameCanvas"></canvas>
+        <!-- v9.3: 3연쇄 이상 금빛·호박빛 한지 발광 오라 레이어 -->
+        <div id="comboAura" class="combo-aura" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -2107,11 +2219,11 @@
     ];
 
     // v9.2: 12지신 타일 바탕 테마 — 한지·도자기 톤 파스텔 + 오방색 포인트 테두리(rim/line)
-    //   0 쥐=연하늘 · 1 소=황토앰버 · 2 호랑이=호박주황 · 3 토끼=라벤더 · 4 용=청록비취 · 5 뱀=연두
+    //   0 쥐=연하늘 · 1 소=슬레이트블루(한색) · 2 호랑이=호박주황 · 3 토끼=라벤더 · 4 용=청록비취 · 5 뱀=연두
     //   6 말=다홍코랄 · 7 양=크림골드 · 8 원숭이=브론즈 · 9 닭=순백+붉은테 · 10 개=청남색 · 11 돼지=로즈핑크
     const TILE_THEMES = [
       { top: "#e6f6ff", mid: "#bce7fb", bot: "#86c8f0", rimTop: "#86c6ec", rim: "#4596d0", rimBot: "#2a6ea6", line: "#175a94" }, // 0 쥐
-      { top: "#fff1c2", mid: "#f6c85a", bot: "#d08f1e", rimTop: "#e0a53c", rim: "#b87d16", rimBot: "#7e5208", line: "#734404" }, // 1 소
+      { top: "#d9e3ef", mid: "#607d9c", bot: "#3b5575", rimTop: "#6e89a6", rim: "#465f80", rimBot: "#2b405d", line: "#1c3049" }, // 1 소 (v9.3: 슬레이트 블루 — 호랑이 호박주황과 분리)
       { top: "#ffd9a1", mid: "#ffa043", bot: "#e86a14", rimTop: "#f08a2a", rim: "#c85c0c", rimBot: "#8c3a04", line: "#8a3606" }, // 2 호랑이
       { top: "#f1e9ff", mid: "#cfb4f6", bot: "#a888e2", rimTop: "#bda4ee", rim: "#8a6ad2", rimBot: "#553c9e", line: "#452a9a" }, // 3 토끼
       { top: "#d2f6f2", mid: "#86e0d6", bot: "#2fb3ac", rimTop: "#58cdc4", rim: "#1a938c", rimBot: "#0c605e", line: "#0a4f58" }, // 4 용
@@ -2139,7 +2251,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.2";
+    const GAME_VERSION = "v9.3";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -3051,11 +3163,11 @@
       const k = (p - 0.65) / 0.35;
       return [1 - amp * 0.3333 + amp * 0.3333 * k, 1 + amp * 0.3333 - amp * 0.3333 * k];
     }
-    function comboBurstText(chain) { return chain >= 4 ? "대박!" : `${chain}연타!`; }
+    function comboBurstText(chain) { return `×${chain}`; } // v9.3: 한지·먹빛·금박 콤보 배지 표기
     function spawnComboBurst(text, sub = "") {
       comboBurstCount++;
       lastComboBurst = { text, sub, at: Math.round(fxNow()), chain: text };
-      floatTexts.push({ burst: true, text, sub, x: boardSizePx / 2, y: boardSizePx * 0.30, t0: fxNow(), dur: 880, life: 1 });
+      floatTexts.push({ burst: true, badge: true, text, sub, x: boardSizePx / 2, y: boardSizePx * 0.30, t0: fxNow(), dur: 920, life: 1 }); // v9.3: 한지·먹빛·금박 콤보 배지
     }
     function updateTensionUI() {
       const lowNow = active && !stageResolved && moves > 0 && moves <= 5 && !tensionMute;
@@ -3293,6 +3405,73 @@
 
     // ===== 피버 · 콤보 시스템 =====
     function boardTrayEl() { return document.querySelector(".board-tray"); }
+    // ===== v9.3: 연쇄 콤보 피버(열기) — 금빛·호박빛 한지 발광 오라 · 묵직한 보드 마이크로 셰이크 · 한지 콤보 배지 =====
+    const comboAuraState = { on: false, level: 0, maxLevel: 0, lastOnAt: 0, lastOffAt: 0 };
+    const boardShakeStats = { count: 0, lastAmp: 0, lastDurMs: 0, lastAt: 0, skipped: 0 };
+    const BOARD_MICRO_SHAKE_MS = 160;
+    let boardShakeTimer = null;
+    let comboBadgeCount = 0, lastComboBadge = null;
+    function comboAuraLevelFor(c) { return c >= 6 ? 3 : c >= 4 ? 2 : c >= 3 ? 1 : 0; }
+    function applyComboAura() {
+      const lv = comboAuraLevelFor(combo);
+      const tray = boardTrayEl();
+      if (!tray) return lv;
+      const on = lv > 0;
+      if (on !== comboAuraState.on) {
+        if (on) comboAuraState.lastOnAt = performance.now(); else comboAuraState.lastOffAt = performance.now();
+        comboAuraState.on = on;
+      }
+      comboAuraState.level = lv;
+      if (lv > comboAuraState.maxLevel) comboAuraState.maxLevel = lv;
+      tray.classList.toggle("combo-aura-on", on);
+      tray.classList.toggle("combo-aura-warm", lv >= 2);
+      tray.classList.toggle("combo-aura-hot", lv >= 3);
+      return lv;
+    }
+    // 광고·모달·백그라운드 중에는 오라 호흡을 멈춘다 (자동 일시정지)
+    function overlayCoverOpen() {
+      if (fxLayerPaused()) return true;
+      const ids = ["modal", "rulesModal", "heartModal", "stageModal", "skillModal", "achModal", "chestModal", "settingsModal", "creditsModal"];
+      for (let i = 0; i < ids.length; i++) {
+        const el = document.getElementById(ids[i]);
+        if (el && el.classList.contains("open")) return true;
+      }
+      return false;
+    }
+    function syncComboAuraPause() {
+      const tray = boardTrayEl();
+      if (!tray) return false;
+      const paused = overlayCoverOpen();
+      tray.classList.toggle("aura-paused", paused);
+      return paused;
+    }
+    // 1~3px · 160ms 짧고 묵직한 보드 컨테이너 마이크로 셰이크 (prefers-reduced-motion 존중)
+    function boardMicroShake(strength = 2) {
+      if (prefersReducedMotion()) { boardShakeStats.skipped++; return false; }
+      const tray = boardTrayEl();
+      if (!tray) return false;
+      let ampN = Number(strength); if (!isFinite(ampN)) ampN = 1.5;
+      const amp = Math.max(1, Math.min(3, ampN));
+      boardShakeStats.count++;
+      boardShakeStats.lastAmp = Number(amp.toFixed(2));
+      boardShakeStats.lastDurMs = BOARD_MICRO_SHAKE_MS;
+      boardShakeStats.lastAt = performance.now();
+      tray.style.setProperty("--zp-bshk", amp.toFixed(2) + "px");
+      tray.classList.remove("combo-shake");
+      void tray.offsetWidth;
+      tray.classList.add("combo-shake");
+      clearTimeout(boardShakeTimer);
+      boardShakeTimer = setTimeout(() => tray.classList.remove("combo-shake"), BOARD_MICRO_SHAKE_MS);
+      return true;
+    }
+    // 한지·먹빛·금박 플로팅 콤보 배지 (×3 · ×4 · 연쇄!)
+    function spawnComboBadge(comboN) {
+      const n = Math.max(3, comboN | 0);
+      comboBadgeCount++;
+      lastComboBadge = { text: `×${n}`, sub: "연쇄!", combo: n, at: Math.round(fxNow()) };
+      floatTexts.push({ burst: true, badge: true, text: `×${n}`, sub: "연쇄!", x: boardSizePx / 2, y: boardSizePx * 0.24, t0: fxNow(), dur: 1020, life: 1 });
+      return lastComboBadge;
+    }
     function comboPraise(n) { return n >= 5 ? "신났다!" : n === 4 ? "대박!" : "좋아!"; }
     function shakeBoard() {
       if (prefersReducedMotion()) return;
@@ -3370,10 +3549,11 @@
       renderFeverUI();
     }
     function resetCombo() {
-      if (combo !== 0) { combo = 0; renderFeverUI(); }
+      if (combo !== 0) { combo = 0; applyComboAura(); renderFeverUI(); } // v9.3: 콤보 종료 → 금빛 오라 페이드 아웃
     }
     function resetFeverAll() {
       feverActive = false; feverTurns = 0; feverGauge = 0; combo = 0;
+      applyComboAura(); // v9.3: 클리어·실패·재시작 시 오라 페이드 아웃
       const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade", "tension");
       const mr = document.getElementById("movesRing"); if (mr) mr.classList.remove("low");
       renderFeverUI();
@@ -3382,11 +3562,14 @@
     function onMoveScored(chainCount = 1) {
       combo++;
       if (combo > (save.stats.maxCombo || 0)) { save.stats.maxCombo = combo; persist(); }
+      // v9.3: 3연쇄 이상 — 금빛·호박빛 한지 오라 + 한지·먹빛·금박 콤보 배지(×3 · 연쇄!), 4연쇄 이상은 짧고 묵직한 보드 마이크로 셰이크
+      applyComboAura();
       if (combo >= 3) {
-        spawnFloat(2.0, 3.5, comboPraise(combo), true, "#e8560f");
-        shakeBoard();
-        showToast(`🔥 ${combo}콤보!`);
+        spawnComboBadge(combo);
+        if (combo === 3) shakeBoard();
+        else boardMicroShake(Math.min(3, 1.5 + (combo - 4) * 0.4));
       }
+      if (chainCount >= 4) boardMicroShake(2.4);
       if (feverTurns > 0) {
         feverTurns--;
         if (feverTurns <= 0) endFever();
@@ -3456,55 +3639,82 @@
         }
       }
     }
-    // v8.9: 2연타 이상 콤보 팝업 — 커지며 튀어 오르고, 황금 테두리 + 회전 오버슈트
+    // v9.3: 한지·먹빛·금박 플로팅 콤보 배지 — 팝업(easeOutBack) 후 부드럽게 상승 소멸
     function drawComboBurst(ft, p) {
-      let sc;
-      if (p < 0.16) sc = 0.35 + 0.85 * easeOutBack(p / 0.16);
-      else if (p < 0.34) sc = 1.2 - 0.2 * easeOutCubic((p - 0.16) / 0.18);
-      else sc = 1.0 + 0.14 * easeOutCubic((p - 0.34) / 0.66);
-      const rise = (p < 0.30 ? easeOutCubic(p / 0.30) : 1) * 16 + Math.max(0, p - 0.30) * 22;
-      const fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
-      const rot = -0.28 * Math.exp(-p * 4.2) * Math.cos(p * Math.PI * 2.4);
+      p = Math.max(0, Math.min(1, p));
+      const rm = prefersReducedMotion();
+      let sc, rise, fade, rot = 0;
+      if (rm) {
+        sc = 1; rise = 0; fade = p < 0.72 ? 1 : Math.max(0, 1 - (p - 0.72) / 0.28);
+      } else {
+        if (p < 0.16) sc = 0.62 + 0.40 * easeOutBack(p / 0.16);
+        else if (p < 0.30) sc = 1.02 + 0.04 * Math.sin(((p - 0.16) / 0.14) * Math.PI * 0.5);
+        else sc = 1.06 + 0.05 * easeOutCubic((p - 0.30) / 0.70);
+        rise = (p < 0.28 ? easeOutCubic(p / 0.28) : 1) * 12 + Math.max(0, p - 0.28) * 34;
+        fade = p < 0.68 ? 1 : Math.max(0, 1 - (p - 0.68) / 0.32);
+        rot = -0.05 * Math.exp(-p * 5.0) * Math.cos(p * Math.PI * 3.0);
+      }
       const x = ft.x, y = ft.y - rise;
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.translate(x, y);
       ctx.rotate(rot);
       ctx.scale(sc, sc);
-      ctx.font = "400 26px " + UI_FONT;
+      ctx.font = "400 25px " + UI_FONT;
       const tw = ctx.measureText(ft.text).width;
-      const w = Math.max(118, tw + 48), h = 48;
-      // 황금빛 글로우 + 한지/금박 바탕
+      ctx.font = "700 11px " + UI_FONT;
+      const subW = ft.sub ? ctx.measureText(ft.sub).width + 14 : 0;
+      const w = Math.max(86, tw + (subW ? subW + 8 : 0) + 42), h = 44;
+      // 1) 바깥 그림자(호박빛) + 한지 바탕
       ctx.save();
-      ctx.shadowColor = "rgba(255, 190, 50, 0.85)";
-      ctx.shadowBlur = 16;
-      drawRoundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
+      ctx.shadowColor = "rgba(120, 70, 14, 0.45)";
+      ctx.shadowBlur = 12; ctx.shadowOffsetY = 4;
+      drawRoundRect(ctx, -w / 2, -h / 2, w, h, 13);
       const bg = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-      bg.addColorStop(0, "#fffdf2"); bg.addColorStop(0.55, "#fff0c0"); bg.addColorStop(1, "#ffd976");
+      bg.addColorStop(0, "#fffaf0"); bg.addColorStop(0.55, "#f6ead0"); bg.addColorStop(1, "#e9d6ae");
       ctx.fillStyle = bg; ctx.fill();
       ctx.restore();
-      // 황금 테두리(그라데이션) + 안쪽 흰 선
-      const rim = ctx.createLinearGradient(0, -h / 2, 0, h / 2);
-      rim.addColorStop(0, "#ffe98a"); rim.addColorStop(0.45, "#ffbe3d"); rim.addColorStop(1, "#d98212");
-      drawRoundRect(ctx, -w / 2, -h / 2, w, h, h / 2);
-      ctx.strokeStyle = rim; ctx.lineWidth = 4.5; ctx.stroke();
-      drawRoundRect(ctx, -w / 2 + 3.6, -h / 2 + 3.6, w - 7.2, h - 7.2, (h - 7.2) / 2);
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.85)"; ctx.lineWidth = 1.2; ctx.stroke();
-      // 텍스트 (흰 외곽선 + 주홍-금 그라데이션)
-      ctx.font = "400 26px " + UI_FONT;
-      ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.lineJoin = "round";
-      ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = 5;
-      ctx.strokeText(ft.text, 0, 1);
-      const tg = ctx.createLinearGradient(0, -14, 0, 16);
-      tg.addColorStop(0, "#ff8a2b"); tg.addColorStop(0.5, "#e8431f"); tg.addColorStop(1, "#b3181a");
-      ctx.fillStyle = tg; ctx.fillText(ft.text, 0, 1);
-      // 좌우 별 반짝임
-      const sp = 0.55 + 0.45 * Math.abs(Math.sin(p * 20));
-      star4(-w / 2 - 9, -11, 6.5 * sp, "#ffe27a");
-      star4(w / 2 + 9, -8, 5.5 * (1.1 - sp * 0.5), "#fff2b0");
-      star4(-w / 2 + 9, h / 2 + 5, 4.5 * sp, "#ffd45e");
-      star4(w / 2 - 10, h / 2 + 6, 5 * (1.1 - sp * 0.4), "#ffe98a");
+      // 2) 한지 결 가는 선 (안쪽)
+      drawRoundRect(ctx, -w / 2 + 4, -h / 2 + 4, w - 8, h - 8, 9);
+      ctx.strokeStyle = "rgba(190, 150, 90, 0.35)"; ctx.lineWidth = 1; ctx.stroke();
+      // 3) 먹빛 테두리 + 금박 안쪽 선
+      drawRoundRect(ctx, -w / 2, -h / 2, w, h, 13);
+      ctx.strokeStyle = "#33200f"; ctx.lineWidth = 2.6; ctx.stroke();
+      drawRoundRect(ctx, -w / 2 + 2.6, -h / 2 + 2.6, w - 5.2, h - 5.2, 10.6);
+      ctx.strokeStyle = "rgba(212, 160, 58, 0.9)"; ctx.lineWidth = 1.2; ctx.stroke();
+      // 4) 네 모서리 금박 다이아몬드 장식
+      const cx0 = w / 2 - 7.5, cy0 = h / 2 - 7.5;
+      const dp = [[-cx0, -cy0], [cx0, -cy0], [-cx0, cy0], [cx0, cy0]];
+      ctx.fillStyle = "#f0b53a";
+      for (let i = 0; i < 4; i++) {
+        ctx.beginPath();
+        const dx = dp[i][0], dy = dp[i][1], dr = 2.6;
+        ctx.moveTo(dx, dy - dr); ctx.lineTo(dx + dr, dy); ctx.lineTo(dx, dy + dr); ctx.lineTo(dx - dr, dy);
+        ctx.closePath(); ctx.fill();
+      }
+      // 5) 먹빛 ×N + 주홍 '연쇄!' 칩
+      ctx.textBaseline = "middle";
+      ctx.textAlign = "center";
+      const totalW = tw + (subW ? subW + 4 : 0);
+      const mainX = -totalW / 2 + tw / 2;
+      ctx.font = "400 25px " + UI_FONT;
+      ctx.fillStyle = "#2c1808";
+      ctx.fillText(ft.text, mainX, 1);
+      if (ft.sub) {
+        const sx = -totalW / 2 + tw + 4 + subW / 2;
+        drawRoundRect(ctx, sx - subW / 2, -8, subW, 17, 8.5);
+        ctx.fillStyle = "#c0391b"; ctx.fill();
+        ctx.strokeStyle = "#f6c453"; ctx.lineWidth = 1; ctx.stroke();
+        ctx.font = "700 11px " + UI_FONT;
+        ctx.fillStyle = "#fff7e2";
+        ctx.fillText(ft.sub, sx, 1);
+      }
+      // 6) 금가루 반짝임 (모션 최소화 시 생략)
+      if (!rm) {
+        const sp = 0.5 + 0.5 * Math.abs(Math.sin(p * 17));
+        star4(-w / 2 - 7, -h / 2 - 3, 4.5 * (0.5 + 0.5 * sp), "#ffd35a");
+        star4(w / 2 + 6, h / 2 - 4, 3.6 * (1.1 - sp * 0.5), "#ffe89a");
+      }
       ctx.restore();
     }
 
@@ -3760,6 +3970,7 @@
     let lastFrameNow = 0, lastFrameDt = 16.667, lastFrameF = 1, frameCount = 0;
     let lastHintTryAt = 0;
     function renderFrame(now) {
+      syncComboAuraPause(); // v9.3: 모달·광고·백그라운드 중에는 콤보 오라 호흡 일시정지
       const cs = cellPx();
       // v9.0: dt 정규화(클램프) — 60Hz/120Hz·저사양 프레임 드롭에서도 감속·파티클 속도 일정
       let dt = lastFrameNow ? now - lastFrameNow : 16.667;
@@ -3891,6 +4102,7 @@
             }
 
             // 스페셜 발광 오라 (v8: 5매치 스킬 타일은 회전하는 금부 오라)
+            if (tile.special) drawSpecialGoldHalo(cx, cy, cs, tile, now); // v9.3: 특수 타일 테두리 금박 브러시 후광
             if (tile.special === "zodiac") {
               drawZodiacAura(cx, cy, cs, tile, now);
             } else if (tile.special) {
@@ -3958,39 +4170,8 @@
             // 얼음 덮개 (v9.0: 반투명 글레이즈 + 대각선 광택 + 균열 + 서리 + 트인클)
             if (tile.ice > 0) drawIceTile(cx, cy, cs, tile.ice, tile.id * 0.37 + 1.1, now);
 
-            // 스페셜 배지 (v8: 5매치 스킬 타일은 스킬 타입 배지)
-            if (tile.special === "zodiac") {
-              const sk = skillsOf(tile.type);
-              const bx = cx + cs * 0.27, by = cy + cs * 0.26;
-              const br = Math.max(9.5, cs * 0.155);
-              ctx.beginPath();
-              ctx.arc(bx, by, br, 0, Math.PI * 2);
-              ctx.fillStyle = "#5a2a86";
-              ctx.fill();
-              ctx.strokeStyle = "#ffd76a";
-              ctx.lineWidth = Math.max(1.6, cs * 0.03);
-              ctx.stroke();
-              ctx.fillStyle = "#fff4bd";
-              ctx.font = `400 ${Math.round(br * 1.15)}px ` + UI_FONT;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(sk.glyph, bx, by + 0.5);
-            } else if (tile.special) {
-              const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : "🌀";
-              const bx = cx + cs * 0.25, by = cy + cs * 0.24;
-              ctx.fillStyle = tile.special === "box" ? "#14699f" : "#3a220e";
-              ctx.beginPath();
-              ctx.arc(bx, by, 9.5, 0, Math.PI * 2);
-              ctx.fill();
-              ctx.strokeStyle = "#ffe07d";
-              ctx.lineWidth = 1.6;
-              ctx.stroke();
-              ctx.fillStyle = "#fff4bd";
-              ctx.font = "400 10px " + UI_FONT;
-              ctx.textAlign = "center";
-              ctx.textBaseline = "middle";
-              ctx.fillText(mark, bx, by + 0.5);
-            }
+            // v9.3: 스페셜 코너 낙관 인장 미니 배지
+            drawSpecialSeal(cx, cy, cs, tile);
 
             // v8.9: 타일이 터지기 직전 짧은 하얀 임팩트 플래시 (hit-flash)
             if (tile.flashAt != null) {
@@ -4631,6 +4812,7 @@
       sfxSkill(type);
       haptic(35);
       microShake(1.2); // v8.9: 스킬 폭발 미세 화면 흔들림
+      boardMicroShake(2.6); // v9.3: 스킬 발동 — 짧고 묵직한 보드 마이크로 셰이크
       const visited = new Set();
       const hits = [];
       const addHit = (rr, cc) => { hits.push(...triggerSpecial(rr, cc, visited)); };
@@ -7497,6 +7679,76 @@
     }
 
     // v8: 5매치 스킬 타일 전용 회전 금부 오라(금빛 링 + 궤도 반짝이)
+    // ===== v9.3: 특수 타일 시인성 — 금박 브러시 후광 테두리 + 코너 낙관 인장 미니 배지 =====
+    const specialHaloStats = { draws: 0, lastKind: null, byKind: {} };
+    function drawSpecialGoldHalo(cx, cy, cs, tile, now) {
+      const sp = tile && tile.special;
+      if (!sp) return;
+      specialHaloStats.draws++;
+      specialHaloStats.lastKind = sp;
+      specialHaloStats.byKind[sp] = (specialHaloStats.byKind[sp] || 0) + 1;
+      const t = (now || 0) / 1000;
+      const pulse = 0.5 + 0.5 * Math.sin(t * 4.4 + tile.id * 0.9);
+      const x = cx - cs * 0.455, y = cy - cs * 0.455, w = cs * 0.91, h = cs * 0.85, r = cs * 0.27;
+      const isBox = sp === "box";
+      ctx.save();
+      ctx.lineJoin = "round";
+      // 1) 넓고 부드러운 금박 번짐(브러시 후광)
+      ctx.strokeStyle = isBox
+        ? `rgba(255, 214, 120, ${(0.16 + 0.10 * pulse).toFixed(3)})`
+        : `rgba(255, 186, 58, ${(0.20 + 0.12 * pulse).toFixed(3)})`;
+      ctx.lineWidth = Math.max(5.5, cs * 0.15);
+      drawRoundRect(ctx, x, y, w, h, r); ctx.stroke();
+      // 2) 금박 본 테두리 — 밝은 금 → 호박빛 금 그라데이션
+      const gg = ctx.createLinearGradient(0, y, 0, y + h);
+      gg.addColorStop(0, "#fff4c2"); gg.addColorStop(0.42, "#ffd052"); gg.addColorStop(1, "#cf8210");
+      ctx.strokeStyle = gg;
+      ctx.lineWidth = Math.max(2.3, cs * 0.062);
+      drawRoundRect(ctx, x, y, w, h, r); ctx.stroke();
+      // 3) 안쪽 가는 한지 금심선
+      ctx.strokeStyle = `rgba(255, 252, 232, ${(0.50 + 0.35 * pulse).toFixed(3)})`;
+      ctx.lineWidth = Math.max(1, cs * 0.018);
+      drawRoundRect(ctx, x + cs * 0.06, y + cs * 0.06, w - cs * 0.12, h - cs * 0.12, r * 0.78); ctx.stroke();
+      // 4) 네 모서리 금박 붓 점 — 획이 마무리된 듯한 작은 발광
+      const corners = [[x + cs * 0.09, y + cs * 0.09], [x + w - cs * 0.09, y + cs * 0.09], [x + cs * 0.09, y + h - cs * 0.09], [x + w - cs * 0.09, y + h - cs * 0.09]];
+      for (let i = 0; i < 4; i++) {
+        const tw = 0.55 + 0.45 * Math.sin(t * 5.2 + i * 1.7 + tile.id);
+        ctx.fillStyle = `rgba(255, 236, 160, ${(0.55 + 0.4 * tw).toFixed(3)})`;
+        ctx.beginPath(); ctx.arc(corners[i][0], corners[i][1], Math.max(1.2, cs * 0.032), 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // 코너 낙관 인장(미니 배지) — 먹빛·금박 이중 테두리의 둥근 사각 인장 + 또렷한 표식
+    function drawSpecialSeal(cx, cy, cs, tile) {
+      if (!tile || !tile.special) return;
+      const bx = cx + cs * 0.255, by = cy + cs * 0.245;
+      const s = Math.max(17, cs * 0.28);
+      const h = s / 2;
+      ctx.save();
+      ctx.translate(bx, by);
+      drawRoundRect(ctx, -h, -h, s, s, s * 0.32);
+      const g = ctx.createLinearGradient(0, -h, 0, h);
+      if (tile.special === "zodiac") { g.addColorStop(0, "#6b3a9e"); g.addColorStop(1, "#3f1b66"); }
+      else if (tile.special === "box") { g.addColorStop(0, "#1d7db8"); g.addColorStop(1, "#0d4c78"); }
+      else { g.addColorStop(0, "#4a2c12"); g.addColorStop(1, "#241206"); }
+      ctx.fillStyle = g; ctx.fill();
+      // 금박 이중 테두리
+      ctx.strokeStyle = "#ffd86a"; ctx.lineWidth = Math.max(1.7, cs * 0.034); ctx.stroke();
+      drawRoundRect(ctx, -h + 2.2, -h + 2.2, s - 4.4, s - 4.4, s * 0.22);
+      ctx.strokeStyle = "rgba(255, 248, 214, 0.72)"; ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = "#fff4bd";
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      if (tile.special === "zodiac") {
+        const sk = skillsOf(tile.type);
+        ctx.font = `400 ${Math.round(s * 0.52)}px ` + UI_FONT;
+        ctx.fillText(sk.glyph, 0, 0.5);
+      } else {
+        const mark = tile.special === "row" ? "↔" : tile.special === "col" ? "↕" : tile.special === "bomb" ? "💣" : "🌀";
+        ctx.font = `400 ${Math.round(s * 0.60)}px ` + UI_FONT;
+        ctx.fillText(mark, 0, 0.5);
+      }
+      ctx.restore();
+    }
     function drawZodiacAura(cx, cy, cs, tile, now) {
       const t = now / 1000;
       ctx.save();
@@ -7702,6 +7954,7 @@
       sfxFusion();
       haptic([45, 30, 45]);
       microShake(1.45); // v8.9: 합체 대폭발 미세 화면 흔들림
+      boardMicroShake(3); // v9.3: 합체 대폭발 — 최대 3px 마이크로 셰이크
       await swait(160);
 
       try {
@@ -8236,6 +8489,7 @@
       }
       // v8.9: 4매치 이상 · 3연타 이상 미세 화면 흔들림 (120~180ms)
       if (!parade && (uniqueHits.length >= 4 || chain >= 3)) microShake(chain >= 3 ? 1.25 : 0.95);
+      if (!parade && uniqueHits.length >= 4) boardMicroShake(uniqueHits.length >= 5 ? 2.8 : 2.0); // v9.3: 4·5매치 묵직한 보드 마이크로 셰이크
       baseGain += creations.length * 150;
       // 피버 중에는 점수 2배 (퍼레이드는 전달된 배율 사용) · v8.3 합체 중에는 ×1.5 추가
       const baseMult = mult === null ? (feverActive ? 2 : 1) : mult;
@@ -8245,7 +8499,7 @@
       const gainLabel = `${multLabel}+${gained}`;
       if (chain >= 2 && !parade) {
         // v8.9: 2연타 이상 — 커지며 튀어 오르는 금테 콤보 팝업 + 점수 팝업 분리
-        spawnComboBurst(comboBurstText(chain), gainLabel);
+        spawnComboBurst(comboBurstText(chain), "연쇄!"); // v9.3: 한지·먹빛·금박 콤보 배지
         spawnFloat(sumR / uniqueHits.length, sumC / uniqueHits.length, gainLabel, false, m > 1 ? "#d9342b" : null);
       } else {
         spawnFloat(
@@ -8275,7 +8529,118 @@
       return gained;
     }
 
+    // ===== v9.3: 스테이지 클리어 축하 — 한지 톤 벚꽃잎·금박 조각 컨페티 (경량 Canvas, 2.0초 후 자동 종료) =====
+    const CONFETTI_LIFE_MS = 2000;
+    const confettiState = { active: false, rafId: 0, t0: 0, parts: [], plays: 0, skipped: 0, pinned: false, lastPartCount: 0 };
+    function confettiCanvasEl() { return document.getElementById("confettiCanvas"); }
+    function setupConfettiCanvas(cv) {
+      const w = (typeof window !== "undefined" && window.innerWidth) || 390;
+      const h = (typeof window !== "undefined" && window.innerHeight) || 844;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+      const c = cv.getContext("2d");
+      if (!c) return null;
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { c, w, h };
+    }
+    function buildConfettiParts(w, h) {
+      const parts = [];
+      const rnd = lcgRand(9300 + confettiState.plays * 131 + 7);
+      // 한지 톤 벚꽃잎 26장
+      for (let i = 0; i < 26; i++) parts.push({ kind: "petal", x: rnd() * w, y: -18 - rnd() * h * 0.42, vx: (rnd() - 0.5) * 46, vy: 78 + rnd() * 62, rot: rnd() * 6.28, vr: (rnd() - 0.5) * 4.4, size: 6.5 + rnd() * 6, sway: 10 + rnd() * 16, phase: rnd() * 6.28 });
+      // 금박 조각 18개
+      for (let i = 0; i < 18; i++) parts.push({ kind: "gold", x: rnd() * w, y: -14 - rnd() * h * 0.48, vx: (rnd() - 0.5) * 62, vy: 92 + rnd() * 74, rot: rnd() * 6.28, vr: (rnd() - 0.5) * 7, size: 4.5 + rnd() * 5, sway: 6 + rnd() * 10, phase: rnd() * 6.28 });
+      // 금가루 12점
+      for (let i = 0; i < 12; i++) parts.push({ kind: "dust", x: rnd() * w, y: rnd() * h * 0.62, vx: (rnd() - 0.5) * 18, vy: 26 + rnd() * 30, rot: 0, vr: 0, size: 2 + rnd() * 2.4, sway: 8 + rnd() * 10, phase: rnd() * 6.28 });
+      return parts;
+    }
+    function confettiDrawFrame(c, w, h, el) {
+      const p = Math.max(0, Math.min(1, el / CONFETTI_LIFE_MS));
+      const fade = p < 0.78 ? 1 : Math.max(0, 1 - (p - 0.78) / 0.22);
+      const tSec = el / 1000;
+      c.clearRect(0, 0, w, h);
+      for (const pt of confettiState.parts) {
+        const sway = Math.sin(tSec * (1.6 + pt.size * 0.05) + pt.phase) * pt.sway * (0.4 + tSec);
+        const x = pt.x + pt.vx * tSec + sway;
+        const y = pt.y + pt.vy * tSec;
+        if (y > h + 30) continue;
+        c.save();
+        c.globalAlpha = 0.92 * fade;
+        c.translate(x, y);
+        if (pt.kind === "petal") {
+          c.rotate(pt.rot + pt.vr * tSec);
+          // 벚꽃잎 — 한지 톤 분홍 + 가는 맥
+          c.fillStyle = "rgba(255, 198, 214, 0.92)";
+          c.beginPath();
+          c.moveTo(0, -pt.size);
+          c.bezierCurveTo(pt.size * 0.95, -pt.size * 0.55, pt.size * 0.72, pt.size * 0.62, 0, pt.size);
+          c.bezierCurveTo(-pt.size * 0.72, pt.size * 0.62, -pt.size * 0.95, -pt.size * 0.55, 0, -pt.size);
+          c.fill();
+          c.strokeStyle = "rgba(214, 116, 142, 0.55)";
+          c.lineWidth = 1;
+          c.beginPath(); c.moveTo(0, -pt.size * 0.75); c.lineTo(0, pt.size * 0.8); c.stroke();
+        } else if (pt.kind === "gold") {
+          c.rotate(pt.rot + pt.vr * tSec);
+          // 금박 조각 — 접힌 마름모 편자, 반짝임
+          const s = pt.size;
+          const glint = 0.72 + 0.28 * Math.abs(Math.sin(tSec * 6 + pt.phase));
+          c.fillStyle = `rgba(255, ${Math.round(206 + 30 * glint)}, ${Math.round(84 + 60 * glint)}, 0.96)`;
+          c.beginPath();
+          c.moveTo(-s, 0); c.lineTo(-s * 0.15, -s * 0.72); c.lineTo(s, -s * 0.1); c.lineTo(s * 0.2, s * 0.74);
+          c.closePath(); c.fill();
+          c.strokeStyle = "rgba(176, 112, 16, 0.55)"; c.lineWidth = 0.8; c.stroke();
+        } else {
+          const tw = 0.45 + 0.55 * Math.abs(Math.sin(tSec * 7 + pt.phase));
+          c.fillStyle = `rgba(255, 236, 160, ${(0.5 + 0.5 * tw).toFixed(3)})`;
+          c.beginPath(); c.arc(0, 0, pt.size * (0.6 + 0.5 * tw), 0, Math.PI * 2); c.fill();
+        }
+        c.restore();
+      }
+      c.globalAlpha = 1;
+    }
+    function startClearConfetti() {
+      if (prefersReducedMotion()) { confettiState.skipped++; return false; }
+      const cv = confettiCanvasEl();
+      if (!cv) return false;
+      if (confettiState.active) stopClearConfetti();
+      const setup = setupConfettiCanvas(cv);
+      if (!setup) return false;
+      confettiState.plays++;
+      confettiState.parts = buildConfettiParts(setup.w, setup.h);
+      confettiState.lastPartCount = confettiState.parts.length;
+      confettiState.active = true; confettiState.pinned = false;
+      confettiState.t0 = performance.now();
+      cv.classList.add("show");
+      const loop = () => {
+        if (!confettiState.active || confettiState.pinned) return;
+        const el = performance.now() - confettiState.t0;
+        confettiDrawFrame(setup.c, setup.w, setup.h, el);
+        if (el >= CONFETTI_LIFE_MS) { stopClearConfetti(); return; }
+        confettiState.rafId = requestAnimationFrame(loop);
+      };
+      confettiState.rafId = requestAnimationFrame(loop);
+      return true;
+    }
+    function stopClearConfetti() {
+      confettiState.active = false; confettiState.pinned = false;
+      if (confettiState.rafId) { cancelAnimationFrame(confettiState.rafId); confettiState.rafId = 0; }
+      const cv = confettiCanvasEl();
+      if (cv) { cv.classList.remove("show"); const c = cv.getContext("2d"); if (c) c.clearRect(0, 0, cv.width, cv.height); }
+      return true;
+    }
+    // 검증·스크린샷용: 컨페티를 특정 경과 시점(el ms)에 고정해 한 프레임 그대로 보여 준다
+    function poseClearConfetti(el = 520) {
+      if (!confettiState.active) { if (!startClearConfetti()) return false; }
+      if (confettiState.rafId) { cancelAnimationFrame(confettiState.rafId); confettiState.rafId = 0; }
+      confettiState.pinned = true;
+      const cv = confettiCanvasEl();
+      const setup = setupConfettiCanvas(cv);
+      if (!setup) return false;
+      confettiDrawFrame(setup.c, setup.w, setup.h, Math.max(0, Math.min(CONFETTI_LIFE_MS, Number(el) || 0)));
+      return true;
+    }
     function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
+      stopClearConfetti(); syncComboAuraPause(); // v9.3: 새 모달이 뜨면 이전 컨페티 정리·오라 일시정지
       adReviveToken++; adReviveBusy = false;
       adHeartToken++; adHeartBusy = false; pendingHeartStage = null;
       const rv = document.getElementById("modalReviveBtn");
@@ -8293,8 +8658,8 @@
       document.getElementById("modalDesc").textContent = desc;
       const sub = document.getElementById("modalSubBtn"), main = document.getElementById("modalMainBtn");
       sub.textContent = subText; main.textContent = mainText;
-      sub.onclick = () => { document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; if (onSub) onSub(); };
-      main.onclick = () => { document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; if (onMain) onMain(); };
+      sub.onclick = () => { stopClearConfetti(); document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; syncComboAuraPause(); if (onSub) onSub(); };
+      main.onclick = () => { stopClearConfetti(); document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; syncComboAuraPause(); if (onMain) onMain(); };
       document.getElementById("modal").classList.add("open");
     }
     // v8.5: 하트 부족 모달 — 관문 진입을 막고 '광고 보고 하트 +1 (하루 3회)' 버튼을 함께 띄운다
@@ -8710,6 +9075,7 @@
             "재도전", () => startStage(currentStage),
             currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
           );
+          startClearConfetti(); // v9.3: 클리어 모달과 함께 한지 벚꽃잎·금박 조각 컨페티 (2.0초 후 자동 종료)
         });
       } else if (moves <= 0) {
         stageResolved = true;
@@ -8797,6 +9163,18 @@
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
 
     // ===== v8: 12지신 스킬 도감 (v8.1: 관문 해금 배지) =====
+    // v9.3: 도감 ▶ 미리보기 버튼 탭 피드백 — 살짝 눌림 + 금빛 발동 하이라이트
+    let pvTapCount = 0, pvTapLastAt = 0, pvTapTimer = null;
+    function pvTapFeedback(btn) {
+      if (!btn || !btn.classList) return false;
+      pvTapCount++; pvTapLastAt = performance.now();
+      btn.classList.remove("tapped");
+      void btn.offsetWidth;
+      btn.classList.add("tapped");
+      clearTimeout(pvTapTimer);
+      pvTapTimer = setTimeout(() => btn.classList.remove("tapped"), 260);
+      return true;
+    }
     function buildSkillBook() {
       const gridEl = document.getElementById("skillGrid");
       if (!gridEl) return;
@@ -8813,7 +9191,7 @@
         el.dataset.locked = locked ? "1" : "0";
         el.innerHTML = `<img src="assets/z${i}.png" alt="${sk.animal}" /><div><b>${sk.animal} · ${sk.name}</b>${locked ? `<span class="sk-lock">🔒 ${reqStage}관문 해금</span>` : ""}<small>${sk.desc}</small><button type="button" class="sk-preview-btn" data-preview-type="${i}" aria-label="${sk.animal} ${sk.name} 스킬 미리보기">▶ 미리보기</button></div>`;
         const pvBtn = el.querySelector(".sk-preview-btn");
-        if (pvBtn) pvBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); ensureAudio(); openSkillPreview(i); };
+        if (pvBtn) pvBtn.onclick = (ev) => { if (ev && ev.stopPropagation) ev.stopPropagation(); pvTapFeedback(pvBtn); ensureAudio(); openSkillPreview(i); }; // v9.3: 탭 피드백
         gridEl.appendChild(el);
       });
       const prog = document.getElementById("skillProgress");
@@ -9576,6 +9954,7 @@
         adReviveUsed = false; adReviveBusy = false; adReviveToken++;
         skillCutin = null; hitstopUntil = 0; fxDebugNow = null;
         const tray = boardTrayEl(); if (tray) tray.classList.remove("fever", "shake", "parade");
+        applyComboAura(); // v9.3: 콤보 오라 초기화
         renderFeverUI();
         // v8.1: 검증용으로 activeTypes를 직접 지정할 수 있고, 아니면 0..typeCount-1 사용
         let nextActive;
@@ -9827,6 +10206,56 @@
           audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
         };
       },
+      // ===== v9.3 검증용 훅: 콤보 오라·마이크로 셰이크·콤보 배지·특수 타일 후광·컨페티·미리보기 탭 =====
+      v93: () => {
+        const tray = boardTrayEl();
+        const cv = confettiCanvasEl();
+        return {
+          version: GAME_VERSION,
+          reducedMotion: prefersReducedMotion(),
+          aura: {
+            on: !!(tray && tray.classList.contains("combo-aura-on")),
+            warm: !!(tray && tray.classList.contains("combo-aura-warm")),
+            hot: !!(tray && tray.classList.contains("combo-aura-hot")),
+            paused: !!(tray && tray.classList.contains("aura-paused")),
+            level: comboAuraState.level, maxLevel: comboAuraState.maxLevel,
+            lastOnAt: Math.round(comboAuraState.lastOnAt), lastOffAt: Math.round(comboAuraState.lastOffAt), combo
+          },
+          bshake: {
+            count: boardShakeStats.count, lastAmp: boardShakeStats.lastAmp, lastDurMs: boardShakeStats.lastDurMs,
+            lastAt: Math.round(boardShakeStats.lastAt), skipped: boardShakeStats.skipped,
+            active: !!(tray && tray.classList.contains("combo-shake")),
+            cssVar: tray ? (typeof tray.style.getPropertyValue === "function" ? String(tray.style.getPropertyValue("--zp-bshk") || "") : "") : ""
+          },
+          badge: {
+            count: comboBadgeCount, last: lastComboBadge ? Object.assign({}, lastComboBadge) : null,
+            onBoard: floatTexts.filter(f => f.burst && f.badge).length,
+            burstCount: comboBurstCount, lastBurst: lastComboBurst ? Object.assign({}, lastComboBurst) : null
+          },
+          halo: { draws: specialHaloStats.draws, lastKind: specialHaloStats.lastKind, byKind: Object.assign({}, specialHaloStats.byKind) },
+          confetti: {
+            active: confettiState.active, plays: confettiState.plays, skipped: confettiState.skipped,
+            lifeMs: CONFETTI_LIFE_MS, partCount: confettiState.lastPartCount,
+            shown: !!(cv && cv.classList.contains("show")), pinned: confettiState.pinned
+          },
+          previewTap: { taps: pvTapCount, lastAt: pvTapCount ? Math.round(pvTapLastAt) : 0, overlayOpen: !!document.getElementById("skillPreviewOverlay").classList.contains("open") },
+          helpers: { halo: typeof drawSpecialGoldHalo, seal: typeof drawSpecialSeal, microShake: typeof boardMicroShake, confetti: typeof startClearConfetti }
+        };
+      },
+      combo: (n = 0) => { combo = Math.max(0, Math.min(99, n | 0)); applyComboAura(); renderFeverUI(); return combo; },
+      comboBadge: (n = 3) => spawnComboBadge(n),
+      boardMicroShake: (amp = 2) => boardMicroShake(amp),
+      startConfetti: () => startClearConfetti(),
+      stopConfetti: () => stopClearConfetti(),
+      poseConfetti: (el = 520) => poseClearConfetti(el),
+      poseComboBadge: (n = 3, atMs = 340) => {
+        spawnComboBadge(n);
+        const ft = floatTexts[floatTexts.length - 1];
+        const base = fxNow();
+        ft.t0 = base - Math.max(0, atMs | 0);
+        fxDebugNow = base;
+        return { text: ft.text, sub: ft.sub, p: Number((Math.max(0, atMs | 0) / ft.dur).toFixed(3)) };
+      },
       // ===== v9.2 검증용 훅: 레이아웃 실측·아이콘·연출 헬퍼 =====
       v92: () => {
         const wrap = document.querySelector(".board-wrap");
@@ -9954,5 +10383,7 @@
     renderItemUI();
     renderSettingsUI();
   </script>
+  <!-- v9.3: 스테이지 클리어 축하 컨페티 캔버스 (벚꽃잎·금박 조각) -->
+  <canvas id="confettiCanvas" class="confetti-canvas" aria-hidden="true"></canvas>
 </body>
 </html>
