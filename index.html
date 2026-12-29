@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v9.3" />
+  <meta name="game-version" content="v9.4" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2251,12 +2251,22 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.3";
-    // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). 한 판에는 해금 풀에서 5~7종만 랜덤 출현.
+    const GAME_VERSION = "v9.4";
+    // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). v9.4: 71관문부터는 12종 중 5종이 매 판 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
     const UNLOCK_STEP = 10;
-    const BOARD_TYPE_STEPS = { six: 40, seven: 100 };
+    const BOARD_TYPE_STEPS = { six: 40 };  // v9.4: 40~70 6종 (71~ 12종 중 5종 랜덤)
+    // ===== v9.4: 71관문부터 12종 중 5종 랜덤 출현 + 5종 랜덤 구간 목표 재설계 =====
+    const FIVE_RANDOM_FROM = 71;      // 이 관문부터 12종 중 5종이 매 판 시작·재도전마다 새로 무작위 출현
+    const FIVE_RANDOM_COUNT = 5;
+    const FIVE_BASE_START = 37000;    // 71관문(기준 24수) 5종 랜덤 기본 목표
+    const FIVE_BASE_END = 39000;      // 300관문(기준 24수) 기본 목표
+    const FIVE_REF_MOVES = 24;        // 이동 수 보정 기준
+    const FIVE_MOVE_ADJ = 0.04;       // 이동 1수당 목표 ±4%
+    const FIVE_HARD_MULT = 1.18;      // 71~ 어려움 승수
+    const FIVE_EXTREME_MULT = 1.24;   // 71~ 극악 승수
+    const SIX_EXTREME_MULT = 1.12;    // v9.4: 40~70 6종 극악 완화 (1.18 → 1.12)
     const ZODIAC_SKILLS = [
       { animal: "쥐", name: "찍찍 갉아먹기", glyph: "🦷", desc: "쥐가 타일 사이를 지그재그로 찍찍! 얼음·특수 방해칸 우선 6칸을 갉아먹어요." },
       { animal: "소", name: "황소 줄밀기", glyph: "⇄", desc: "황소가 줄을 묵직하게 들이받아 밀어요! 행·열 한 줄을 1~2칸 밀어 매치를 만들어요." },
@@ -2947,9 +2957,10 @@
     function unlockedCountAt(stage) {
       return Math.min(12, 5 + Math.floor(stage / UNLOCK_STEP));
     }
-    // 한 판에 실제로 깔리는 종 수: 1~39: 5종 / 40~99: 6종 / 100~: 7종 (해금 종 수를 넘지 않게)
+    // 한 판에 실제로 깔리는 종 수: 1~39: 5종 / 40~70: 6종 / 71~: 12종 중 5종 무작위(v9.4)
     function boardTypeCountAt(stage, unlockedCount) {
-      const want = 5 + (stage >= BOARD_TYPE_STEPS.six ? 1 : 0) + (stage >= BOARD_TYPE_STEPS.seven ? 1 : 0);
+      if (stage >= FIVE_RANDOM_FROM) return FIVE_RANDOM_COUNT;
+      const want = 5 + (stage >= BOARD_TYPE_STEPS.six ? 1 : 0);
       return Math.min(unlockedCount, want);
     }
     // 동물 index가 해금되는 관문(0 = 처음부터 해금)
@@ -2971,11 +2982,22 @@
         return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
       };
     }
-    // 해금된 동물 풀 [0..unlockedCount-1]에서 이번 판 출현 종(activeTypes)을 스테이지 시드 기반으로 랜덤 선택.
+    // 1~70관문: 해금된 동물 풀 [0..unlockedCount-1]에서 이번 판 출현 종(activeTypes)을 스테이지 시드 기반으로 랜덤 선택.
     // 같은 관문은 다시 도전해도 같은 조합이 나오고, 방금 해금된 동물은 그 구간의 판에 반드시 등장한다.
+    // v9.4: 71관문부터는 12종 중 5종을 매 판 시작·재도전마다 새로 무작위 추첨한다.
+    //       운이 좋으면 강스킬이 몰려 터지고, 운이 없으면 강스킬 없이 빡세지는 '운빨' 구간 — 관문에 고정되지 않아 영구 벽이 없다.
     function pickActiveTypes(stage) {
       const unlocked = unlockedCountAt(stage);
       const want = boardTypeCountAt(stage, unlocked);
+      if (stage >= FIVE_RANDOM_FROM) {
+        const pool = [];
+        for (let i = 0; i < 12; i++) pool.push(i);
+        for (let i = pool.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [pool[i], pool[j]] = [pool[j], pool[i]];
+        }
+        return pool.slice(0, want).sort((a, b) => a - b);
+      }
       const pool = [];
       for (let i = 0; i < unlocked; i++) pool.push(i);
       if (want >= unlocked) return pool;
@@ -2992,29 +3014,27 @@
       return chosen;
     }
 
-    // ===== v8.2: 목표 점수 곡선 → v8.4: 약 2배 상향 + 구간마다 꾸준한 상승 =====
-    // 종 수 구간(5종 1~39 · 6종 40~99 · 7종 100~300)마다 선형으로 오르는 기본 곡선 [시작, 끝, 시작점수, 끝점수].
-    // v8.4: 1관문 일반 25,000점(v8.3 13,000의 약 1.92배)을 시작으로, 구간마다 매 관문 조금씩 상승한다.
+    // ===== v8.2: 목표 점수 곡선 → v8.4: 약 2배 상향 + 구간마다 꾸준한 상승 → v9.4: 71~ 5종 랜덤 곡선 =====
+    // 종 수 구간(5종 1~39 · 6종 40~70)마다 선형으로 오르는 기본 곡선 [시작, 끝, 시작점수, 끝점수].
     //   - 5종 1~39관문: 25,000 → 28,000 (+12%, 관문당 약 +79점)
-    //   - 6종 40~99관문: 25,000 → 26,500 (+6%, 관문당 약 +25점)  ※ 일반 관문은 41관문 25,050부터
-    //   - 7종 100~300관문: 22,600 → 25,000 (+10.6%, 관문당 약 +12점)
-    //   복리(예: +12%/관문)는 300관문에서 수십억 점으로 폭발해 불가능하므로, 이동 수·피버·스킬 기대 점수를
-    //   Python 시뮬레이션(pang-sim/sim_v84.py)으로 맞춰 선형 상승으로 설계했다.
-    // 6→7종(100) 전환에서는 보드 종이 늘어 매치가 줄어드는 만큼 기본값을 완만하게 낮춰 이어 붙이고(41관문은 40관문과 이어짐),
-    // 어려움·극악은 직전 일반 +100 하한으로 역전(직전 일반보다 낮아짐)을 막는다.
+    //   - 6종 40~70관문: 25,000 → 26,500 곡선 그대로(70관문 약 25,750). 71~99는 v9.4 5종 곡선을 쓴다.
+    // v9.4: 71관문~ 5종 랜덤 구간은 fiveBaseAt 곡선(기준 24수에서 37,000 → 39,000) + 이동 수 보정 + 새 승수를 쓴다.
     const TARGET_CURVE = [
       [1, 39, 25000, 28000],
-      [40, 99, 25000, 26500],
-      [100, 300, 22600, 25000]
+      [40, 99, 25000, 26500]
     ];
-    const HARD_MULT = 1.08;     // 어려움 승수
-    const EXTREME_MULT = 1.18;  // 극악 승수
+    const HARD_MULT = 1.08;     // 40~70 어려움 승수
+    const EXTREME_MULT = 1.18;  // 1~39 극악 승수
     function targetBaseAt(stage) {
       const s = Math.max(1, Math.min(MAX_STAGE, stage));
       for (const [from, to, a, b] of TARGET_CURVE) {
         if (s >= from && s <= to) return a + (b - a) * ((s - from) / Math.max(1, to - from));
       }
       return TARGET_CURVE[0][2];
+    }
+    // v9.4: 71관문~ 5종 랜덤 구간 기본 곡선 — 기준 24수에서 71관문 37,000 → 300관문 39,000 선형 상승
+    function fiveBaseAt(stage) {
+      return FIVE_BASE_START + (FIVE_BASE_END - FIVE_BASE_START) * ((stage - FIVE_RANDOM_FROM) / (MAX_STAGE - FIVE_RANDOM_FROM));
     }
     function roundTo50(v) { return Math.round(v / 50) * 50; }
 
@@ -3027,24 +3047,34 @@
       const unlockedCount = unlockedCountAt(stage);
       const boardTypeCount = boardTypeCountAt(stage, unlockedCount);
       const activeTypes = pickActiveTypes(stage);
-      // 이번 판에 실제 등장하는 종 수(5~7). 모든 보드 생성·리필·스킬은 activeTypes 안에서만 움직인다.
+      // 이번 판에 실제 등장하는 종 수(5~6, v9.4부터 71~는 12종 중 5종 무작위). 모든 보드 생성·리필·스킬은 activeTypes 안에서만 움직인다.
       const typeCount = activeTypes.length;
-      // v8.2: 이동 수 — 6·7종이 될수록 매치·연쇄가 줄어드는 만큼 +2/+4 보정,
-      //       극악도 목표가 직전 일반 이상으로 오르므로 감소폭을 −3으로 줄여 클리어 가능성을 확보한다.
-      // v8.4: 목표를 2배로 올린 만큼 6·7종 보정을 ×2 → ×4(6종 +4 · 7종 +8)로 늘려 300관문까지 클리어 가능하게 유지.
+      // v8.4: 이동 수 — 6종(+4) 보정. v9.4: 71관문~ 5종 랜덤 구간은 종 수 보정 없음(+0).
+      // v9.4: 극악 이동 페널티 −3 → −2 (40관문~ 6종·5종 랜덤 구간 완화, 1~39 5종 극악은 −3 유지)
       let moves = 26 - Math.floor((stage % 30) / 8);
       if (isHard) moves -= 2;
-      if (isExtreme) moves -= 3;
+      if (isExtreme) moves -= stage >= BOARD_TYPE_STEPS.six ? 2 : 3;
       moves += (typeCount - 5) * 4;
       moves = Math.max(14, moves);
-      // v8.2: 목표 점수 = 구간 기본 곡선 × 난이도 승수(일반 1.00 · 어려움 1.08 · 극악 1.18).
-      //       어려움·극악은 직전 일반 관문보다 최소 +100점 높게 하한을 걸어 목표 역전을 원천 차단한다.
-      const baseTarget = targetBaseAt(stage);
-      const diffMult = isExtreme ? EXTREME_MULT : isHard ? HARD_MULT : 1;
-      let target = roundTo50(baseTarget * diffMult);
-      if (isHard || isExtreme) {
-        const prevNormal = roundTo50(targetBaseAt(stage - 1));
-        target = Math.max(target, prevNormal + 100);
+      let baseTarget;
+      let target;
+      if (stage >= FIVE_RANDOM_FROM) {
+        // v9.4: 목표 = 5종 곡선 × 이동 수 보정(1 + 4%×(moves−24)) × 난이도 승수(어려움 1.18 · 극악 1.24)
+        //       이동 수가 1수 줄면 목표도 4% 낮춰, 이동 수 톱니 때문에 체감 난이도가 출렁이지 않게 맞춘다.
+        const moveAdj = 1 + FIVE_MOVE_ADJ * (moves - FIVE_REF_MOVES);
+        const diffMult = isExtreme ? FIVE_EXTREME_MULT : isHard ? FIVE_HARD_MULT : 1;
+        baseTarget = fiveBaseAt(stage) * moveAdj;
+        target = roundTo50(baseTarget * diffMult);
+      } else {
+        // v8.2: 목표 점수 = 구간 기본 곡선 × 난이도 승수(1~39: 일반 1.00 · 어려움 1.08 · 극악 1.18 / 40~70 6종 극악은 v9.4 1.12)
+        //       어려움은 직전 일반 관문보다 최소 +100점 높게 하한을 걸어 목표 역전을 막는다.
+        const diffMult = isExtreme ? (stage >= BOARD_TYPE_STEPS.six ? SIX_EXTREME_MULT : EXTREME_MULT) : isHard ? HARD_MULT : 1;
+        baseTarget = targetBaseAt(stage);
+        target = roundTo50(baseTarget * diffMult);
+        if (isHard) {
+          const prevNormal = roundTo50(targetBaseAt(stage - 1));
+          target = Math.max(target, prevNormal + 100);
+        }
       }
       const iceCount = isExtreme ? 12 : isHard ? 6 : (stage > 15 ? 2 : 0);
       return {
@@ -9119,7 +9149,7 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 스킬 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현 · 71관문부터는 12종 중 5종이 매 판 랜덤!)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
       "닫기", null,
       "플레이", () => { ensureAudio(); openStagePicker(); }
     );
@@ -10206,6 +10236,14 @@
           audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
         };
       },
+      // ===== v9.4 검증용 훅: 12종 중 5종 랜덤(71~) · 5종 랜덤 구간 목표 곡선 상수 =====
+      v94: () => ({
+        version: GAME_VERSION,
+        fiveFrom: FIVE_RANDOM_FROM, fiveCount: FIVE_RANDOM_COUNT,
+        baseStart: FIVE_BASE_START, baseEnd: FIVE_BASE_END, refMoves: FIVE_REF_MOVES, moveAdj: FIVE_MOVE_ADJ,
+        fiveHardMult: FIVE_HARD_MULT, fiveExtremeMult: FIVE_EXTREME_MULT, sixExtremeMult: SIX_EXTREME_MULT,
+        sixHardMult: HARD_MULT, earlyExtremeMult: EXTREME_MULT
+      }),
       // ===== v9.3 검증용 훅: 콤보 오라·마이크로 셰이크·콤보 배지·특수 타일 후광·컨페티·미리보기 탭 =====
       v93: () => {
         const tray = boardTrayEl();
