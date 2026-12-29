@@ -4454,7 +4454,7 @@
       const p1 = mini ? 0 : CUTIN_MS * skillTimingMult;
       skillPopup = {
         type, title: `${sk.animal} · ${sk.name}!`, sub, glyph: sk.glyph, t0: fxNow(), mini,
-        phase1: p1, dur: mini ? 420 * skillTimingMult : (CUTIN_MS + 360) * skillTimingMult
+        phase1: p1, dur: mini ? 420 * skillTimingMult : (CUTIN_MS + 560) * skillTimingMult
       };
     }
     // v8.6: Phase 1 컷인 등장 효과음 — 휘익 + 짧은 대북 한 방 (Phase 2에서 본격 타격음이 울린다)
@@ -5382,7 +5382,7 @@
       } else {
         const el2 = p1 > 0 ? el - p1 : el;
         const fadeDur = p1 > 0 ? Math.max(140, skillPopup.dur - p1) : skillPopup.dur;
-        alpha = Math.max(0, 1 - el2 / fadeDur) * 0.95;
+        alpha = Math.max(0, 1 - Math.pow(Math.min(1, el2 / fadeDur), 1.7)) * 0.95; // v9.2: 미니 배지는 천천히 옅어져 읽히는 시간을 확보
         scale = 0.62;
         anchorY = 2;
       }
@@ -7009,7 +7009,7 @@
             const nx = -dy / L, ny = dx / L;
             for (let c = 0; c < 3; c++) {
               const off = (c - 1) * cs * 0.30;
-              const raw = Math.max(0, Math.min(1, (p - 0.05 - li * 0.045 - c * 0.045) / 0.50));
+              const raw = Math.max(0, Math.min(1, (p - 0.02 - li * 0.05 - c * 0.035) / 0.56));
               if (raw <= 0.01) continue;
               const prog = actorEaseIO(raw);
               const alpha = Math.min(1, raw * 4) * clawOut;
@@ -9216,7 +9216,7 @@
         seed: 1.9, ar: 3.5, ac: 3.5
       };
       showSkillPopup(pv.type, "");
-      if (skillPopup) { skillPopup.t0 = pv.t0; skillPopup.phase1 = p1; skillPopup.dur = Math.round((CUTIN_MS + 360) * pm); }
+      if (skillPopup) { skillPopup.t0 = pv.t0; skillPopup.phase1 = p1; skillPopup.dur = Math.round((CUTIN_MS + 560) * pm); }
       pvSetCaption(1);
       try { sfxSkillCutin(pv.type); } catch (e) {}
       return true;
