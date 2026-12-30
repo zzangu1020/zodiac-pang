@@ -4191,6 +4191,13 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
     window.addEventListener("resize", () => { if (document.getElementById("playScreen").classList.contains("active")) resizeCanvas(); });
+    // v9.6: 버프 칩 표시·폰트 로드 등으로 보드 영역 높이가 바뀌면 즉시 보드 크기 재계산(가로/낮은 화면 넘침 방지)
+    if (typeof ResizeObserver === "function") {
+      try {
+        const wrapEl = document.querySelector(".board-wrap");
+        if (wrapEl) new ResizeObserver(() => { if (document.getElementById("playScreen").classList.contains("active") && !skillPreviewOpen) resizeCanvas(); }).observe(wrapEl);
+      } catch {}
+    }
 
     function updateProgressUI() {
       // v8.8: 타이틀 중복 '관문' 버튼 제거 → 진행 중 관문/별 수는 '플레이' 버튼 안 서브텍스트로 표시
@@ -9945,6 +9952,7 @@
         if (prepSaved && prepSaved.rerollUsed) prepRerollUsed = true; // v9.6: 나갔다 다시 들어와도 리롤 사용 여부 유지
         openPrepOverlay();
       }
+      resizeCanvas(); // v9.6: 버프 칩 표시 등으로 남은 높이가 바뀐 뒤 보드 크기 재계산
       return true;
     }
 
@@ -10906,6 +10914,7 @@
       renderBuffChip();
       updateHUD();
       renderItemUI();
+      resizeCanvas(); // v9.6: 버프 칩 유무 변화로 남은 높이가 달라지면 보드 재계산
       lastReroll = { slot: i, from: outOld, to: pick, activeTypes: cur.slice(), at: Date.now() };
       showToast(`🔄 ${skillsOf(outOld).animal} → ${skillsOf(pick).animal} 리롤!`);
       return lastReroll;
