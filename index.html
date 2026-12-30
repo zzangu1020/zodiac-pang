@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v9.5" />
+  <meta name="game-version" content="v9.6" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -2289,6 +2289,158 @@
     }
     .stage-daily-btn span { font-size: 9px; font-weight: 700; color: #6b4c9c; }
     .stage-daily-btn:active { transform: translateY(2px); box-shadow: none; }
+    /* =========================================================
+       v9.6: 태블릿·대화면 반응형 — 세로(800×1280·1024×1366) 보드 확대·수직 균형,
+             가로/PC 와이드(1280×800·1920×945) 한 화면 수납. 폰(<600px)은 좌우 여백만 줄여 보드를 96~98vw 로 확대.
+       ========================================================= */
+    /* v9.6: 폰 — 좌우 여백 0 · 트레이 테두리/패딩 최소화(테두리 2px×2 + 여백 2px×2 = 8px) → 보드 96~98vw */
+    .play-screen {
+      padding-left: calc(0px + var(--sal, env(safe-area-inset-left, 0px)));
+      padding-right: calc(0px + var(--sar, env(safe-area-inset-right, 0px)));
+    }
+    .play-screen .board-tray { padding: 2px; border-width: 2px; }
+    .play-screen .board-tray::before { inset: 2px; border-radius: 19px; }
+    @media (min-width: 600px) and (min-height: 600px) {
+      .screen {
+        max-width: 820px;
+        padding: calc(14px + var(--sat, env(safe-area-inset-top, 0px))) calc(8px + var(--sar, env(safe-area-inset-right, 0px))) calc(18px + var(--sab, env(safe-area-inset-bottom, 0px))) calc(8px + var(--sal, env(safe-area-inset-left, 0px)));
+      }
+
+      /* ── 인게임 HUD·보드·툴바: 화면 폭·높이를 균형 있게 사용 ── */
+      .play-screen {
+        gap: 8px;
+        padding: calc(14px + var(--sat, env(safe-area-inset-top, 0px))) calc(8px + var(--sar, env(safe-area-inset-right, 0px))) calc(18px + var(--sab, env(safe-area-inset-bottom, 0px))) calc(8px + var(--sal, env(safe-area-inset-left, 0px)));
+      }
+      .play-screen > * { flex-shrink: 0; }
+      .play-screen .mini-top { height: 46px; }
+      .play-screen .circle-btn { width: 44px; height: 44px; font-size: 19px; }
+      .play-screen .heart-pill { padding: 5px 16px; font-size: 17px; gap: 8px; }
+      .play-screen .heart-timer { font-size: 14px; }
+      .play-screen .heart-plus { width: 22px; height: 22px; font-size: 16px; }
+      .play-screen .top-toggles { gap: 10px; }
+
+      .play-screen .hud-banner { padding: 9px 20px; border-radius: 24px; gap: 14px; }
+      .play-screen .hud-label { font-size: 14px; gap: 6px; }
+      .play-screen .diff-dot { padding: 2px 9px; font-size: 12px; }
+      .play-screen .hud-val { font-size: 28px; }
+      .play-screen .hud-val#scoreEl, .play-screen .hud-val#targetEl { line-height: 1.08; }
+      .play-screen .bar-track { height: 10px; margin-top: 3px; }
+      .play-screen .moves-shield { width: 70px; height: 70px; border-radius: 20px; }
+      .play-screen .moves-shield span { font-size: 12px; }
+      .play-screen .moves-shield strong { font-size: 30px; }
+
+      .play-screen .fever-strip { height: 22px; font-size: 14px; gap: 8px; padding: 0 8px; }
+      .play-screen .fever-track { height: 13px; }
+      .play-screen .combo-chip { font-size: 13px; padding: 2px 9px; }
+
+      .play-screen .types-strip { height: 28px; margin-top: -2px; font-size: 14px; gap: 8px; }
+      .play-screen .types-icons { gap: 4px; }
+      .play-screen .types-icons img { width: 26px; height: 26px; padding: 1.5px; border-radius: 8px; border-width: 2px; }
+      .play-screen .buff-chip { height: 28px; font-size: 13px; padding: 0 12px 0 4px; }
+      .play-screen .buff-chip-tag { font-size: 11px; padding: 3px 7px; }
+
+      .play-screen .board-wrap { align-items: center; padding-top: 0; }
+      .play-screen .board-tray { padding: 3px; border-width: 3px; border-radius: 25px; }
+      .play-screen .board-tray::before { inset: 2px; border-radius: 21px; }
+      .play-screen #gameCanvas { border-radius: 19px; }
+
+      .play-screen .tool-dock { padding: 4px 2px 0; gap: 10px; }
+      .play-screen .dock-btn { padding: 9px 6px 10px; font-size: 14px; gap: 3px; border-radius: 22px; }
+      .play-screen .dock-btn span.ico { width: 32px; height: 32px; }
+      .play-screen .dock-btn span.ico svg { width: 32px; height: 32px; }
+      .play-screen .dock-badge { min-width: 24px; height: 24px; font-size: 13px; top: -8px; right: -6px; }
+
+      /* ── 타이틀 화면: 태블릿 크기에 맞춰 비례 확대 ── */
+      .title-top { margin-top: 5vh; }
+      .title-badge { font-size: 14px; padding: 5px 18px; }
+      .title-logo { font-size: 78px; -webkit-text-stroke: 4.5px; }
+      .title-sub { font-size: 17px; padding: 7px 20px; }
+      .mascot-row img { width: 92px; height: 92px; margin: 0 -8px; }
+      .mascot-row img:nth-child(2) { width: 104px; height: 104px; }
+      .mascot-row img:nth-child(3) { width: 110px; height: 110px; }
+      .mascot-row img:nth-child(4) { width: 100px; height: 100px; }
+      .title-actions { max-width: 460px; gap: 14px; }
+      .play-cta { padding: 20px 26px; font-size: 28px; }
+      .play-cta-sub { font-size: 15px; }
+      .title-sub-row { gap: 12px; }
+      .title-sub-row .pill-btn { padding: 13px 12px; }
+      .pill-btn { font-size: 17px; padding: 11px 18px; }
+      .title-gear-btn { width: 46px; height: 46px; font-size: 20px; }
+
+      /* ── 모달: 좁은 막대 대신 적절한 폭으로 중앙 정렬 ── */
+      .modal-card { max-width: 480px; padding: 24px 22px 22px; }
+      .modal-card h2 { font-size: 28px; }
+      .modal-desc { font-size: 16px; }
+      .modal-stars { font-size: 42px; }
+      .m-btn { padding: 14px 16px; font-size: 17px; border-radius: 16px; }
+      .modal-actions { gap: 12px; margin-top: 18px; }
+      .prep-card, .daily-card, .skill-card, .settings-card, .ach-card { max-width: 500px; }
+      .stage-card { max-width: 720px; padding: 16px 14px; }
+      .stage-head h2 { font-size: 27px; }
+      .stage-progress { font-size: 14px; }
+      .stage-back-btn { width: 46px; height: 46px; font-size: 22px; }
+      .stage-enter-btn { font-size: 17px; padding: 13px 16px; border-radius: 16px; }
+      .stage-tabs { gap: 8px; padding: 10px 2px 4px; }
+      .stage-tab { font-size: 15px; padding: 8px 14px; }
+      .stage-daily-btn { font-size: 15px; padding: 9px 10px; }
+      .stage-daily-btn span { font-size: 12px; }
+      .stage-grid { grid-template-columns: repeat(6, 1fr); gap: 8px; }
+      .st-cell { min-height: 68px; }
+      .st-num { font-size: 18px; }
+      .st-stars { font-size: 13px; }
+      .st-tag { font-size: 12px; }
+      .st-unlock span:last-child { font-size: 12px; }
+
+      .codex-tab { font-size: 17px; padding: 10px 10px; }
+      .codex-tabs { gap: 8px; }
+      .skill-progress { font-size: 14px; }
+      .fusion-guide, .buff-guide { font-size: 13px; padding: 8px 10px; }
+      .skill-grid { gap: 10px; }
+      .sk-cell { padding: 8px 10px; gap: 8px; border-radius: 16px; }
+      .sk-cell img { width: 48px; height: 48px; }
+      .sk-cell b { font-size: 15px; }
+      .sk-cell small { font-size: 13px; }
+      .sk-lock { font-size: 11.5px; }
+      .sk-preview-btn { font-size: 13px; padding: 5px 10px; }
+      .buff-group-head b { font-size: 16px; }
+      .buff-group-head span { font-size: 13px; }
+      .buff-cell { padding: 8px 10px; gap: 8px; border-radius: 14px; }
+      .buff-icons img { width: 32px; height: 32px; }
+      .buff-sil { width: 26px; height: 26px; font-size: 13px; }
+      .buff-info b { font-size: 14px; }
+      .buff-info small { font-size: 12px; }
+
+      .prep-stage { font-size: 15px; }
+      .prep-animals { gap: 8px; }
+      .prep-animal { padding: 9px 4px 7px; font-size: 14px; border-radius: 16px; gap: 3px; }
+      .prep-animal img { width: 56px; height: 56px; }
+      .prep-hint { font-size: 13px; }
+      .prep-buff { padding: 10px 12px; font-size: 13px; }
+      .prep-buff-tag { font-size: 11px; padding: 2px 8px; }
+      .prep-buff-top b { font-size: 16px; }
+      .prep-buff-tier { font-size: 12px; }
+      .prep-buff-list { font-size: 12px; }
+      .m-btn.reroll { font-size: 17px; padding: 14px 12px; }
+
+      .daily-date { font-size: 14px; }
+      .daily-animals { gap: 8px; }
+      .daily-animal { padding: 9px 4px 7px; font-size: 14px; border-radius: 16px; gap: 3px; }
+      .daily-animal img { width: 56px; height: 56px; }
+      .daily-fortune { padding: 11px 13px; }
+      .daily-fortune b { font-size: 15px; }
+      .daily-fortune p { font-size: 16px; }
+      .daily-buff-line { font-size: 13px; padding: 8px 10px; }
+
+      .ach-row { padding: 9px 10px; gap: 10px; }
+      .ach-stamp { width: 46px; height: 46px; font-size: 22px; }
+      .ach-info b { font-size: 15px; }
+      .ach-info b .ach-cond { font-size: 12.5px; }
+      .ach-info small { font-size: 12px; }
+      .ach-btn { font-size: 14px; padding: 9px 12px; min-width: 76px; }
+      .set-name b { font-size: 15px; }
+      .set-name small { font-size: 12px; }
+      .ad-revive-note { font-size: 13px; }
+    }
   </style>
 </head>
 <body>
@@ -2695,7 +2847,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.5";
+    const GAME_VERSION = "v9.6";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). v9.4: 71관문부터는 12종 중 5종이 매 판 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -3494,6 +3646,8 @@
         };
         const dc = d.cloud && typeof d.cloud === "object" ? d.cloud : null;
         const cloud = { linked: !!(dc && dc.linked), name: dc && typeof dc.name === "string" ? dc.name : null, at: dc && Number(dc.at) || 0 };
+        // v9.6: 관문별 출정 준비 저장(5마리 + 1마리 리롤 사용 여부) — 잘못된 기록은 걸러낸다
+        const prep = normalizePrepMap(d.prep);
         return {
           unlocked: Math.max(1, Math.min(MAX_STAGE, d.unlocked || 1)),
           stars: d.stars && typeof d.stars === "object" ? d.stars : {},
@@ -3501,11 +3655,11 @@
           lastHeartAt: d.lastHeartAt || Date.now(),
           adHearts: { date: dah && typeof dah.date === "string" ? dah.date : "", used: dah ? Math.max(0, Math.min(AD_HEART_DAILY_MAX, Math.floor(Number(dah.used) || 0))) : 0 },
           items, chestClaimedStars: Math.max(0, Math.floor(Number(d.chestClaimedStars) || 0)),
-          stats, settings, cloud, buffs, daily,
+          stats, settings, cloud, buffs, daily, prep,
           ach: { claimed: (da.claimed && typeof da.claimed === "object") ? da.claimed : {}, title: typeof da.title === "string" ? da.title : null }
         };
       } catch {
-        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), settings: defaultSettings(), cloud: { linked: false, name: null, at: 0 }, ach: { claimed: {}, title: null }, buffs: { unlocked: {}, rewarded: {} }, daily: { lastClearDate: "", streak: 0, totalClears: 0 } };
+        return { unlocked: 1, stars: {}, hearts: MAX_HEARTS, lastHeartAt: Date.now(), adHearts: { date: "", used: 0 }, items: defaultItems(), chestClaimedStars: 0, stats: defaultStats(), settings: defaultSettings(), cloud: { linked: false, name: null, at: 0 }, ach: { claimed: {}, title: null }, buffs: { unlocked: {}, rewarded: {} }, daily: { lastClearDate: "", streak: 0, totalClears: 0 }, prep: {} };
       }
     }
     let save = loadSave();
@@ -3813,7 +3967,8 @@
     let toastTimer = null;
     let boardSizePx = 360;
     const PAD = 5;
-    const TRAY_CHROME = 18; // v9.2: 보드 트레이 테두리(3px×2) + 안쪽 여백(6px×2) — CSS .play-screen .board-tray 와 일치
+    const TRAY_CHROME = 8;         // v9.6: 폰 — 트레이 테두리(2px×2) + 안쪽 여백(2px×2). CSS .play-screen .board-tray 와 일치
+    const TRAY_CHROME_TABLET = 12; // v9.6: 태블릿 — 트레이 테두리(3px×2) + 안쪽 여백(3px×2)
 
     let currentStage = save.unlocked;
     let config = getStageConfig(currentStage);
@@ -3975,6 +4130,9 @@
     window.addEventListener("unhandledrejection", (e) => { window.__zpErrors.push("rejection:" + String(e && e.reason)); });
 
     function cellPx() { return (boardSizePx - PAD * 2) / SIZE; }
+    // v9.6: 보드가 커진 태블릿에서 캔버스 연출 글자·배지도 비례 확대(폰 362px 기준, 최소 1·최대 ~2.1배)
+    function fxScaleFor(px) { return Math.max(1, Math.min(2.1, (Number(px) || 0) / 362)); }
+    function fxUiScale() { return fxScaleFor(boardSizePx); }
     function makeTile(type, r, c, spawnY = r) {
       return { id: nextTileId++, type, special: null, ice: 0, rx: c, ry: spawnY, scale: 1, alpha: 1 };
     }
@@ -3998,14 +4156,33 @@
       c.closePath();
     }
 
+    // v9.6: 태블릿·대화면 레이아웃 판정 — CSS @media (min-width:600px) and (min-height:600px) 와 같은 조건(짧은 변 ≥ 600)
+    function tabletLayoutOn(vw, vh) {
+      const w = Number(vw) || 0, h = Number(vh) || 0;
+      return Math.min(w, h) >= 600;
+    }
+    function trayChromeFor(vw, vh) { return tabletLayoutOn(vw, vh) ? TRAY_CHROME_TABLET : TRAY_CHROME; }
+    // v9.6: 보드 크기 계산.
+    //  · 폰(<600): 보드 = min(98vw, 470, 남은 폭, 남은 높이) — 좌우 여백 0·트레이 크롬 8px → 390×844 보드 382(97.9vw), 360×740 보드 352(97.8vw)
+    //  · 태블릿: 보드 = min(94vw, 760px, 남은 폭, 남은 높이) — 800×1280 보드 752, 1024×1366 보드 760, 1280×800 보드 = 남은 높이에 맞춤
+    function computeBoardPx(wrapW, wrapH, vw, vh) {
+      const wW = Math.max(0, Number(wrapW) || 0), wH = Math.max(0, Number(wrapH) || 0);
+      const vwN = Number(vw) || 0, vhN = Number(vh) || 0;
+      if (tabletLayoutOn(vwN, vhN)) {
+        const chrome = TRAY_CHROME_TABLET;
+        const maxByVw = Math.round(vwN * 0.94);
+        return Math.max(250, Math.min(760, maxByVw, wW - chrome, wH - chrome));
+      }
+      const chrome = TRAY_CHROME;
+      const maxByVw = Math.round(vwN * 0.98);
+      return Math.max(250, Math.min(470, maxByVw, wW - chrome, wH - chrome));
+    }
     function resizeCanvas() {
       if (skillPreviewOpen) return; // v8.7: 도감 미리보기 중에는 미리보기 캔버스 설정을 건드리지 않는다
       const tray = canvas.parentElement;
       const wrap = tray.parentElement;
-      const maxW = wrap.clientWidth - TRAY_CHROME;
-      const maxH = wrap.clientHeight - TRAY_CHROME;
-      boardSizePx = Math.max(250, Math.min(410, maxW, maxH));
-      tray.style.width = (boardSizePx + TRAY_CHROME) + "px";
+      boardSizePx = computeBoardPx(wrap.clientWidth, wrap.clientHeight, window.innerWidth, window.innerHeight);
+      tray.style.width = (boardSizePx + trayChromeFor(window.innerWidth, window.innerHeight)) + "px";
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas.style.width = boardSizePx + "px";
       canvas.style.height = boardSizePx + "px";
@@ -4151,10 +4328,10 @@
     }
 
     function spawnFloat(r, c, text, big = false, color = null) {
-      const cs = cellPx();
+      const cs = cellPx(), fs = fxUiScale();
       floatTexts.push({
-        x: Math.max(46, Math.min(boardSizePx - 46, PAD + (c + 0.5) * cs)),
-        y: Math.max(24, PAD + (r + 0.5) * cs),
+        x: Math.max(46 * fs, Math.min(boardSizePx - 46 * fs, PAD + (c + 0.5) * cs)),
+        y: Math.max(24 * fs, PAD + (r + 0.5) * cs),
         text, big, color, life: 1
       });
     }
@@ -4410,12 +4587,13 @@
         fade = p < 0.68 ? 1 : Math.max(0, 1 - (p - 0.68) / 0.32);
         rot = -0.05 * Math.exp(-p * 5.0) * Math.cos(p * Math.PI * 3.0);
       }
-      const x = ft.x, y = ft.y - rise;
+      const S = fxUiScale(); // v9.6: 확대 보드에서 콤보 배지 비례 확대
+      const x = ft.x, y = ft.y - rise * S;
       ctx.save();
       ctx.globalAlpha = fade;
       ctx.translate(x, y);
       ctx.rotate(rot);
-      ctx.scale(sc, sc);
+      ctx.scale(sc * S, sc * S);
       ctx.font = "400 25px " + UI_FONT;
       const tw = ctx.measureText(ft.text).width;
       ctx.font = "700 11px " + UI_FONT;
@@ -4999,10 +5177,11 @@
         if (ft.life <= 0) { floatTexts.splice(i, 1); continue; }
         ctx.save();
         ctx.globalAlpha = Math.min(1, ft.life * 1.4);
-        ctx.font = (ft.big ? "400 20px " : "400 16px ") + UI_FONT;
+        const ftS = fxUiScale(); // v9.6: 확대 보드에서 점수 팝업 글자도 비례 확대
+        ctx.font = (ft.big ? "400 " + Math.round(20 * ftS) + "px " : "400 " + Math.round(16 * ftS) + "px ") + UI_FONT;
         ctx.textAlign = "center";
         ctx.strokeStyle = "#fffaf0";
-        ctx.lineWidth = 4;
+        ctx.lineWidth = 4 * ftS;
         ctx.strokeText(ft.text, ft.x, ft.y);
         ctx.fillStyle = ft.color || (ft.big ? "#d9342b" : "#3a220e");
         ctx.fillText(ft.text, ft.x, ft.y);
@@ -5991,16 +6170,17 @@
     }
     function drawCutinNameTag(x, y, text, accent, alpha) {
       if (alpha <= 0.02) return;
+      const S = fxUiScale(); // v9.6: 확대 보드 대응 비례 스케일
       ctx.save();
       ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
-      ctx.font = "400 12.5px " + UI_FONT;
+      ctx.font = "400 " + Math.round(12.5 * S) + "px " + UI_FONT;
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      const w = ctx.measureText(text).width + 24, h = 21;
+      const w = ctx.measureText(text).width + 24 * S, h = 21 * S;
       drawRoundRect(ctx, x - w / 2, y - h / 2, w, h, h / 2);
       ctx.fillStyle = "rgba(40, 22, 8, 0.86)"; ctx.fill();
-      ctx.lineWidth = 2; ctx.strokeStyle = hexA(accent, 0.95); ctx.stroke();
+      ctx.lineWidth = 2 * S; ctx.strokeStyle = hexA(accent, 0.95); ctx.stroke();
       ctx.fillStyle = "#fff4c2";
-      ctx.fillText(text, x, y + 0.5);
+      ctx.fillText(text, x, y + 0.5 * S);
       ctx.restore();
     }
 
@@ -6239,7 +6419,7 @@
       if (el < 0) return;
       if (el > fusionBanner.dur) { fusionBanner = null; return; }
       const p1 = fusionBanner.phase1 != null ? fusionBanner.phase1 : fusionBanner.dur * 0.5;
-      const W = boardSizePx;
+      const W = boardSizePx, S = fxUiScale(); // v9.6: 확대 보드 대응 비례 스케일
       const text = fusionBanner.text, sub = fusionBanner.sub || "";
       const fontTitle = "400 26px " + UI_FONT;
       const fontSub = "400 11px " + BODY_FONT;
@@ -6259,14 +6439,15 @@
         centerY = 0; topPinned = true;
       }
       if (alpha <= 0.01) return;
+      const drawScale = scale * S;
       ctx.save();
       ctx.translate(W / 2, centerY);
-      ctx.scale(scale, scale);
+      ctx.scale(drawScale, drawScale);
       ctx.font = fontTitle;
       const tw = ctx.measureText(text).width;
-      const w = Math.min((W - 14) / scale, Math.max(tw + 68, 196));
+      const w = Math.min((W - 14) / drawScale, Math.max(tw + 68, 196));
       const h = sub ? 68 : 54;
-      const x = -w / 2, y = topPinned ? 2 / scale : -h / 2;
+      const x = -w / 2, y = topPinned ? 2 / drawScale : -h / 2;
       hanjiStrip(x, y, w, h, alpha);
       // 좌우 붉은 인장
       const my = y + h / 2;
@@ -6308,7 +6489,7 @@
       if (el < 0) return;
       if (el > skillPopup.dur) { skillPopup = null; return; }
       const p1 = skillPopup.phase1 || 0;
-      const W = boardSizePx;
+      const W = boardSizePx, S = fxUiScale(); // v9.6: 확대 보드 대응 비례 스케일
       let alpha, scale, anchorY;
       if (p1 > 0 && el < p1) {
         const p = el / p1;
@@ -6334,10 +6515,11 @@
       let sw = 0;
       if (sub) { ctx.font = fontSub; sw = ctx.measureText(sub).width; }
       const sealW = 34;
-      const w = Math.min((W - 8) / scale, Math.max(tw + sealW + 26, sw + 26));
+      const drawScale = scale * S;
+      const w = Math.min((W - 8) / drawScale, Math.max(tw + sealW + 26, sw + 26));
       const h = sub ? 50 : 38;
       ctx.translate(W / 2, anchorY);
-      ctx.scale(scale, scale);
+      ctx.scale(drawScale, drawScale);
       const x = -w / 2, y = 0;
       inkBadge(x, y, w, h, alpha); // v9.2: 연한 한지 → 먹빛 고대비 배지
       // 붉은 인장(도장) 원 + 글리프
@@ -9725,6 +9907,8 @@
         const at = Array.from(new Set(runOpts.activeTypes.filter(t => Number.isInteger(t) && t >= 0 && t < 12))).sort((x, y) => x - y);
         if (at.length >= 2) { config.activeTypes = at; config.typeCount = at.length; }
       }
+      // v9.6: 71관문~(운세판 제외)은 관문별 저장된 출정 5마리·리롤 상태를 복원(없으면 새로 저장). 새 판/다음 관문은 새로 뽑는다.
+      const prepSaved = daily ? null : resolvePrepForRun(currentStage, config, runOpts);
       activeBuff = applyRunBuff(config); // v9.5: 71관문~(5종 랜덤)·운세판은 최상위 조합 버프 1개 반영
       score = config.startScore || 0; moves = config.moves;
       invalidSwaps = 0; lastFeverBonus = null;
@@ -9757,7 +9941,10 @@
       prepOpen = false; prepRerollUsed = false; prepSelected = -1; prepAdBusy = false; prepAdCountdown = 0; prepToken++; lastReroll = null;
       document.getElementById("prepModal").classList.remove("open");
       if (daily) recordBuffUnlocks(config.activeTypes, "daily");
-      else if (currentStage >= FIVE_RANDOM_FROM) openPrepOverlay();
+      else if (currentStage >= FIVE_RANDOM_FROM) {
+        if (prepSaved && prepSaved.rerollUsed) prepRerollUsed = true; // v9.6: 나갔다 다시 들어와도 리롤 사용 여부 유지
+        openPrepOverlay();
+      }
       return true;
     }
 
@@ -9857,6 +10044,7 @@
           const finalStars = Math.max(1, calcStars(score, config));
           save.stars[currentStage] = Math.max(save.stars[currentStage] || 0, finalStars);
           if (currentStage >= save.unlocked && currentStage < MAX_STAGE) save.unlocked = currentStage + 1;
+          clearPrepState(currentStage); // v9.6: 클리어한 관문의 출정 준비 기록은 소비(다음 방문은 새 판)
           // v8.5: 클리어 시에는 하트·타이머를 건드리지 않는다 (실패할 때만 1개 차감)
           persist(); updateProgressUI();
           const bags = availableBags();
@@ -9866,8 +10054,8 @@
             `${currentStage}관문 클리어!`,
             "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
             `점수 ${score.toLocaleString()}점\n남은 이동 ${remainMoves}수 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${buffNote}${bagNote}`,
-            "재도전", () => startStage(currentStage),
-            currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1))
+            "재도전", () => startStage(currentStage, { fresh: true }),
+            currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1), { fresh: true })
           );
           startClearConfetti(); // v9.3: 클리어 모달과 함께 한지 벚꽃잎·금박 조각 컨페티 (2.0초 후 자동 종료)
         });
@@ -9897,7 +10085,7 @@
           },
           "다시 도전", () => {
             chargeFailHeart();
-            startStage(currentStage);
+            startStage(currentStage, { fresh: true }); // v9.6: 실패 후 다시 도전은 새 판
           }
         );
         showReviveOption();
@@ -9924,7 +10112,7 @@
     document.getElementById("startBtn").onclick = () => { ensureAudio(); openStagePicker(); };
     document.getElementById("ruleBtn").onclick = () => showModal(
       "게임 규칙", "✨🌀↔↕",
-      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현 · 71관문부터는 12종 중 5종이 매 판 랜덤!)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🎴 도감 버프 24종: 71관문~ 5종 랜덤·오늘의 운세판에서 그 판 5마리의 조합(육합·삼합·방합·사신지·조화·전설)이 포함되면 자동 해금! 인게임에는 최상위 1개만 적용(5마리>4마리>3마리>2마리), 최초 해금 보상은 1회만!\n🔄 71관문~ 출정 준비에서 📺 광고로 5마리 중 1마리 리롤(판당 1회)!\n🔮 오늘의 운세판: 매일(한국 시간 자정) 바뀌는 5마리 + 오늘의 운세 · 클리어 기록은 하루 1회!\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
+      "• 가로 4개 = ↔ 한 줄 제거\n• 세로 4개 = ↕ 한 줄 제거\n• 직선 5개 · T/L처럼 합쳐진 동일 그룹 5개 이상 = 12지신 고유 스킬! 동물이 보드 위를 직접 달리고 뛰어다니며 스킬을 터뜨려요 (📖 도감)\n• 2×2 사각형 = 🌀 회오리 (주변 마름모 13칸 폭발)\n• 10관문마다 새 동물 1종 해금! (10·20·30…70관문에 12지신 전원 해금, 한 판에는 5~7종이 랜덤 출현 · 71관문부터는 12종 중 5종이 매 판 랜덤!)\n\n아이템과 고유 스킬 타일은 스왑하거나 두 번 톡 탭해 단독 발동할 수 있어요!\n💞 스킬 타일 2개를 서로 스왑 = 합체! 두 동물이 좌우에서 교차 등장 + 둘 다 발동 + 점수 ×1.5 · 피버 +25\n• 같은 동물끼리 = 각성(스킬 2배 강화)\n• 전설의 궁합 5종: 용호상박 · 성실 콤비 · 폭풍 질주 · 복덩이 발굴 · 새벽 휘감기\n🎁 별 15개마다 별 복주머니 → 부활권(이동 +3) · 떡메 · 무료 섞기\n💖 이동 소진 시 부활권으로 이동 +3 부활! 🔨 떡메는 이동 소모 0으로 1칸 격파!\n📺 부활권이 없으면 관문당 1회 '광고 보고 부활하기'로 이동 +3 부활! (광고 SDK 연결 전 테스트 모드)\n🎴 도감 버프 24종: 71관문~ 5종 랜덤·오늘의 운세판에서 그 판 5마리의 조합(육합·삼합·방합·사신지·조화·전설)이 포함되면 자동 해금! 인게임에는 최상위 1개만 적용(5마리>4마리>3마리>2마리), 최초 해금 보상은 1회만!\n🔄 71관문~ 출정 준비에서 📺 광고로 5마리 중 1마리 리롤(판당 1회)! 같은 관문은 나갔다 다시 들어와도 같은 5마리·리롤 사용 여부가 그대로 유지돼요(재도전·다음 관문은 새 판)!\n🔮 오늘의 운세판: 매일(한국 시간 자정) 바뀌는 5마리 + 오늘의 운세 · 클리어 기록은 하루 1회!\n🏆 도장판 업적을 달성하면 보상과 칭호를 받아요\n목표 점수를 넘기면 게이지가 가득 차고 관문 클리어!\n⭐ 별 1~3성 기준: 목표 점수 = ⭐ 1성 · 목표의 125% = ⭐⭐ 2성 · 목표의 150% = ⭐⭐⭐ 3성 (게이지 틱이 기준!)\n돌파하면 남은 수만큼 보너스 퍼레이드! (탭하면 건너뛰기)\n💡 9초 넘게 가만히 있으면 힌트가 살짝 반짝여요!\n3콤보부터 보드가 흔들리고, 콤보로 피버 게이지가 차면\n피버 타임 진입! 5수 동안 점수 2배 + 보너스 스킬 타일 1개 깜짝 등장!\n• 매치가 안 되는 잘못된 이동도 남은 수 -1\n5의 배수는 어려움, 10의 배수는 극악 관문!\n❤️ 하트는 관문에 실패(부활 없이 홈·재도전)할 때만 1개 차감! 성공·다음 관문에서는 차감되지 않고, 15분마다 1개씩 저절로 충전돼요.\n📺 광고를 보면 하루 3회까지 하트 +1 충전! (상단 ❤️ 탭 또는 하트 부족 모달)",
       "닫기", null,
       "플레이", () => { ensureAudio(); openStagePicker(); }
     );
@@ -9964,7 +10152,7 @@
       if (hammerMode) { selected = null; hintPair = null; showToast("🔨 깰 칸을 탭하세요! (이동 소모 0)"); sfxSwap(); }
       renderItemUI();
     };
-    document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; if (dailyMode) { startDailyRun(dailyRunDate); return; } startStage(currentStage); };
+    document.getElementById("restartBtn").onclick = () => { if (paradeActive) return; if (dailyMode) { startDailyRun(dailyRunDate); return; } startStage(currentStage, { fresh: true }); }; // v9.6: 재도전은 새 판
     document.getElementById("stagesBtn").onclick = () => { if (paradeActive) return; openStagePicker(); };
 
     // ===== v8: 12지신 스킬 도감 (v8.1: 관문 해금 배지) =====
@@ -10531,6 +10719,81 @@
       return codexTab;
     }
 
+    // ===== v9.6: 관문별 출정 준비 상태 저장 — 5마리 조합 + 1마리 리롤 사용 여부 =====
+    //  · 같은 관문은 나갔다 다시 들어와도 같은 5마리·리롤 사용 여부를 유지한다(리롤 재입장 초기화 허점 차단).
+    //  · 새 판(재도전·다시 도전)·다음 관문·클리어 후에는 정상 갱신, 오늘의 운세판(daily)은 건드리지 않는다.
+    const PREP_SAVE_LIMIT = 60; // 최근 60개 관문까지 보관(오래된 기록은 자동 정리)
+    function normalizePrepTypes(types) {
+      if (!Array.isArray(types)) return null;
+      const clean = Array.from(new Set(types.filter(t => Number.isInteger(t) && t >= 0 && t < 12))).sort((a, b) => a - b);
+      return clean.length === FIVE_RANDOM_COUNT ? clean : null;
+    }
+    function normalizePrepMap(raw) {
+      const out = {};
+      if (!raw || typeof raw !== "object") return out;
+      for (const k in raw) {
+        const st = Number(k);
+        if (!Number.isInteger(st) || st < FIVE_RANDOM_FROM || st > MAX_STAGE) continue;
+        const e = raw[k];
+        if (!e || typeof e !== "object") continue;
+        const types = normalizePrepTypes(e.types);
+        if (!types) continue;
+        out[String(st)] = { types, rerollUsed: !!e.rerollUsed, at: Math.max(0, Number(e.at) || 0) };
+      }
+      return out;
+    }
+    function prepStateOf(stage) {
+      if (!save.prep || typeof save.prep !== "object") save.prep = {};
+      const e = save.prep[String(stage)];
+      if (!e) return null;
+      const types = normalizePrepTypes(e.types);
+      if (!types) return null;
+      return { types, rerollUsed: !!e.rerollUsed, at: Math.max(0, Number(e.at) || 0) };
+    }
+    function savePrepState(stage, types, rerollUsed) {
+      if (!(stage >= FIVE_RANDOM_FROM && stage <= MAX_STAGE)) return null;
+      const clean = normalizePrepTypes(types);
+      if (!clean) return null;
+      if (!save.prep || typeof save.prep !== "object") save.prep = {};
+      const entry = { types: clean, rerollUsed: !!rerollUsed, at: Date.now() };
+      save.prep[String(stage)] = entry;
+      const keys = Object.keys(save.prep);
+      if (keys.length > PREP_SAVE_LIMIT) {
+        keys.sort((a, b) => ((save.prep[a] && Number(save.prep[a].at)) || 0) - ((save.prep[b] && Number(save.prep[b].at)) || 0));
+        while (keys.length > PREP_SAVE_LIMIT) delete save.prep[keys.shift()];
+      }
+      persist();
+      return entry;
+    }
+    function clearPrepState(stage) {
+      if (!save.prep || typeof save.prep !== "object") return false;
+      const key = String(stage);
+      if (!(key in save.prep)) return false;
+      delete save.prep[key];
+      persist();
+      return true;
+    }
+    // startStage 공통: 71관문~ 5마리 조합·리롤 사용 여부 결정(저장 복원 ↔ 새로 뽑기)
+    function resolvePrepForRun(stage, cfg, runOpts) {
+      if (!(stage >= FIVE_RANDOM_FROM) || !cfg || !Array.isArray(cfg.activeTypes) || cfg.activeTypes.length !== FIVE_RANDOM_COUNT) return null;
+      const explicit = !!(runOpts && Array.isArray(runOpts.activeTypes) && runOpts.activeTypes.length >= 2);
+      const fresh = !!((runOpts && runOpts.fresh) || explicit); // 새 판(재도전·다시 도전)·다음 관문·검증용 직접 지정
+      if (fresh) {
+        const t = normalizePrepTypes(cfg.activeTypes) || cfg.activeTypes.slice();
+        savePrepState(stage, t, false);
+        return { types: t.slice(), rerollUsed: false };
+      }
+      const saved = prepStateOf(stage);
+      if (saved) {
+        cfg.activeTypes = saved.types.slice();
+        cfg.typeCount = saved.types.length;
+        return saved;
+      }
+      const t = normalizePrepTypes(cfg.activeTypes) || cfg.activeTypes.slice();
+      savePrepState(stage, t, false);
+      return { types: t.slice(), rerollUsed: false };
+    }
+
     // ===== v9.5: 71관문~ 출정 준비 — 12종 중 5종 랜덤 · 1마리 리롤(광고 · 판당 1회) =====
     function prepEligible() { return !dailyMode && currentStage >= FIVE_RANDOM_FROM && !!config && Array.isArray(config.activeTypes) && config.activeTypes.length === FIVE_RANDOM_COUNT; }
     function prepSelect(slot) {
@@ -10626,6 +10889,7 @@
       cur.sort((a, b) => a - b);
       config.activeTypes = cur;
       config.typeCount = cur.length;
+      savePrepState(currentStage, cur, true); // v9.6: 리롤한 5마리·사용 여부를 관문별로 즉시 저장
       activeBuff = applyRunBuff(config); // 바뀐 5마리로 버프 재계산(최상위 1개)
       score = config.startScore || 0;
       moves = config.moves;
@@ -11055,12 +11319,12 @@
       },
       skillBook: (open = true) => { if (open) openSkillBook(); else closeSkillBook(); return document.getElementById("skillModal").classList.contains("open"); },
       begin: (stage = 1, opts = {}) => {
-        const { fullHearts = true, activeTypes = null } = opts || {};
+        const { fullHearts = true, activeTypes = null, reenter = false } = opts || {};
         if (!document.getElementById("playScreen").classList.contains("active")) openPlayScreen();
         save.unlocked = Math.max(save.unlocked, stage);
         if (fullHearts) { save.hearts = MAX_HEARTS; save.lastHeartAt = Date.now(); }
         persist(); renderHeartUI();
-        const started = startStage(stage, activeTypes ? { activeTypes } : {});
+        const started = startStage(stage, activeTypes ? { activeTypes } : (reenter ? {} : { fresh: true }));
         return { started, stage: currentStage, active, moves, target: config.target, typeCount: config.typeCount, unlockedCount: config.unlockedCount, boardTypeCount: config.boardTypeCount, activeTypes: (config.activeTypes || []).slice(), daily: dailyMode, buff: activeBuff ? activeBuff.id : null };
       },
       prep: (opts = {}) => {
@@ -11329,6 +11593,26 @@
           audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
         };
       },
+      // ===== v9.6 검증용 훅: 태블릿 레이아웃 계산 · 관문별 출정 준비 저장 =====
+      v96: () => ({
+        version: GAME_VERSION,
+        tablet: tabletLayoutOn(window.innerWidth, window.innerHeight),
+        viewport: { w: window.innerWidth, h: window.innerHeight },
+        boardPx: boardSizePx, trayPx: boardSizePx + trayChromeFor(window.innerWidth, window.innerHeight), trayChrome: trayChromeFor(window.innerWidth, window.innerHeight),
+        fxUiScale: Number(fxUiScale().toFixed(3)),
+        fxScaleFor: (px) => Number(fxScaleFor(px).toFixed(3)),
+        prepSave: JSON.parse(JSON.stringify(save.prep || {})),
+        prepState: prepStateOf(currentStage),
+        prepRerollUsed, prepOpen,
+        layout: (() => {
+          const tray = boardTrayEl(); const wrap = tray && tray.parentElement;
+          return { wrapW: wrap ? wrap.clientWidth : 0, wrapH: wrap ? wrap.clientHeight : 0 };
+        })()
+      }),
+      layoutFor: (vw, vh, wrapW, wrapH) => computeBoardPx(wrapW, wrapH, vw, vh),
+      prepSaveFor: (stage, types, used) => savePrepState(stage, types, used),
+      prepClear: (stage) => clearPrepState(stage),
+      prepGet: (stage) => prepStateOf(stage),
       // ===== v9.5 검증용 훅: 조합 버프 24종 · 출정 준비/1마리 리롤 · 오늘의 12지신 운세판 =====
       v95: () => ({
         version: GAME_VERSION,
