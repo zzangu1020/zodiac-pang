@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#7ec4ee" />
-  <meta name="game-version" content="v9.6" />
+  <meta name="game-version" content="v9.7" />
   <!-- v8.7: 메인 UI 폰트를 Bagel Fat One(베이글팻, SIL OFL)으로 교체 · 작은 설명 문구는 Gowun Dodum(고운돋움, SIL OFL) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -660,7 +660,7 @@
     }
     /* v8.7: 메인 UI(타이틀·버튼·관문 번호/배지·HUD 숫자·모달 제목)는 Bagel Fat One */
     .title-logo, .title-badge, .play-cta, .pill-btn, .modal-card h2, .hud-val, .moves-shield strong, .moves-shield span,
-    .dock-btn, .m-btn, .circle-btn, .title-gear-btn, .set-name b, .google-status, .m-btn.google {
+    .dock-btn, .m-btn, .circle-btn, .title-gear-btn, .set-name b, .google-status, .m-btn.google, .gs-ready, .gs-go {
       font-family: "Bagel Fat One", "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
       letter-spacing: 0.2px;
     }
@@ -2440,7 +2440,136 @@
       .set-name b { font-size: 15px; }
       .set-name small { font-size: 12px; }
       .ad-revive-note { font-size: 13px; }
+
+      /* v9.7: "게임 스타트!" 뱃지 · 결과 모달 3버튼(타이틀로·재도전·다음 관문) 확대 */
+      .game-start-banner .gs-plaque { padding: 22px 36px 24px; border-radius: 32px; }
+      .game-start-banner .gs-plaque::before, .game-start-banner .gs-plaque::after { top: 12px; width: 12px; height: 12px; }
+      .game-start-banner .gs-plaque::before { left: 14px; }
+      .game-start-banner .gs-plaque::after { right: 14px; }
+      .game-start-banner .gs-ready { font-size: 20px; padding: 4px 20px 6px; letter-spacing: 4px; }
+      .game-start-banner .gs-go { font-size: 56px; -webkit-text-stroke: 4px; text-shadow: 0 6px 0 #6b3c14, 0 12px 22px rgba(58, 32, 10, 0.35); }
+      #modalActions.three { gap: 8px; }
+      #modalActions.three .m-btn { padding-left: 10px; padding-right: 10px; font-size: 16px; }
     }
+    /* =========================================================
+       v9.7: "준비 → 게임 스타트!" 시작 연출 · 결과 모달 '타이틀로' 버튼
+       ========================================================= */
+    /* v9.7: 보드 중앙 한지·금빛 뱃지 — 입력은 그대로 통과(pointer-events:none)하고, 탭하면 즉시 스킵 */
+    .game-start-banner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      z-index: 7;
+      opacity: 0;
+      visibility: hidden;
+    }
+    .game-start-banner.show { opacity: 1; visibility: visible; }
+    .gs-plaque {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-width: 60%;
+      max-width: 92%;
+      padding: 16px 22px 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #fffdf6 0%, #f9e8c4 62%, #f2d59c 100%);
+      border: 3px solid #9f6a34;
+      box-shadow:
+        0 6px 0 #6f451d,
+        0 16px 34px rgba(25, 14, 4, 0.42),
+        inset 0 0 0 2px rgba(255, 232, 170, 0.7),
+        inset 0 10px 18px rgba(255, 255, 255, 0.55);
+      text-align: center;
+    }
+    .gs-plaque::before,
+    .gs-plaque::after {
+      content: "";
+      position: absolute;
+      top: 8px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #ffe9a8 0%, #e8a11e 60%, #a9680b 100%);
+      box-shadow: 0 1px 2px rgba(60, 30, 4, 0.45);
+    }
+    .gs-plaque::before { left: 10px; }
+    .gs-plaque::after { right: 10px; }
+    .gs-ready, .gs-go { grid-area: 1 / 1; }
+    .gs-ready {
+      display: inline-block;
+      padding: 3px 13px 4px;
+      border-radius: 999px;
+      background: #e9534c;
+      color: #fff8e6;
+      border: 2px solid #fff3dc;
+      font-size: 15px;
+      line-height: 1.15;
+      letter-spacing: 3px;
+      box-shadow: 0 3px 0 #a92e28, 0 6px 12px rgba(80, 20, 12, 0.25);
+      opacity: 0;
+    }
+    .gs-go {
+      display: block;
+      font-size: 34px;
+      line-height: 1.14;
+      letter-spacing: 0.4px;
+      color: #fff5d6;
+      -webkit-text-stroke: 2.6px #6b3c14;
+      paint-order: stroke fill;
+      text-shadow: 0 4px 0 #6b3c14, 0 8px 16px rgba(58, 32, 10, 0.35);
+      white-space: nowrap;
+      opacity: 0;
+    }
+    /* 타임라인(총 1.05초): 뱃지 팝인(0~0.34s) · "준비" 팝인(0~0.26s)→0.24s에 살짝 줄며 퇴장 · "게임 스타트!" 팝인(0.24s~) · 페이드아웃(0.9~1.05s) */
+    .game-start-banner.show .gs-plaque { animation: gsPlaqueIn 0.34s cubic-bezier(0.22, 1.35, 0.36, 1) both, gsPlaqueOut 0.15s ease-in 0.9s forwards; }
+    .game-start-banner.show .gs-ready { animation: gsReadyPop 0.26s cubic-bezier(0.22, 1.5, 0.36, 1) both, gsReadyOut 0.16s ease-in 0.24s forwards; }
+    .game-start-banner.show .gs-go { animation: gsGoPop 0.44s cubic-bezier(0.18, 1.55, 0.34, 1) 0.24s both; }
+    @keyframes gsPlaqueIn {
+      0% { transform: rotate(-6deg) scale(0.7); opacity: 0; }
+      60% { opacity: 1; }
+      100% { transform: rotate(-2deg) scale(1); opacity: 1; }
+    }
+    @keyframes gsPlaqueOut {
+      0% { transform: rotate(-2deg) scale(1); opacity: 1; }
+      100% { transform: rotate(1deg) scale(1.08) translateY(-10px); opacity: 0; }
+    }
+    @keyframes gsReadyPop {
+      0% { transform: scale(0.4); opacity: 0; }
+      65% { transform: scale(1.14); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes gsReadyOut {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.72) translateY(-8px); opacity: 0; }
+    }
+    @keyframes gsGoPop {
+      0% { transform: scale(0.28) rotate(4deg); opacity: 0; }
+      58% { transform: scale(1.13) rotate(-3deg); opacity: 1; }
+      80% { transform: scale(0.97) rotate(-1.5deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .game-start-banner.show .gs-plaque,
+      .game-start-banner.show .gs-ready,
+      .game-start-banner.show .gs-go { animation: none !important; }
+      .game-start-banner.show .gs-ready { opacity: 0; }
+      .game-start-banner.show .gs-go { opacity: 1; transform: rotate(-2deg); }
+    }
+
+    /* v9.7: 결과 모달 '타이틀로' 버튼 + 3버튼(타이틀로·재도전·다음 관문) 한 줄 배치 */
+    .m-btn.home {
+      background: linear-gradient(180deg, #fffaf0 0%, #f6e3bd 100%);
+      border-color: #c9a679;
+      color: #6b3c14;
+      box-shadow: 0 3px 0 #9b7a4f;
+    }
+    .modal-actions .m-btn { white-space: nowrap; }
+    .modal-actions.three { gap: 6px; }
+    .modal-actions.three .m-btn { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+    .modal-actions.three .m-btn.home { flex: 0.92; }
   </style>
 </head>
 <body>
@@ -2544,6 +2673,13 @@
         <canvas id="gameCanvas"></canvas>
         <!-- v9.3: 3연쇄 이상 금빛·호박빛 한지 발광 오라 레이어 -->
         <div id="comboAura" class="combo-aura" aria-hidden="true"></div>
+        <!-- v9.7: "준비 → 게임 스타트!" 시작 연출 (보드 중앙 · 입력 통과 · 탭하면 스킵) -->
+        <div id="gameStartBanner" class="game-start-banner" aria-hidden="true">
+          <div class="gs-plaque">
+            <span class="gs-ready">준비</span>
+            <span class="gs-go">게임 스타트!</span>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -2567,7 +2703,8 @@
       <div id="modalAdReviveNote" class="ad-revive-note"></div>
       <button id="modalAdHeartBtn" class="m-btn adheart" style="display:none;"></button>
       <div id="modalAdHeartNote" class="ad-revive-note"></div>
-      <div class="modal-actions">
+      <div id="modalActions" class="modal-actions">
+        <button id="modalHomeBtn" class="m-btn home" type="button" style="display:none;">타이틀로</button>
         <button id="modalSubBtn" class="m-btn">닫기</button>
         <button id="modalMainBtn" class="m-btn primary">확인</button>
       </div>
@@ -2847,7 +2984,7 @@
     // ===== v8: 12지신 고유 5매치 스킬 정의 =====
     // tile.type / assets/z{i}.png 인덱스와 1:1 대응 (실제 스프라이트 확인 완료)
     // 0 쥐, 1 소, 2 호랑이, 3 토끼, 4 용, 5 뱀, 6 말, 7 양, 8 원숭이, 9 닭, 10 개, 11 돼지
-    const GAME_VERSION = "v9.6";
+    const GAME_VERSION = "v9.7";
     // v8.5: 10관문마다 1종씩 해금(1~9: 5종 … 70~: 12종). v9.4: 71관문부터는 12종 중 5종이 매 판 랜덤 출현.
     //   1~9: 5종(쥐~용) / 10~: 6종(+뱀) / 20~: 7종(+말) / 30~: 8종(+양) / 40~: 9종(+원숭이)
     //   50~: 10종(+닭) / 60~: 11종(+개) / 70~: 12종(+돼지) — 70관문에 12지신 전원 해금
@@ -3175,15 +3312,64 @@
       if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
       return audioCtx;
     }
-    // 모든 효과음은 이 마스터 게인을 거쳐 나간다 (sfxVol 일괄 적용)
+    // 모든 효과음은 이 마스터 체인을 거쳐 나간다 (sfxVol 일괄 적용 + 마스터 컴프레서 + 미세 리버브)
+    //  v9.7: 입력 버스(sfxBus) → [건조 신호 + 짧은 합성 리버브] → 마스터 컴프레서 → sfxMaster(볼륨) → destination
+    let sfxBus = null;         // 모든 보이스가 연결되는 입력 버스
+    let sfxReverbNode = null;  // 짧은 합성 임펄스 리버브 (나무 마루·한지방 울림)
+    let sfxNoiseBuf = null;
+    function sfxNoise(ac) {
+      if (sfxNoiseBuf && sfxNoiseBuf.sampleRate === ac.sampleRate) return sfxNoiseBuf;
+      const len = Math.floor(ac.sampleRate * 1.0);
+      const buf = ac.createBuffer(1, len, ac.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      sfxNoiseBuf = buf;
+      return buf;
+    }
+    // v9.7: 약 0.8초 합성 임펄스 리버브 — 작은 방의 이른 반사 + 부드럽게 감쇠하는 잔향 (파일 0개)
+    function sfxImpulse(ac) {
+      if (sfxReverbNode && sfxReverbNode.context === ac) return sfxReverbNode;
+      if (typeof ac.createConvolver !== "function" || typeof ac.createBuffer !== "function") return null;
+      const sr = ac.sampleRate || 44100, dur = 0.8, len = Math.max(1, Math.floor(sr * dur));
+      let buf;
+      try { buf = ac.createBuffer(2, len, sr); } catch (e) { return null; }
+      for (let ch = 0; ch < 2; ch++) {
+        const d = buf.getChannelData(ch);
+        for (let i = 0; i < len; i++) {
+          const p = i / len;
+          d[i] = (Math.random() * 2 - 1) * Math.pow(1 - p, 2.8) * 0.5;
+        }
+        // 이른 반사(작은 방의 벽·나무 마루)
+        [0.011, 0.019, 0.031, 0.047].forEach((sec, k) => {
+          const idx = Math.floor(sec * (ch ? 1.09 : 1) * sr);
+          if (idx < len) d[idx] += (ch ? -1 : 1) * (0.42 - k * 0.08);
+        });
+      }
+      const cv = ac.createConvolver(); cv.buffer = buf;
+      sfxReverbNode = cv;
+      return cv;
+    }
     function sfxOut(ac) {
       if (!ac) return null;
       if (!sfxMaster || sfxMaster.context !== ac) {
-        sfxMaster = ac.createGain();
-        sfxMaster.gain.value = Math.max(0, Math.min(1, sfxVol));
-        sfxMaster.connect(ac.destination);
+        const gain = ac.createGain();
+        gain.gain.value = Math.max(0, Math.min(1, sfxVol));
+        const bus = ac.createGain(); bus.gain.value = 1.0;
+        let tail = bus;
+        if (typeof ac.createDynamicsCompressor === "function") {
+          const comp = ac.createDynamicsCompressor();
+          comp.threshold.value = -16; comp.knee.value = 18; comp.ratio.value = 3.2; comp.attack.value = 0.004; comp.release.value = 0.16;
+          bus.connect(comp); tail = comp;
+        }
+        tail.connect(gain); gain.connect(ac.destination);
+        const cv = sfxImpulse(ac);
+        if (cv) {
+          const wet = ac.createGain(); wet.gain.value = 0.18;
+          bus.connect(cv); cv.connect(wet); wet.connect(tail);
+        }
+        sfxMaster = gain; sfxBus = bus;
       }
-      return sfxMaster;
+      return sfxBus || sfxMaster;
     }
     function ensureAudio() {
       const ac = getAudioCtx();
@@ -3221,37 +3407,120 @@
       osc.start(now);
       osc.stop(now + dur + 0.01);
     }
-    function sfxSwap() { const m = feverActive ? 1.2 : 1; playTone(360 * m, 0.06, "sine", 0.06, 510 * m); }
-    function sfxBad() { playTone(210, 0.12, "triangle", 0.07, 145); }
-    function sfxPop(chain) {
-      const base = (440 + Math.min(chain - 1, 6) * 85) * (feverActive ? 1.24 : 1);
-      playTone(base, 0.09, "triangle", 0.09, base * 1.4);
+
+    // ===== v9.7: 효과음 전면 리뉴얼 — 따뜻하고 찰진 캐주얼 퍼즐 사운드 =====
+    //  · 보이스 프리미티브(모두 (ac, out, t, ...) 형태라 실시간 재생과 오프라인 미리듣기 렌더가 같은 코드를 공유)
+    //  · 마림바/칼림바 · 우드블록 · 물방울 · 벨 하모닉 · 둥근 서브 타격 + 여과된 노이즈 트랜지언트
+    function svNoise(ac, out, t, o = {}) {
+      if (!out) return;
+      const dur = Math.max(0.015, o.dur || 0.08);
+      const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
+      const flt = ac.createBiquadFilter();
+      flt.type = o.type || "bandpass";
+      flt.frequency.setValueAtTime(Math.max(30, o.freq || 1200), t);
+      if (o.to) flt.frequency.exponentialRampToValueAtTime(Math.max(30, o.to), t + dur);
+      flt.Q.value = o.q == null ? 1 : o.q;
+      const g = ac.createGain();
+      const peak = o.peak == null ? 0.05 : o.peak, atk = Math.max(0.001, o.attack == null ? 0.003 : o.attack);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + Math.min(atk, dur * 0.6));
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      src.connect(flt); flt.connect(g); g.connect(out);
+      const off = Math.random() * 0.6;
+      src.start(t, off, dur + 0.05); src.stop(t + dur + 0.06);
     }
-    function sfxSpecial() {
-      const m = feverActive ? 1.22 : 1;
-      playTone(540 * m, 0.13, "sine", 0.1, 900 * m);
-      setTimeout(() => playTone(780 * m, 0.16, "triangle", 0.09, 1120 * m), 45);
+    // 마림바/칼림바 말렛: 맑은 기음 + 4배음 '톡' + 말렛 노이즈 트랜지언트
+    function svMallet(ac, out, t, freq, peak = 0.12, dur = 0.3, opts = {}) {
+      if (!out || !(freq > 0)) return;
+      const bright = opts.bright == null ? 1 : opts.bright;
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(freq, t);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.003);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
+      const o2 = ac.createOscillator(); o2.type = "sine";
+      o2.frequency.setValueAtTime(Math.min(18000, freq * 3.98), t);
+      const g2 = ac.createGain();
+      g2.gain.setValueAtTime(0.0001, t);
+      g2.gain.linearRampToValueAtTime(peak * 0.2 * bright, t + 0.002);
+      g2.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.04, dur * 0.3));
+      o2.connect(g2); g2.connect(out); o2.start(t); o2.stop(t + dur * 0.32 + 0.02);
+      svNoise(ac, out, t, { type: "bandpass", freq: Math.max(900, Math.min(5200, freq * 4.2)), q: 1.1, peak: peak * 0.3, attack: 0.002, dur: 0.024 });
     }
-    function sfxFever() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => playTone(f, 0.17, "triangle", 0.1), i * 70));
+    // 우드블록 '또각': 짧게 튀는 나무 톡
+    function svWood(ac, out, t, freq = 520, peak = 0.16, dur = 0.06) {
+      if (!out || !(freq > 0)) return;
+      const o = ac.createOscillator(); o.type = "triangle";
+      o.frequency.setValueAtTime(freq * 1.16, t);
+      o.frequency.exponentialRampToValueAtTime(freq, t + 0.012);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.002);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + Math.max(0.03, dur));
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + Math.max(0.03, dur) + 0.02);
+      svNoise(ac, out, t, { type: "bandpass", freq: Math.min(6000, freq * 2.6), q: 1.6, peak: peak * 0.5, attack: 0.001, dur: Math.max(0.018, dur * 0.5) });
     }
-    function sfxWin() {
-      [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.18, "triangle", 0.1), i * 85));
+    // 물방울 '뽀글': 위로 동그랗게 튀는 사인
+    function svDrop(ac, out, t, from = 520, to = 880, peak = 0.1, dur = 0.11) {
+      if (!out || !(from > 0) || !(to > 0)) return;
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(to, t + dur * 0.55);
+      o.frequency.exponentialRampToValueAtTime(to * 0.82, t + dur);
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.006);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.02);
+    }
+    // 맑은 벨/차임 하모닉: 비화성 배음이 부드럽게 잦아드는 종소리
+    function svBell(ac, out, t, freq = 880, peak = 0.08, dur = 0.6) {
+      if (!out || !(freq > 0)) return;
+      [[1, 1, 1], [2.0, 0.34, 0.62], [2.76, 0.18, 0.4], [5.4, 0.08, 0.22]].forEach(([r, a, d]) => {
+        const f = freq * r; if (f > 16000) return;
+        const o = ac.createOscillator(); o.type = "sine";
+        o.frequency.setValueAtTime(f, t);
+        const g = ac.createGain();
+        const dd = Math.max(0.08, dur * d);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(peak * a, t + 0.005);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dd);
+        o.connect(g); g.connect(out); o.start(t); o.stop(t + dd + 0.03);
+      });
+    }
+    // 둥근 서브 타격(둥·쿵): 낮은 사인 피치 강하 + 여과된 북가죽 노이즈
+    function svThump(ac, out, t, low = 70, from = 150, peak = 0.2, dur = 0.3) {
+      if (!out) return;
+      const o = ac.createOscillator(); o.type = "sine";
+      o.frequency.setValueAtTime(from, t);
+      o.frequency.exponentialRampToValueAtTime(Math.max(24, low), t + Math.min(0.12, dur * 0.4));
+      const g = ac.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + 0.005);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
+      svNoise(ac, out, t, { type: "lowpass", freq: 700, to: 190, q: 0.7, peak: peak * 0.3, attack: 0.003, dur: Math.min(0.14, dur * 0.55) });
+    }
+    // 부드러운 활공(휘익·포효·울음): 피치가 매끄럽게 미끄러지는 톤
+    function svGlide(ac, out, t, f0, f1, dur, peak = 0.08, type = "triangle") {
+      if (!out || !(f0 > 0) || !(f1 > 0)) return;
+      const o = ac.createOscillator(); o.type = type;
+      o.frequency.setValueAtTime(f0, t);
+      o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+      const g = ac.createGain();
+      const atk = Math.min(0.03, dur * 0.25);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(peak, t + atk);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.03);
     }
 
-    // ===== v8.5: 묵직한 스킬/합체 타격음 헬퍼 (대북·징·베기·충격 레이어) =====
-    let sfxNoiseBuf = null;
-    function sfxNoise(ac) {
-      if (sfxNoiseBuf && sfxNoiseBuf.sampleRate === ac.sampleRate) return sfxNoiseBuf;
-      const len = Math.floor(ac.sampleRate * 1.0);
-      const buf = ac.createBuffer(1, len, ac.sampleRate);
-      const d = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-      sfxNoiseBuf = buf;
-      return buf;
-    }
+    // ===== v8.5: 묵직한 스킬/합체 타격음 헬퍼 (대북·징·베기·충격 레이어) — v9.7: 선택적 출력 노드(out) 지원 =====
     // 대북 쿵: 낮은 사인 피치 강하 + 북가죽 노이즈
-    function sfxDrumAt(ac, t, low = 58, peak = 0.2, dur = 0.34, pitchFrom = 150) {
+    function sfxDrumAt(ac, t, low = 58, peak = 0.2, dur = 0.34, pitchFrom = 150, out = null) {
+      const dst = out || sfxOut(ac);
       const o = ac.createOscillator(); o.type = "sine";
       o.frequency.setValueAtTime(pitchFrom, t);
       o.frequency.exponentialRampToValueAtTime(low, t + Math.min(0.15, dur * 0.45));
@@ -3259,7 +3528,7 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(sfxOut(ac));
+      o.connect(g); g.connect(dst);
       o.start(t); o.stop(t + dur + 0.02);
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
       const lp = ac.createBiquadFilter(); lp.type = "lowpass";
@@ -3268,11 +3537,12 @@
       ng.gain.setValueAtTime(0.0001, t);
       ng.gain.linearRampToValueAtTime(peak * 0.55, t + 0.004);
       ng.gain.exponentialRampToValueAtTime(0.0001, t + 0.12);
-      src.connect(lp); lp.connect(ng); ng.connect(sfxOut(ac));
-      src.start(t); src.stop(t + 0.16);
+      src.connect(lp); lp.connect(ng); ng.connect(dst);
+      src.start(t, Math.random() * 0.5, 0.2); src.stop(t + 0.2);
     }
     // 징 울림: 비화성 배음 여러 개의 긴 여운 + 금속성 쉬머
-    function sfxJingAt(ac, t, peak = 0.09, dur = 1.0, base = 170) {
+    function sfxJingAt(ac, t, peak = 0.09, dur = 1.0, base = 170, out = null) {
+      const dst = out || sfxOut(ac);
       const partials = [1, 1.47, 2.09, 2.56, 3.18, 4.12];
       partials.forEach((r, k) => {
         const o = ac.createOscillator(); o.type = "sine";
@@ -3282,7 +3552,7 @@
         g.gain.setValueAtTime(0.0001, t);
         g.gain.linearRampToValueAtTime((peak / partials.length) * (1.9 - k * 0.22), t + 0.008);
         g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-        o.connect(g); g.connect(sfxOut(ac));
+        o.connect(g); g.connect(dst);
         o.start(t); o.stop(t + d + 0.04);
       });
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
@@ -3291,11 +3561,12 @@
       g2.gain.setValueAtTime(0.0001, t);
       g2.gain.linearRampToValueAtTime(peak * 0.32, t + 0.01);
       g2.gain.exponentialRampToValueAtTime(0.0001, t + dur * 0.5);
-      src.connect(hp); hp.connect(g2); g2.connect(sfxOut(ac));
-      src.start(t); src.stop(t + dur * 0.6);
+      src.connect(hp); hp.connect(g2); g2.connect(dst);
+      src.start(t, Math.random() * 0.4, dur * 0.6 + 0.05); src.stop(t + dur * 0.6 + 0.06);
     }
     // 베기: 대역 통과 노이즈 스윕
-    function sfxSlashAt(ac, t, peak = 0.15, dur = 0.16, high = 3600, low = 480) {
+    function sfxSlashAt(ac, t, peak = 0.15, dur = 0.16, high = 3600, low = 480, out = null) {
+      const dst = out || sfxOut(ac);
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
       const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 1.1;
       bp.frequency.setValueAtTime(high, t);
@@ -3304,11 +3575,12 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(sfxOut(ac));
-      src.start(t); src.stop(t + dur + 0.02);
+      src.connect(bp); bp.connect(g); g.connect(dst);
+      src.start(t, Math.random() * 0.6, dur + 0.05); src.stop(t + dur + 0.06);
     }
     // 휘익: 컷인 돌진/불꽃 바람 소리
-    function sfxWhooshAt(ac, t, peak = 0.1, dur = 0.24, from = 500, to = 2600) {
+    function sfxWhooshAt(ac, t, peak = 0.1, dur = 0.24, from = 500, to = 2600, out = null) {
+      const dst = out || sfxOut(ac);
       const src = ac.createBufferSource(); src.buffer = sfxNoise(ac);
       const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = 0.9;
       bp.frequency.setValueAtTime(from, t);
@@ -3318,10 +3590,11 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + dur * 0.38);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      src.connect(bp); bp.connect(g); g.connect(sfxOut(ac));
-      src.start(t); src.stop(t + dur + 0.02);
+      src.connect(bp); bp.connect(g); g.connect(dst);
+      src.start(t, Math.random() * 0.6, dur + 0.05); src.stop(t + dur + 0.06);
     }
-    function sfxBlipAt(ac, t, freq, dur = 0.06, type = "triangle", peak = 0.08, slideTo = null) {
+    function sfxBlipAt(ac, t, freq, dur = 0.06, type = "triangle", peak = 0.08, slideTo = null, out = null) {
+      const dst = out || sfxOut(ac);
       const o = ac.createOscillator(); o.type = type;
       o.frequency.setValueAtTime(freq, t);
       if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + dur);
@@ -3329,16 +3602,202 @@
       g.gain.setValueAtTime(0.0001, t);
       g.gain.linearRampToValueAtTime(peak, t + 0.006);
       g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      o.connect(g); g.connect(sfxOut(ac));
+      o.connect(g); g.connect(dst);
       o.start(t); o.stop(t + dur + 0.02);
     }
+
+    // ── v9.7 공개 효과음: 실시간 래퍼(현재 시각 예약) + *At(ac, out, t, ...) 렌더 본체 ──
+    const SFX_NOTE_BASE = 261.63; // 평조 C4 — BGM(pentaFreq)과 같은 조성
+    // 콤보(연쇄) 상승 펜타토닉: 1연쇄 G4 → 7연쇄 A5 (궁-상-각-치-우 평조 음계만 사용)
+    function sfxPopFreq(chain = 1) { return Number(pentaFreq(3 + Math.max(0, Math.min(6, (chain | 0) - 1)), SFX_NOTE_BASE).toFixed(2)); }
+    function sfxNow(ac) { return ac.currentTime + 0.006; }
+
+    // 타일 탭: 칸마다 살짝 다른 높이의 부드러운 우드 '또각'
+    function sfxTileTap(r = 0, c = 0) {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      const deg = 1 + ((((r | 0) + (c | 0)) % 5) + 5) % 5;
+      sfxTileTapAt(ac, out, sfxNow(ac), pentaFreq(deg, SFX_NOTE_BASE), 0.085);
+    }
+    function sfxTileTapAt(ac, out, t, freq = 329.63, peak = 0.085) {
+      svWood(ac, out, t, freq, peak, 0.05);
+      svMallet(ac, out, t, freq, peak * 0.55, 0.12, { bright: 0.6 });
+    }
+    // 타일 스왑: '톡' 하고 살짝 튀어 오르는 물방울
+    function sfxSwap() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxSwapAt(ac, out, sfxNow(ac), feverActive ? 1.12 : 1);
+    }
+    function sfxSwapAt(ac, out, t, m = 1) {
+      svWood(ac, out, t, 440 * m, 0.12, 0.05);
+      svDrop(ac, out, t + 0.035, 520 * m, 760 * m, 0.075, 0.085);
+    }
+    // 오이동: 가볍게 가라앉는 두 음 아쉬움
+    function sfxBad() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxBadAt(ac, out, sfxNow(ac));
+    }
+    function sfxBadAt(ac, out, t) {
+      svMallet(ac, out, t, 220, 0.09, 0.16, { bright: 0.35 });
+      svMallet(ac, out, t + 0.075, 185, 0.075, 0.2, { bright: 0.3 });
+      svNoise(ac, out, t, { type: "lowpass", freq: 420, to: 220, q: 0.8, peak: 0.035, attack: 0.004, dur: 0.1 });
+    }
+    // 관문 실패: 가볍고 짧은 아쉬움 (따뜻하게 내려앉는 세 음 + 포근한 낮은 울림)
+    function sfxFail() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxFailAt(ac, out, sfxNow(ac));
+    }
+    function sfxFailAt(ac, out, t) {
+      svMallet(ac, out, t, pentaFreq(4, SFX_NOTE_BASE), 0.11, 0.26, { bright: 0.6 });
+      svMallet(ac, out, t + 0.11, pentaFreq(3, SFX_NOTE_BASE), 0.1, 0.3, { bright: 0.5 });
+      svMallet(ac, out, t + 0.23, pentaFreq(2, SFX_NOTE_BASE), 0.095, 0.42, { bright: 0.4 });
+      svThump(ac, out, t + 0.23, 84, 150, 0.1, 0.3);
+      svNoise(ac, out, t + 0.02, { type: "lowpass", freq: 520, to: 260, q: 0.7, peak: 0.03, attack: 0.03, dur: 0.4 });
+    }
+    // 매치 팝: 마림바 말렛 + 물방울 퍼커션 + 나무 바디 + 둥근 서브 (연쇄마다 평조 음계 상승)
+    function sfxPop(chain = 1) {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxPopAt(ac, out, sfxNow(ac), chain);
+    }
+    function sfxPopAt(ac, out, t, chain = 1) {
+      const ch = Math.max(1, Math.min(7, chain | 0));
+      const fq = sfxPopFreq(ch) * (feverActive ? 1.06 : 1);
+      // 1) 마림바 말렛: 찰진 기음 + 4배음 톡
+      svMallet(ac, out, t, fq, 0.135, 0.36, { bright: 1 });
+      // 2) 물방울 퍼커션: 살짝 늦게 톡 튀는 층
+      svDrop(ac, out, t + 0.012, fq * 1.5, fq * 2.25, 0.055, 0.1);
+      // 3) 우드 블록 바디: 짧고 단단한 중심
+      svWood(ac, out, t, fq * 0.5, 0.1, 0.055);
+      // 4) 3연쇄부터 반짝이는 윗층 하모닉, 5연쇄부터 한 겹 더
+      if (ch >= 3) svBell(ac, out, t + 0.02, fq * 2, 0.028 + 0.006 * (ch - 3), 0.34);
+      if (ch >= 5) svBell(ac, out, t + 0.05, fq * 3, 0.03, 0.4);
+      // 5) 깊은 타격 바디(낮은 둥근 서브)
+      svThump(ac, out, t, 92, 168, 0.075, 0.15);
+    }
+    // 특수 타일 생성: 반짝 올라가는 4음 아르페지오 + 샤라랑
+    function sfxSpecialCreate() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxSpecialCreateAt(ac, out, sfxNow(ac), feverActive ? 1.08 : 1);
+    }
+    function sfxSpecialCreateAt(ac, out, t, m = 1) {
+      [3, 4, 5, 7].forEach((deg, i) => svMallet(ac, out, t + i * 0.05, pentaFreq(deg, SFX_NOTE_BASE) * m, 0.105, 0.32, { bright: 1.1 }));
+      svBell(ac, out, t + 0.15, pentaFreq(8, SFX_NOTE_BASE) * m, 0.07, 0.6);
+      svBell(ac, out, t + 0.19, pentaFreq(10, SFX_NOTE_BASE) * m, 0.045, 0.5);
+      svNoise(ac, out, t, { type: "highpass", freq: 5200, q: 0.7, peak: 0.03, attack: 0.02, dur: 0.22 });
+    }
+    // 특수 타일 발동: 둥근 한 방 + 맑은 말렛 두 음 + 하모닉 벨 + 바람
+    function sfxSpecial() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxSpecialAt(ac, out, sfxNow(ac), feverActive ? 1.12 : 1);
+    }
+    function sfxSpecialAt(ac, out, t, m = 1) {
+      svThump(ac, out, t, 74, 190, 0.19, 0.28);
+      svMallet(ac, out, t, pentaFreq(4, SFX_NOTE_BASE) * m, 0.13, 0.34, { bright: 1.15 });
+      svMallet(ac, out, t + 0.06, pentaFreq(6, SFX_NOTE_BASE) * m, 0.11, 0.36, { bright: 1.1 });
+      svBell(ac, out, t + 0.02, pentaFreq(9, SFX_NOTE_BASE) * m, 0.06, 0.55);
+      sfxWhooshAt(ac, t, 0.07, 0.18, 600, 2800, out);
+    }
+    // 피버 타임: 상승 펜타토닉 팡파르 + 둥근 북 + 반짝임
+    function sfxFever() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxFeverAt(ac, out, sfxNow(ac));
+    }
+    function sfxFeverAt(ac, out, t) {
+      [3, 4, 5, 6, 7, 8].forEach((deg, i) => {
+        svMallet(ac, out, t + i * 0.055, pentaFreq(deg, SFX_NOTE_BASE), 0.115 + i * 0.006, 0.4, { bright: 1.1 });
+        svBell(ac, out, t + i * 0.055, pentaFreq(deg + 5, SFX_NOTE_BASE), 0.045, 0.5);
+      });
+      svThump(ac, out, t, 62, 170, 0.2, 0.4);
+      svNoise(ac, out, t + 0.1, { type: "bandpass", freq: 1200, to: 6500, q: 0.8, peak: 0.05, attack: 0.12, dur: 0.4 });
+    }
+    // 관문 클리어: 따뜻한 축하 아르페지오 (C5 E5 G5 C6 → 화음 + 반짝이는 벨)
+    function sfxWin() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxWinAt(ac, out, sfxNow(ac));
+    }
+    function sfxWinAt(ac, out, t) {
+      [5, 7, 8, 10].forEach((deg, i) => svMallet(ac, out, t + i * 0.085, pentaFreq(deg, SFX_NOTE_BASE), 0.12, 0.5, { bright: 1.15 }));
+      [5, 7, 8].forEach((deg, i) => svBell(ac, out, t + 0.36 + i * 0.03, pentaFreq(deg + 5, SFX_NOTE_BASE), 0.06, 1.0));
+      svThump(ac, out, t, 78, 180, 0.12, 0.3);
+      svThump(ac, out, t + 0.36, 70, 170, 0.15, 0.4);
+      [10, 12, 13, 14].forEach((deg, i) => svBell(ac, out, t + 0.5 + i * 0.07, pentaFreq(deg, SFX_NOTE_BASE), 0.028, 0.5));
+    }
+    // 하트 충전: 따뜻하게 올라가는 세 음 차임
     function sfxHeartCharge() {
       if (!soundOn) return;
       const ac = getAudioCtx(); if (!ac) return;
-      const t = ac.currentTime + 0.01;
-      sfxBlipAt(ac, t, 784, 0.12, "sine", 0.09, 1046);
-      sfxBlipAt(ac, t + 0.09, 1046, 0.16, "sine", 0.09, 1318);
-      sfxBlipAt(ac, t + 0.18, 1568, 0.22, "triangle", 0.07);
+      const out = sfxOut(ac); if (!out) return;
+      sfxHeartChargeAt(ac, out, sfxNow(ac));
+    }
+    function sfxHeartChargeAt(ac, out, t) {
+      [7, 8, 10].forEach((deg, i) => svMallet(ac, out, t + i * 0.09, pentaFreq(deg, SFX_NOTE_BASE), 0.105, 0.4, { bright: 1.05 }));
+      [8, 10, 12].forEach((deg, i) => svBell(ac, out, t + 0.06 + i * 0.09, pentaFreq(deg + 5, SFX_NOTE_BASE), 0.04, 0.6));
+    }
+    // "게임 스타트!" 징글: 또각 또각 "준비" → 밝은 펜타토닉 팡파레 (G4 A4 C5 D5 → E5+G5 화음 + 반짝임)
+    function sfxGameStart() {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxGameStartAt(ac, out, ac.currentTime + 0.01);
+    }
+    function sfxGameStartAt(ac, out, t) {
+      svWood(ac, out, t, 520, 0.11, 0.06);
+      svWood(ac, out, t + 0.14, 660, 0.12, 0.06);
+      [3, 4, 5, 6].forEach((deg, i) => svMallet(ac, out, t + 0.3 + i * 0.055, pentaFreq(deg, SFX_NOTE_BASE), 0.125, 0.36, { bright: 1.15 }));
+      svMallet(ac, out, t + 0.53, pentaFreq(7, SFX_NOTE_BASE), 0.13, 0.5, { bright: 1.15 });
+      svBell(ac, out, t + 0.53, pentaFreq(8, SFX_NOTE_BASE), 0.075, 0.75);
+      svBell(ac, out, t + 0.58, pentaFreq(10, SFX_NOTE_BASE), 0.05, 0.6);
+      svThump(ac, out, t + 0.3, 84, 190, 0.1, 0.24);
+      svThump(ac, out, t + 0.53, 74, 180, 0.15, 0.32);
+      svNoise(ac, out, t + 0.5, { type: "highpass", freq: 5600, q: 0.7, peak: 0.028, attack: 0.02, dur: 0.3 });
+    }
+    // 버튼 탭: 아주 가벼운 나무 '톡' (모든 버튼 공용)
+    function sfxBtn(strong = false) {
+      if (!soundOn) return;
+      const ac = getAudioCtx(); if (!ac) return;
+      const out = sfxOut(ac); if (!out) return;
+      sfxBtnAt(ac, out, ac.currentTime + 0.002, strong);
+    }
+    function sfxBtnAt(ac, out, t, strong = false) {
+      svWood(ac, out, t, strong ? 660 : 560, strong ? 0.085 : 0.06, 0.045);
+      svMallet(ac, out, t, strong ? 784 : 659.25, strong ? 0.05 : 0.035, 0.1, { bright: 0.5 });
+    }
+    // v9.7: 버튼 탭 공용 사운드 — 게임 동작 전용 버튼(.dock-btn)은 자체 효과음을 쓰므로 제외
+    document.addEventListener("click", (e) => {
+      const t = e && e.target;
+      const btn = t && t.closest ? t.closest("button") : null;
+      if (!btn || btn.disabled) return;
+      if (btn.classList && btn.classList.contains("dock-btn")) return;
+      sfxBtn(!!(btn.classList && (btn.classList.contains("primary") || btn.classList.contains("play-cta") || btn.classList.contains("m-btn"))));
+    }, true);
+    // v9.7 검증용: 효과음 엔진 구성 정보(테스트·문서용)
+    function sfxDesignInfo() {
+      const names = ["sfxTileTap", "sfxSwap", "sfxPop", "sfxSpecialCreate", "sfxSpecial", "sfxSkill", "sfxSkillCutin", "sfxFusionCutin", "sfxFusion", "sfxFever", "sfxWin", "sfxFail", "sfxBad", "sfxBtn", "sfxGameStart", "sfxHeartCharge"];
+      const missing = names.filter((n) => { try { return eval("typeof " + n) !== "function"; } catch (e) { return true; } });
+      return {
+        engine: "v9.7-warm-casual",
+        reverb: true, compressor: true, files: 0,
+        sounds: names, missing,
+        comboNotes: [1, 2, 3, 4, 5, 6, 7].map((ch) => sfxPopFreq(ch)),
+        scale: "평조(C-D-E-G-A) 펜타토닉 — BGM과 동일 조성"
+      };
     }
 
     // 전통 5음계(평조: 궁-상-각-치-우) 가야금·실로폰 풍 절차적 BGM
@@ -5266,6 +5725,7 @@
         const tappedTile = grid[up.r] && grid[up.r][up.c];
         if (!selected) {
           selected = up;
+          sfxTileTap(up.r, up.c); // v9.7: 타일 탭 '또각'
           if (tappedTile && tappedTile.special) {
             showToast("한 번 더 탭하면 발동!");
           }
@@ -5282,6 +5742,7 @@
           trySwap(a, up); return;
         } else {
           selected = up;
+          sfxTileTap(up.r, up.c); // v9.7: 타일 탭 '또각'
           if (tappedTile && tappedTile.special) {
             showToast("한 번 더 탭하면 발동!");
           }
@@ -5580,14 +6041,17 @@
         phase1: p1, dur: mini ? 700 * skillTimingMult : (CUTIN_MS + 700) * skillTimingMult
       };
     }
-    // v8.6: Phase 1 컷인 등장 효과음 — 휘익 + 짧은 대북 한 방 (Phase 2에서 본격 타격음이 울린다)
+    // v9.7: Phase 1 컷인 등장 효과음 — 부드러운 휘익 + 둥근 우드 '톡' (Phase 2에서 본격 스킬 타격음이 울린다)
     function sfxSkillCutin(type) {
       if (!soundOn) return;
       const ac = getAudioCtx(); if (!ac) return;
-      const t = ac.currentTime + 0.005;
-      const m = feverActive ? 1.1 : 1;
-      sfxDrumAt(ac, t, 74, 0.11, 0.2, 130);
-      sfxWhooshAt(ac, t, 0.09, 0.26, 320, 2200 * m);
+      const out = sfxOut(ac); if (!out) return;
+      sfxSkillCutinAt(ac, out, ac.currentTime + 0.005, feverActive ? 1.1 : 1);
+    }
+    function sfxSkillCutinAt(ac, out, t, m = 1) {
+      sfxWhooshAt(ac, t, 0.075, 0.24, 360, 1900 * m, out);
+      svWood(ac, out, t, 330, 0.13, 0.09);
+      svMallet(ac, out, t, pentaFreq(3, SFX_NOTE_BASE) * m, 0.08, 0.2, { bright: 0.7 });
     }
     function pushSkillFx(fx) { fx.t0 = fxNow(); fx.dur = (fx.dur || 520) * skillTimingMult; skillFx.push(fx); }
     function addFeverGauge(n) {
@@ -5596,125 +6060,146 @@
       if (feverGauge >= FEVER_MAX) startFever();
       renderFeverUI();
     }
-    // v8.5: 스킬 SFX 전면 개편 — 가벼운 신스 삐리릭 대신 대북(쿵)·징 울림 + 베기/충격/불꽃 레이어.
-    //   각 동물 고유 소리(발톱 3연타·불꽃 포효·말굽 질주·동전 쏟아짐 등)를 위에 얹는다. 음소거(soundOn) 연동.
+    // v9.7: 스킬 SFX 전면 리뉴얼 — 맑은 말렛 타격 + 하모닉 벨(5도) + 둥근 서브 타격 + 여과된 바람(코어),
+    //   위에 각 동물 고유 소리(또각 갉기·묵직한 뿌우·3연 베기·통통 튀는 물방울·포효·스르륵·말굽·종소리·동전 샤라랑)를 얹는다.
     function sfxSkillCore(ac, t, m, opts = {}) {
       const { drum = 0.2, low = 56, jing = 0.085, slash = 0.11, whoosh = 0.1 } = opts;
-      sfxDrumAt(ac, t, low, drum, 0.36);
-      sfxJingAt(ac, t + 0.012, jing, 0.95, 150 * m);
-      sfxWhooshAt(ac, t, whoosh, 0.22, 420, 2800 * m);
-      sfxSlashAt(ac, t + 0.02, slash, 0.18, 3200 * m, 520);
+      const out = opts.out || sfxOut(ac);
+      if (!out) return;
+      const base = opts.base || SFX_NOTE_BASE;
+      svThump(ac, out, t, low, low * 2.6, drum, 0.36);
+      svMallet(ac, out, t, pentaFreq(5, base) * m, Math.max(0.075, drum * 0.62), 0.34, { bright: 1.15 });
+      svBell(ac, out, t + 0.01, pentaFreq(8, base) * m, Math.max(0.035, jing * 0.62), 0.75);
+      svNoise(ac, out, t + 0.02, { type: "bandpass", freq: 3400 * m, to: 720, q: 1.0, peak: slash * 0.55, attack: 0.004, dur: 0.18 });
+      sfxWhooshAt(ac, t, whoosh * 0.8, 0.22, 420, 2800 * m, out);
     }
-    // v8.6: 합체 Phase 1(컷인 교차 등장)용 가벼운 휘익·북소리 — Phase 2에서 본격 합체 타격음이 울린다
+    // v9.7: 합체 Phase 1(컷인 교차 등장) — 부드러운 휘익 + 우드 톡 (Phase 2에서 본격 합체 타격음이 울린다)
     function sfxFusionCutin() {
       if (!soundOn) return;
       const ac = getAudioCtx(); if (!ac) return;
-      const t = ac.currentTime + 0.005;
-      sfxWhooshAt(ac, t, 0.11, 0.3, 300, 2600);
-      sfxDrumAt(ac, t + 0.02, 70, 0.12, 0.22, 140);
+      const out = sfxOut(ac); if (!out) return;
+      sfxFusionCutinAt(ac, out, ac.currentTime + 0.005);
     }
+    function sfxFusionCutinAt(ac, out, t) {
+      sfxWhooshAt(ac, t, 0.085, 0.3, 300, 2400, out);
+      svWood(ac, out, t + 0.02, 300, 0.12, 0.09);
+      svMallet(ac, out, t + 0.02, pentaFreq(4, SFX_NOTE_BASE), 0.07, 0.22, { bright: 0.7 });
+    }
+    // v9.7: 합체 — 묵직한 두 방 + 쌓이는 말렛·벨 하모닉 + 두 갈래 베기 + 바람
     function sfxFusion() {
       if (!soundOn) return;
       const ac = getAudioCtx(); if (!ac) return;
-      const t = ac.currentTime + 0.005;
-      const m = feverActive ? 1.12 : 1;
-      sfxDrumAt(ac, t, 48, 0.26, 0.46);
-      sfxDrumAt(ac, t + 0.16, 64, 0.2, 0.34);
-      sfxJingAt(ac, t + 0.01, 0.11, 1.15, 132 * m);
-      sfxJingAt(ac, t + 0.18, 0.08, 0.9, 168 * m);
-      sfxSlashAt(ac, t + 0.03, 0.14, 0.2, 4200 * m, 600);
-      sfxSlashAt(ac, t + 0.2, 0.14, 0.2, 3800 * m, 520);
-      sfxWhooshAt(ac, t + 0.05, 0.11, 0.3, 380, 3200);
+      const out = sfxOut(ac); if (!out) return;
+      sfxFusionAt(ac, out, ac.currentTime + 0.005, feverActive ? 1.12 : 1);
     }
+    function sfxFusionAt(ac, out, t, m = 1) {
+      svThump(ac, out, t, 52, 170, 0.24, 0.44);
+      svThump(ac, out, t + 0.16, 66, 160, 0.19, 0.34);
+      [5, 8, 10].forEach((deg, i) => svMallet(ac, out, t + i * 0.06, pentaFreq(deg, SFX_NOTE_BASE) * m, 0.12, 0.42, { bright: 1.15 }));
+      svBell(ac, out, t + 0.02, pentaFreq(8, SFX_NOTE_BASE) * m, 0.075, 1.0);
+      svBell(ac, out, t + 0.2, pentaFreq(10, SFX_NOTE_BASE) * m, 0.06, 0.9);
+      sfxSlashAt(ac, t + 0.03, 0.1, 0.2, 4200 * m, 700, out);
+      sfxSlashAt(ac, t + 0.2, 0.1, 0.2, 3800 * m, 600, out);
+      sfxWhooshAt(ac, t + 0.05, 0.085, 0.3, 380, 3000, out);
+    }
+    // v9.7: 12지신 스킬 발동 — 실시간 래퍼 + sfxSkillAt(ac, out, t, type, m) 렌더 본체
     function sfxSkill(type) {
       if (!soundOn) return;
       const ac = getAudioCtx(); if (!ac) return;
-      const t = ac.currentTime + 0.01;
-      const m = feverActive ? 1.1 : 1;
+      const out = sfxOut(ac); if (!out) return;
+      sfxSkillAt(ac, out, ac.currentTime + 0.01, type, feverActive ? 1.1 : 1);
+    }
+    function sfxSkillAt(ac, out, t, type, m = 1) {
+      const P = (deg) => pentaFreq(deg, SFX_NOTE_BASE) * m;
+      const core = (opts) => sfxSkillCore(ac, t, m, Object.assign({ out }, opts));
       switch (type) {
-        case 0: // 쥐 · 찍찍 갉아먹기 — 빠른 이빨 연타 + 가벼운 대북
-          sfxSkillCore(ac, t, m, { drum: 0.15, jing: 0.05, slash: 0.08, whoosh: 0.08 });
-          [0, 0.055, 0.11, 0.165, 0.22, 0.275].forEach((d, i) => sfxBlipAt(ac, t + 0.06 + d, (1280 + i * 110) * m, 0.035, "square", 0.055, 1040 * m));
+        case 0: // 쥐 · 찍찍 갉아먹기 — 또각또각 여섯 번 갉는 우드블록 + 살랑 노이즈
+          core({ drum: 0.15, low: 64, jing: 0.05, slash: 0.08, whoosh: 0.08 });
+          [0, 0.055, 0.11, 0.165, 0.22, 0.275].forEach((d, i) => {
+            svWood(ac, out, t + 0.06 + d, 1280 + i * 110, 0.085, 0.035);
+            svNoise(ac, out, t + 0.06 + d, { type: "bandpass", freq: 2600 + i * 160, q: 1.4, peak: 0.028, attack: 0.002, dur: 0.03 });
+          });
           break;
-        case 1: // 소 · 황소 줄밀기 — 묵직한 대북 두 방 + 낮은 대지 울림
-          sfxSkillCore(ac, t, m, { drum: 0.24, low: 46, jing: 0.075, slash: 0.1, whoosh: 0.08 });
-          sfxDrumAt(ac, t + 0.17, 44, 0.24, 0.42);
-          sfxSlashAt(ac, t + 0.17, 0.12, 0.28, 520, 160);
+        case 1: // 소 · 황소 줄밀기 — 묵직한 둥근 타격 두 방 + 낮게 울리는 뿌우
+          core({ drum: 0.24, low: 46, jing: 0.075, slash: 0.1, whoosh: 0.08 });
+          svThump(ac, out, t + 0.17, 44, 150, 0.22, 0.42);
+          svGlide(ac, out, t + 0.05, 150 * m, 92 * m, 0.42, 0.085, "triangle");
+          svNoise(ac, out, t + 0.05, { type: "lowpass", freq: 520, to: 200, q: 0.8, peak: 0.05, attack: 0.05, dur: 0.4 });
           break;
-        case 2: // 호랑이 · 발톱 할퀴기 — 날카로운 3연 베기
-          sfxSkillCore(ac, t, m, { drum: 0.21, low: 52, jing: 0.08, slash: 0.13, whoosh: 0.11 });
-          [0.06, 0.125, 0.19].forEach((d, i) => sfxSlashAt(ac, t + d, 0.16 - i * 0.02, 0.17, 4600 * m - i * 400, 620));
+        case 2: // 호랑이 · 발톱 할퀴기 — 날카로운 3연 베기 + 말렛 3연타
+          core({ drum: 0.21, low: 52, jing: 0.08, slash: 0.13, whoosh: 0.11 });
+          [0.06, 0.125, 0.19].forEach((d, i) => {
+            sfxSlashAt(ac, t + d, 0.13 - i * 0.02, 0.16, 4400 * m - i * 400, 720, out);
+            svMallet(ac, out, t + d, P(7 - i), 0.085, 0.2, { bright: 1.2 });
+          });
           break;
-        case 3: // 토끼 · 깡충 십자 — 달빛 차임 + 폴짝
-          sfxSkillCore(ac, t, m, { drum: 0.15, low: 76, jing: 0.07, slash: 0.05, whoosh: 0.09 });
-          sfxBlipAt(ac, t + 0.08, 880 * m, 0.16, "sine", 0.085, 1174 * m);
-          sfxBlipAt(ac, t + 0.16, 1320 * m, 0.2, "sine", 0.08, 1760 * m);
-          sfxBlipAt(ac, t + 0.2, 660 * m, 0.12, "triangle", 0.06, 990 * m);
+        case 3: // 토끼 · 깡충 십자 — 통통 튀는 물방울 + 달빛 벨
+          core({ drum: 0.15, low: 76, jing: 0.07, slash: 0.05, whoosh: 0.09 });
+          svDrop(ac, out, t + 0.07, P(5) * 0.8, P(7), 0.11, 0.14);
+          svDrop(ac, out, t + 0.16, P(7) * 0.8, P(9), 0.105, 0.16);
+          svBell(ac, out, t + 0.2, P(10), 0.06, 0.5);
+          svBell(ac, out, t + 0.24, P(8), 0.04, 0.4);
           break;
-        case 4: // 용 · 여의주 낙하 — 용의 포효 + 불꽃 회오리
-          sfxSkillCore(ac, t, m, { drum: 0.23, low: 44, jing: 0.095, slash: 0.1, whoosh: 0.13 });
-          (() => { // 포효: 낮은 톱니 파형 강하
-            const o = ac.createOscillator(); o.type = "sawtooth";
-            o.frequency.setValueAtTime(120 * m, t + 0.02);
-            o.frequency.exponentialRampToValueAtTime(42, t + 0.42);
-            const g = ac.createGain();
-            g.gain.setValueAtTime(0.0001, t + 0.02);
-            g.gain.linearRampToValueAtTime(0.12, t + 0.07);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-            o.connect(g); g.connect(sfxOut(ac));
-            o.start(t + 0.02); o.stop(t + 0.54);
-          })();
-          sfxWhooshAt(ac, t + 0.1, 0.13, 0.36, 260, 1500);
-          sfxDrumAt(ac, t + 0.3, 40, 0.26, 0.44);
+        case 4: // 용 · 여의주 낙하 — 낮게 굴러오는 포효 + 불꽃 회오리 + 늦게 떨어지는 한 방
+          core({ drum: 0.23, low: 44, jing: 0.095, slash: 0.1, whoosh: 0.13 });
+          svGlide(ac, out, t + 0.02, 132 * m, 46, 0.46, 0.105, "triangle");
+          svNoise(ac, out, t + 0.02, { type: "lowpass", freq: 900, to: 180, q: 1.0, peak: 0.09, attack: 0.05, dur: 0.46 });
+          sfxWhooshAt(ac, t + 0.1, 0.11, 0.36, 260, 1500, out);
+          svThump(ac, out, t + 0.3, 40, 160, 0.24, 0.44);
+          svBell(ac, out, t + 0.3, P(3), 0.06, 0.7);
           break;
-        case 5: // 뱀 · 휘감기 — 스르륵 독안개 + 낮은 휘감기
-          sfxSkillCore(ac, t, m, { drum: 0.17, low: 64, jing: 0.075, slash: 0.09, whoosh: 0.1 });
-          sfxSlashAt(ac, t + 0.05, 0.12, 0.42, 5200, 1800);
-          sfxBlipAt(ac, t + 0.08, 520 * m, 0.3, "sine", 0.07, 240);
-          sfxBlipAt(ac, t + 0.22, 400 * m, 0.28, "sine", 0.06, 190);
+        case 5: // 뱀 · 휘감기 — 스르륵 바람 + 스르륵 내려앉는 두 음
+          core({ drum: 0.17, low: 64, jing: 0.075, slash: 0.09, whoosh: 0.1 });
+          svNoise(ac, out, t + 0.04, { type: "bandpass", freq: 5200, to: 1900, q: 1.3, peak: 0.085, attack: 0.03, dur: 0.42 });
+          svGlide(ac, out, t + 0.08, 520 * m, 250, 0.28, 0.075, "sine");
+          svGlide(ac, out, t + 0.24, 400 * m, 190, 0.3, 0.065, "sine");
           break;
-        case 6: // 말 · 우다다 질주 — 말굽 빠른 4박자 + 대북
-          sfxSkillCore(ac, t, m, { drum: 0.2, low: 58, jing: 0.07, slash: 0.09, whoosh: 0.1 });
-          [0.05, 0.12, 0.19, 0.26].forEach((d, i) => sfxBlipAt(ac, t + d, (300 + (i % 2) * 70) * m, 0.05, "triangle", 0.09, 150));
-          [0.05, 0.12, 0.19, 0.26].forEach((d) => sfxSlashAt(ac, t + d, 0.08, 0.07, 1400, 380));
+        case 6: // 말 · 우다다 질주 — 또각또각 말굽 네 박자 + 대북
+          core({ drum: 0.2, low: 58, jing: 0.07, slash: 0.09, whoosh: 0.1 });
+          [0.05, 0.12, 0.19, 0.26].forEach((d, i) => {
+            svWood(ac, out, t + d, (300 + (i % 2) * 90) * m, 0.105, 0.045);
+            svNoise(ac, out, t + d, { type: "bandpass", freq: 1400, to: 420, q: 1.2, peak: 0.05, attack: 0.002, dur: 0.07 });
+          });
           break;
-        case 7: // 양 · 폭신 점프 — 포근한 종소리 + 구름 솨
-          sfxSkillCore(ac, t, m, { drum: 0.15, low: 78, jing: 0.07, slash: 0.04, whoosh: 0.11 });
-          [0, 0.09, 0.18].forEach((d, i) => sfxBlipAt(ac, t + 0.06 + d, (784 + i * 196) * m, 0.2, "sine", 0.075));
+        case 7: // 양 · 폭신 점프 — 포근한 종소리 세 번 + 구름 솨
+          core({ drum: 0.15, low: 78, jing: 0.07, slash: 0.04, whoosh: 0.11 });
+          [5, 7, 8].forEach((deg, i) => svBell(ac, out, t + 0.06 + i * 0.09, P(deg), 0.06, 0.6));
           break;
-        case 8: // 원숭이 · 요술 뒤섞기 — 봉 휘두르는 소리 + 연쇄 팡
-          sfxSkillCore(ac, t, m, { drum: 0.19, low: 60, jing: 0.08, slash: 0.09, whoosh: 0.12 });
-          sfxWhooshAt(ac, t + 0.07, 0.12, 0.26, 700, 3200);
-          [0.18, 0.24, 0.3].forEach((d, i) => sfxBlipAt(ac, t + d, (900 + i * 240) * m, 0.06, "square", 0.06, 1500));
+        case 8: // 원숭이 · 요술 뒤섞기 — 봉 휘두르는 바람 + 통통 튀는 말렛 세 음
+          core({ drum: 0.19, low: 60, jing: 0.08, slash: 0.09, whoosh: 0.12 });
+          sfxWhooshAt(ac, t + 0.07, 0.1, 0.26, 700, 3200, out);
+          [6, 8, 10].forEach((deg, i) => svMallet(ac, out, t + 0.18 + i * 0.06, P(deg), 0.075, 0.18, { bright: 1.15 }));
           break;
-        case 9: // 닭 · 새벽 울음 — 꼬끼오 나팔 + 대북·징
-          sfxSkillCore(ac, t, m, { drum: 0.21, low: 54, jing: 0.09, slash: 0.09, whoosh: 0.1 });
+        case 9: // 닭 · 새벽 울음 — 부드러운 꼬끼오 활공(삼각파) + 대북·징
+          core({ drum: 0.21, low: 54, jing: 0.09, slash: 0.09, whoosh: 0.1 });
           (() => {
-            const o = ac.createOscillator(); o.type = "sawtooth";
-            const g = ac.createGain();
-            o.frequency.setValueAtTime(520 * m, t + 0.03);
-            o.frequency.exponentialRampToValueAtTime(760 * m, t + 0.14);
-            o.frequency.exponentialRampToValueAtTime(620 * m, t + 0.3);
-            o.frequency.exponentialRampToValueAtTime(840 * m, t + 0.42);
-            o.frequency.exponentialRampToValueAtTime(600 * m, t + 0.56);
-            g.gain.setValueAtTime(0.0001, t + 0.03);
-            g.gain.linearRampToValueAtTime(0.085, t + 0.09);
-            g.gain.setValueAtTime(0.075, t + 0.34);
-            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-            o.connect(g); g.connect(sfxOut(ac));
-            o.start(t + 0.03); o.stop(t + 0.64);
+            const segs = [[520, 760, 0.12], [720, 610, 0.13], [640, 850, 0.12], [820, 600, 0.2]];
+            let at = t + 0.03;
+            segs.forEach(([f0, f1, d]) => {
+              const o = ac.createOscillator(); o.type = "triangle";
+              o.frequency.setValueAtTime(f0 * m, at);
+              o.frequency.exponentialRampToValueAtTime(f1 * m, at + d);
+              const g = ac.createGain();
+              g.gain.setValueAtTime(0.0001, at);
+              g.gain.linearRampToValueAtTime(0.07, at + Math.min(0.03, d * 0.3));
+              g.gain.exponentialRampToValueAtTime(0.0001, at + d * 1.25);
+              o.connect(g); g.connect(out); o.start(at); o.stop(at + d * 1.3 + 0.02);
+              at += d * 0.92;
+            });
           })();
           break;
-        case 10: // 개 · 보물 파기 — 우렁찬 두 번 대북 + 황금 짤랑
-          sfxSkillCore(ac, t, m, { drum: 0.22, low: 50, jing: 0.085, slash: 0.11, whoosh: 0.1 });
-          sfxDrumAt(ac, t + 0.12, 60, 0.19, 0.28, 130);
-          sfxBlipAt(ac, t + 0.2, 1320 * m, 0.14, "triangle", 0.07, 1760 * m);
+        case 10: // 개 · 보물 파기 — 우렁찬 두 번 타격 + 황금 짤랑(벨) + 말렛
+          core({ drum: 0.22, low: 50, jing: 0.085, slash: 0.11, whoosh: 0.1 });
+          svThump(ac, out, t + 0.12, 60, 150, 0.18, 0.28);
+          svBell(ac, out, t + 0.2, P(10), 0.06, 0.5);
+          svBell(ac, out, t + 0.25, P(13), 0.045, 0.45);
+          svMallet(ac, out, t + 0.2, P(8), 0.075, 0.25, { bright: 1.1 });
           break;
-        case 11: // 돼지 · 황금 복돼지 — 동전 쏟아지는 소리 + 대북·징
-          sfxSkillCore(ac, t, m, { drum: 0.22, low: 52, jing: 0.095, slash: 0.08, whoosh: 0.1 });
-          [[0.06, 1980], [0.1, 2340], [0.14, 2630], [0.18, 2220], [0.22, 2960], [0.27, 2480], [0.32, 3130]].forEach(([d, f]) => sfxBlipAt(ac, t + d, f * m, 0.1, "triangle", 0.05));
-          sfxBlipAt(ac, t + 0.05, 523 * m, 0.16, "sine", 0.07);
-          sfxBlipAt(ac, t + 0.13, 784 * m, 0.2, "sine", 0.07);
+        case 11: // 돼지 · 황금 복돼지 — 쏟아지는 동전 벨 샤라랑 + 따뜻한 두 음
+          core({ drum: 0.22, low: 52, jing: 0.095, slash: 0.08, whoosh: 0.1 });
+          [[0.06, 12], [0.1, 14], [0.14, 15], [0.18, 13], [0.22, 16], [0.27, 14], [0.32, 17]].forEach(([d, deg]) => svBell(ac, out, t + d, P(deg), 0.035, 0.3));
+          svMallet(ac, out, t + 0.05, P(5), 0.085, 0.3, { bright: 1.0 });
+          svMallet(ac, out, t + 0.13, P(8), 0.085, 0.34, { bright: 1.0 });
           break;
       }
     }
@@ -9422,6 +9907,7 @@
       let baseGain = 0, sumR = 0, sumC = 0;
 
       sfxPop(chain);
+      if (creations.length) sfxSpecialCreate(); // v9.7: 특수 타일 생성 — 반짝 올라가는 아르페지오
       haptic(14); // v8.6: 매치(14ms)
       if (chain >= 2) haptic(16);
       for (const { r, c } of uniqueHits) {
@@ -9584,7 +10070,7 @@
       confettiDrawFrame(setup.c, setup.w, setup.h, Math.max(0, Math.min(CONFETTI_LIFE_MS, Number(el) || 0)));
       return true;
     }
-    function showModal(title, stars, desc, subText, onSub, mainText, onMain) {
+    function showModal(title, stars, desc, subText, onSub, mainText, onMain, opts = {}) {
       stopClearConfetti(); syncComboAuraPause(); // v9.3: 새 모달이 뜨면 이전 컨페티 정리·오라 일시정지
       adReviveToken++; adReviveBusy = false;
       adHeartToken++; adHeartBusy = false; pendingHeartStage = null;
@@ -9602,9 +10088,21 @@
       document.getElementById("modalStars").textContent = stars;
       document.getElementById("modalDesc").textContent = desc;
       const sub = document.getElementById("modalSubBtn"), main = document.getElementById("modalMainBtn");
-      sub.textContent = subText; main.textContent = mainText;
-      sub.onclick = () => { stopClearConfetti(); document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; syncComboAuraPause(); if (onSub) onSub(); };
-      main.onclick = () => { stopClearConfetti(); document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; syncComboAuraPause(); if (onMain) onMain(); };
+      const home = document.getElementById("modalHomeBtn"), actions = document.getElementById("modalActions");
+      // v9.7: '타이틀로'(홈/관문 선택) 버튼 — opts.home 이 있으면 표시 (관문 클리어·실패 모달)
+      const hasHome = !!(opts && opts.home);
+      const closeModalForAction = () => { stopClearConfetti(); document.getElementById("modal").classList.remove("open"); pendingHeartStage = null; adHeartToken++; adHeartBusy = false; syncComboAuraPause(); };
+      if (home) {
+        home.style.display = hasHome ? "" : "none";
+        home.textContent = "타이틀로";
+        home.onclick = hasHome ? () => { closeModalForAction(); if (typeof opts.onHome === "function") opts.onHome(); else goHomeScreen(); } : null;
+      }
+      const hasSub = subText != null && subText !== "";
+      sub.style.display = hasSub ? "" : "none";
+      sub.textContent = hasSub ? subText : ""; main.textContent = mainText;
+      sub.onclick = () => { closeModalForAction(); if (onSub) onSub(); };
+      main.onclick = () => { closeModalForAction(); if (onMain) onMain(); };
+      if (actions) actions.classList.toggle("three", hasHome && hasSub);
       document.getElementById("modal").classList.add("open");
     }
     // v8.5: 하트 부족 모달 — 관문 진입을 막고 '광고 보고 하트 +1 (하루 3회)' 버튼을 함께 띄운다
@@ -9629,10 +10127,58 @@
     function goHomeScreen() {
       if (paradeActive) return;
       active = false;
+      cancelGameStartBanner(); // v9.7: 시작 연출 정리
       bgmSetTense(false);
       document.getElementById("playScreen").classList.remove("active");
       document.getElementById("introScreen").classList.add("active");
       updateProgressUI();
+    }
+    // =========================================================
+    // v9.7: "준비 → 게임 스타트!" 시작 연출 (관문·운세판 시작 · 재도전 · 다음 관문 · 출정!)
+    //   · 보드 중앙 한지·금빛 뱃지, 약 1.05초. pointer-events:none 이라 입력을 막지 않고,
+    //     탭하면(pointerdown) 즉시 스킵한다.
+    // =========================================================
+    const GAME_START_MS = 1050;   // 전체 연출 길이
+    const GAME_START_GO_MS = 240; // "게임 스타트!" 팝인 시점
+    const gameStartBanner = { show: false, t0: 0, timer: 0, pose: null, count: 0, skips: 0, lastStage: 0 };
+    function gameStartBannerEl() { return document.getElementById("gameStartBanner"); }
+    function cancelGameStartBanner() {
+      if (gameStartBanner.timer) { clearTimeout(gameStartBanner.timer); gameStartBanner.timer = 0; }
+      gameStartBanner.show = false; gameStartBanner.pose = null;
+      const el = gameStartBannerEl(); if (el) el.classList.remove("show");
+      return true;
+    }
+    function hideGameStartBanner(skipped = false) {
+      if (!gameStartBanner.show) return false;
+      if (skipped) gameStartBanner.skips++;
+      return cancelGameStartBanner();
+    }
+    function showGameStartBanner() {
+      const el = gameStartBannerEl(); if (!el) return false;
+      if (gameStartBanner.timer) { clearTimeout(gameStartBanner.timer); gameStartBanner.timer = 0; }
+      gameStartBanner.show = true; gameStartBanner.pose = null;
+      gameStartBanner.t0 = performance.now(); gameStartBanner.lastStage = currentStage; gameStartBanner.count++;
+      el.classList.remove("show"); void el.offsetWidth; // 리플레이·다음 관문에서도 처음부터 다시 재생
+      el.classList.add("show");
+      sfxGameStart(); // 징글: 또각 또각 "준비" → 밝은 펜타토닉 팡파레 "게임 스타트!"
+      gameStartBanner.timer = setTimeout(() => { gameStartBanner.timer = 0; cancelGameStartBanner(); }, GAME_START_MS);
+      return true;
+    }
+    // 탭하면 즉시 스킵 (뱃지는 입력을 통과하므로 탭은 보드에도 그대로 전달된다)
+    window.addEventListener("pointerdown", () => { if (gameStartBanner.show && gameStartBanner.pose == null) hideGameStartBanner(true); }, true);
+    // 검증·스크린샷용: 애니메이션을 특정 경과 시점(el ms)에 일시정지해 그 프레임 그대로 보여 준다
+    function poseGameStartBanner(elapsedMs = 520) {
+      const el = gameStartBannerEl(); if (!el) return null;
+      if (gameStartBanner.timer) { clearTimeout(gameStartBanner.timer); gameStartBanner.timer = 0; }
+      const ms = Math.max(0, Math.min(GAME_START_MS, Number(elapsedMs) || 0));
+      gameStartBanner.show = true; gameStartBanner.pose = ms;
+      el.classList.remove("show"); void el.offsetWidth;
+      el.classList.add("show");
+      try {
+        const list = typeof el.getAnimations === "function" ? el.getAnimations({ subtree: true }) : [];
+        list.forEach((an) => { try { an.pause(); an.currentTime = ms; } catch (e) {} });
+      } catch (e) {}
+      return ms;
     }
     // v8.5: 실패 확정(부활 안 하고 홈으로/재도전) 시에만 하트 1개 차감 — 중복 차감 방지
     function chargeFailHeart() {
@@ -9953,6 +10499,8 @@
         openPrepOverlay();
       }
       resizeCanvas(); // v9.6: 버프 칩 표시 등으로 남은 높이가 바뀐 뒤 보드 크기 재계산
+      // v9.7: "준비 → 게임 스타트!" 시작 연출 — 출정 준비 모달이 열려 있으면 '출정!' 후에 보여 준다
+      if (prepOpen) cancelGameStartBanner(); else showGameStartBanner();
       return true;
     }
 
@@ -10063,13 +10611,14 @@
             "⭐".repeat(finalStars) + "☆".repeat(3 - finalStars),
             `점수 ${score.toLocaleString()}점\n남은 이동 ${remainMoves}수 보너스 +${bonus.toLocaleString()}점!\n성공한 관문은 하트가 차감되지 않아요!${buffNote}${bagNote}`,
             "재도전", () => startStage(currentStage, { fresh: true }),
-            currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1), { fresh: true })
+            currentStage < MAX_STAGE ? "다음 관문" : "완주 축하", () => startStage(Math.min(MAX_STAGE, currentStage + 1), { fresh: true }),
+            { home: true } // v9.7: 타이틀로 (홈/관문 선택)
           );
           startClearConfetti(); // v9.3: 클리어 모달과 함께 한지 벚꽃잎·금박 조각 컨페티 (2.0초 후 자동 종료)
         });
       } else if (moves <= 0) {
         stageResolved = true;
-        active = false; sfxBad(); bgmSetTense(false); updateTensionUI(); resetFeverAll();
+        active = false; sfxFail(); bgmSetTense(false); updateTensionUI(); resetFeverAll(); // v9.7: 가볍고 짧은 아쉬움 효과음
         hammerMode = false; renderItemUI();
         stageFailCharged = false;
         if (dailyMode) {
@@ -10083,18 +10632,16 @@
           showReviveOption();
           return;
         }
-        // v8.5: 부활하지 않고 홈으로 나가거나 다시 도전할 때만 하트 1개 차감
+        // v8.5: 부활하지 않고 타이틀로 나가거나 다시 도전할 때만 하트 1개 차감
         showModal(
           "이동 횟수 소진", "💔",
-          `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.\n(홈으로 나가거나 다시 도전하면 하트 1개가 차감돼요)`,
-          "홈으로", () => {
-            chargeFailHeart();
-            goHomeScreen();
-          },
+          `목표까지 ${(config.target - score).toLocaleString()}점 부족해요.\n(타이틀로 나가거나 다시 도전하면 하트 1개 차감)`,
+          null, null, // v9.7: 타이틀로 버튼(아래 opts.home) · sub 버튼 숨김
           "다시 도전", () => {
             chargeFailHeart();
             startStage(currentStage, { fresh: true }); // v9.6: 실패 후 다시 도전은 새 판
-          }
+          },
+          { home: true, onHome: () => { chargeFailHeart(); goHomeScreen(); } } // v9.7: 타이틀로 = 하트 1개 차감 후 홈
         );
         showReviveOption();
       }
@@ -10876,11 +11423,13 @@
       closePrepOverlay();
       const res = recordBuffUnlocks(types, "stage"); // 최종 5마리(리롤 반영)로만 도감 해금 기록
       renderBuffChip();
+      showGameStartBanner(); // v9.7: 출정! → "준비 → 게임 스타트!"
       return res;
     }
     function cancelPrep() {
       if (!prepOpen) return false;
       closePrepOverlay();
+      cancelGameStartBanner(); // v9.7
       goHomeScreen();
       return true;
     }
@@ -11338,6 +11887,7 @@
       },
       prep: (opts = {}) => {
         const { typeCount = 8, activeTypes = null, ice = 0, moves: mv = 20 } = opts;
+        cancelGameStartBanner(); // v9.7: 검증용 직접 보드 준비 시 시작 연출 정리
         document.getElementById("modal").classList.remove("open");
         stageResolved = false; active = true; busy = false; paradeActive = false; suppressZodiacSkill = false;
         score = 0; combo = 0; feverActive = false; feverTurns = 0; feverGauge = 0;
@@ -11602,6 +12152,28 @@
           audio: { unlocked: bgmUnlocked, ctx: audioCtx ? audioCtx.state : null }
         };
       },
+      // ===== v9.7 검증용 훅: "게임 스타트!" 시작 연출 · 타이틀로 버튼 · 효과음 엔진 =====
+      v97: () => ({
+        version: GAME_VERSION,
+        banner: {
+          show: gameStartBanner.show, count: gameStartBanner.count, skips: gameStartBanner.skips, lastStage: gameStartBanner.lastStage,
+          durMs: GAME_START_MS, goMs: GAME_START_GO_MS, pose: gameStartBanner.pose,
+          cls: (() => { const el = gameStartBannerEl(); return !!(el && el.classList.contains("show")); })()
+        },
+        modal: {
+          open: document.getElementById("modal").classList.contains("open"),
+          home: { display: document.getElementById("modalHomeBtn").style.display || "", text: document.getElementById("modalHomeBtn").textContent || "", hasOnclick: typeof document.getElementById("modalHomeBtn").onclick === "function" },
+          sub: { display: document.getElementById("modalSubBtn").style.display || "", text: document.getElementById("modalSubBtn").textContent || "" },
+          main: { display: document.getElementById("modalMainBtn").style.display || "", text: document.getElementById("modalMainBtn").textContent || "" },
+          three: document.getElementById("modalActions").classList.contains("three")
+        },
+        screen: { intro: document.getElementById("introScreen").classList.contains("active"), play: document.getElementById("playScreen").classList.contains("active") },
+        sfx: sfxDesignInfo()
+      }),
+      poseBanner: (ms = 520) => poseGameStartBanner(ms),
+      skipBanner: () => hideGameStartBanner(true),
+      sfxInfo: () => sfxDesignInfo(),
+      sfxPopFreq: (chain = 1) => sfxPopFreq(chain),
       // ===== v9.6 검증용 훅: 태블릿 레이아웃 계산 · 관문별 출정 준비 저장 =====
       v96: () => ({
         version: GAME_VERSION,
